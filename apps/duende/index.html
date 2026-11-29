@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Duende</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Twenty-four principles for soulful, groovy performance without fear, each taught through tales, with your own notes.">
+<meta name="description" content="Thirty principles for soulful, groovy singing with guitar and performance without fear, each taught through tales, with your own notes.">
 <meta name="theme-color" content="#140f0c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -138,7 +138,8 @@
     { id: "body", title: "The Body that Sings", line: "Breathe low, release to resonate, move to the groove and send the voice out." },
     { id: "soul", title: "Soul and Feeling", line: "Sing from what you have lived, mean every word, keep it simple and let the crack stay." },
     { id: "practice", title: "Practice with Joy", line: "Play, a little daily, record kindly, rehearse the stage and quiet the judge." },
-    { id: "stage", title: "The Stage", line: "Nerves as fuel, a ritual, a strong start, one listener, the beat found again, the song given away." }
+    { id: "stage", title: "The Stage", line: "Nerves as fuel, a ritual, a strong start, one listener, the beat found again, the song given away." },
+    { id: "songs", title: "Your Songs", line: "Make a song your own: Riptide, Blackbird, She’s Always a Woman, Danny’s Song, and your soul on the electric." }
   ];
   let P = [], BY = {};
 
@@ -164,8 +165,8 @@
     const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), t = P[day % P.length];
     const f = q.trim().toLowerCase(), hits = f ? P.filter(p => [p.title, p.motto, p.essence, p.depth, ...(p.techniques || []).map(x => x.name + " " + x.how), ...p.tales.map(x => x.title + " " + x.who)].join(" ").toLowerCase().includes(f)) : [];
     return `<div class="row between"><div class="eyebrow">Duende</div><button class="tiny muted" data-act="settings">v${VER} · Settings</button></div>
-      <h1>The soul of the song</h1><p class="ink2" style="margin:0">Twenty-four principles for singing and playing with soul and groove: listen, free the body, mean it, practise with joy, and meet the stage without fear. Each taught by the tales that reveal it.</p>
-      <input class="search" id="q" type="search" placeholder="Search: pocket, breath, nerves, Withers…" value="${esc(q)}" autocomplete="off">
+      <h1>The soul of the song</h1><p class="ink2" style="margin:0">Thirty principles for singing with your guitar, with soul and groove: listen, free the body, mean it, practise with joy, meet the stage without fear, and make your songs your own. Each taught by the tales that reveal it.</p>
+      <input class="search" id="q" type="search" placeholder="Search: pocket, capo, nerves, Blackbird…" value="${esc(q)}" autocomplete="off">
       ${f ? `<div class="card">${hits.map(prRow).join("") || `<p class="muted" style="margin:0;padding:10px 0">Nothing matches.</p>`}</div>`
         : `<a class="today" href="#/p/${t.id}"><div class="eyebrow">Today's principle · ${ROMAN[t.n]}</div><div style="font:600 26px/1.15 var(--display);margin-top:6px">${esc(t.title)}</div><div class="m">${esc(t.motto)}</div><div class="tiny muted" style="margin-top:8px">With ${esc(t.tales.map(x => x.who).join(", and "))}</div></a>
         ${PARTS.map((pt, i) => { const L = P.filter(p => p.part === pt.id); return L.length ? `<div class="part"><div class="ph"><span class="roman">BOOK ${ROMAN[i + 1]}</span><h2>${esc(pt.title)}</h2></div><div class="pl">${esc(pt.line)}</div><div class="card" style="padding:2px 16px">${L.map(prRow).join("")}</div></div>` : ""; }).join("")}`}`;
@@ -204,7 +205,7 @@
     const f = tq.trim().toLowerCase();
     const rows = P.flatMap(p => p.tales.map((t, k) => ({ p, t, k }))).filter(x => !f || [x.t.title, x.t.who, x.t.where, x.t.when, x.p.title].join(" ").toLowerCase().includes(f));
     return `<div class="eyebrow">Duende</div><h1>Tales</h1><p class="ink2" style="margin:0">${P.length * 2} stories from history, myth and literature.</p>
-      <input class="search" id="tq" type="search" placeholder="Search: pocket, breath, nerves, Withers…" value="${esc(tq)}" autocomplete="off">
+      <input class="search" id="tq" type="search" placeholder="Search: pocket, capo, nerves, Blackbird…" value="${esc(tq)}" autocomplete="off">
       ${f ? `<div class="card">${rows.map(r => `<a class="ti" href="#/t/${r.p.id}/${r.k}"><b>${esc(r.t.title)}</b><div class="meta">${esc(r.t.who)} · ${esc(r.t.when)} · ${ROMAN[r.p.n]}. ${esc(r.p.title)}</div></a>`).join("") || `<p class="muted" style="margin:0">Nothing matches.</p>`}</div>`
         : PARTS.map(pt => { const L = rows.filter(r => r.p.part === pt.id); return L.length ? `<h3>${esc(pt.title)}</h3><div class="card">${L.map(r => `<a class="ti" href="#/t/${r.p.id}/${r.k}"><b>${esc(r.t.title)}</b><div class="meta">${esc(r.t.who)} · ${esc(r.t.when)} · ${ROMAN[r.p.n]}. ${esc(r.p.title)}</div></a>`).join("")}</div>` : ""; }).join("")}`;
   }
