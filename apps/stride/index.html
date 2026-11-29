@@ -155,6 +155,26 @@
   .wo .nx { font-size: 13.5px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; position: relative; }
   .wo .nx button { background: var(--s2); border: 0; color: var(--ink2); border-radius: 99px; padding: 6px 14px; font-size: 13px; font-weight: 650; }
   .wo .row { position: relative; }
+  .wo .aim { position: relative; margin-top: 10px; }
+  .wo .aim .ad { font-size: 40px; font-weight: 850; letter-spacing: -.04em; line-height: 1; } .wo .aim .at { font-size: 17px; color: var(--muted); font-weight: 700; }
+  .wo .proj { font-size: 13.5px; color: var(--muted); font-weight: 650; text-align: right; } .wo .proj b { font-size: 17px; }
+  .wo .proj.good b { color: #5fd3a0; } .wo .proj.amber b { color: #ffb547; } .wo .proj.red b { color: #ff6b5b; }
+  .wo .abar { position: relative; height: 10px; border-radius: 6px; background: var(--s3); margin: 8px 0 0; overflow: hidden; }
+  .wo .abar i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, var(--kc), #ffd76b); transition: width .5s linear; }
+  .wo .abar b { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,.75); }
+  .wo .reps { position: relative; font-size: 13.5px; color: var(--muted); font-weight: 600; margin: -2px 0 8px; }
+  .wo .reps .hit, .lap .hit { color: #5fd3a0; } .wo .reps .miss, .lap .miss { color: #ff8a7d; }
+  body.m-map .wo .aim .ad { font-size: 28px; }
+  .sprints .sg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0 10px; }
+  .sprints .sg b { display: block; font-size: 18px; font-weight: 820; letter-spacing: -.02em; } .sprints .sg span { font-size: 11px; color: var(--muted); font-weight: 650; }
+  .sbars { position: relative; display: flex; gap: 6px; align-items: flex-end; height: 86px; padding-bottom: 16px; }
+  .sbars > div { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
+  .sbars i { display: block; width: 100%; border-radius: 5px 5px 2px 2px; } .sbars i.hit { background: #5fd3a0; } .sbars i.miss { background: #ff8a7d; }
+  .sbars span { position: absolute; bottom: -16px; font-size: 11px; color: var(--muted); font-weight: 650; }
+  .sbars em { position: absolute; left: 0; right: 0; border-top: 1.5px dashed rgba(255,255,255,.5); pointer-events: none; }
+  .aimrow { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink2); font-weight: 600; padding: 2px 2px 0; }
+  .aimrow input { width: 72px; }
+  canvas.chart.elev { height: 130px; }
 
   /* lists */
   .wcard { display: block; background: var(--s1); border-radius: var(--r); padding: 16px; margin-bottom: 12px; }
@@ -258,7 +278,7 @@
 <script>
 (() => {
   "use strict";
-  const VER = "8";
+  const VER = "9";
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const toast = (m, ms = 2600) => { $$(".toast").forEach(t => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms); };
@@ -297,7 +317,7 @@
     twolong: ["Two long", [550, 280, 550]], wave: ["Long, short, long", [550, 180, 160, 180, 550]], four: ["Rapid four", [90, 70, 90, 70, 90, 70, 90]], none: ["None", []]
   };
   const VIBE_DEFAULT = { warm: "tap", fast: "three", steady: "two", easy: "long", walk: "twolong", cool: "wave" };
-  const DONE_VIBE = [400, 150, 400, 150, 900], TICK_VIBE = [70];
+  const DONE_VIBE = [400, 150, 400, 150, 900], TICK_VIBE = [70], HIT_VIBE = [90, 70, 90, 70, 450], MISS_VIBE = [900];
   const vibeFor = k => (VIBES[(set.vib || {})[k] || VIBE_DEFAULT[k]] || VIBES.long)[1];
   const buzz = (p, force) => {
     if (!p || !p.length || (!force && set.vibe === false)) return;
@@ -333,7 +353,7 @@
           if (err.code === "NOT_AUTHORIZED") { gpsMsg = "Stride needs location permission. Allow it (Precise, While using the app) in Settings, then tap Start again."; const id = watchId; watchId = null; acquiring = false; if (id && id !== "pending") NP.BackgroundGeolocation.removeWatcher({ id }).catch(() => {}); if (confirm("Stride needs your location to track runs. Open settings now?")) NP.BackgroundGeolocation.openSettings(); }
           paint(true); return;
         }
-        if (loc) onPos({ coords: { latitude: loc.latitude, longitude: loc.longitude, accuracy: loc.accuracy, speed: loc.speed }, timestamp: loc.time });
+        if (loc) onPos({ coords: { latitude: loc.latitude, longitude: loc.longitude, accuracy: loc.accuracy, speed: loc.speed, altitude: loc.altitude, altitudeAccuracy: loc.altitudeAccuracy }, timestamp: loc.time });
       }).then(id => { if (watchId === "pending") watchId = id; else NP.BackgroundGeolocation.removeWatcher({ id }).catch(() => {}); });
       (NP.LocalNotifications ? NP.LocalNotifications.requestPermissions().catch(() => {}) : Promise.resolve()).then(go);
       return;
@@ -375,7 +395,7 @@
       if (last && hav(last, pt) > Math.max(10, c.accuracy)) { live.state = "running"; live.resumedAt = wall; live.segs.push([pt]); live.lastE = elapsed(wall); live.lastMoveAt = wall; say("Resumed"); persist(true); }
       paint(); return;
     }
-    if (!last) { seg.push(pt); live.lastE = elapsed(wall); live.lastMoveAt = wall; persist(); paint(); return; }
+    if (!last) { seg.push(pt); eleTick(c, live.dist); live.lastE = elapsed(wall); live.lastMoveAt = wall; persist(); paint(); return; }
     const d = hav(last, pt), dt = (pt[2] - last[2]) / 1000;
     if (dt <= 0) return;
     if (d / dt > MAXSPD) { // a jump: ignore it, unless the GPS keeps insisting (then start fresh from here)
@@ -390,10 +410,22 @@
       let n = live.cum[k].length;
       while ((n + 1) * L <= D1) { live.cum[k].push(Math.round(e0 + (e1 - e0) * (((n + 1) * L - D0) / d))); n++; if (k === set.unit) announce(k, n); }
     }
-    live.dist = D1; live.lastE = e1;
+    live.dist = D1; live.lastE = e1; eleTick(c, D1);
     const v = curSpeed(); if (v && v.span >= 5 && v.mps > live.max && v.mps < MAXSPD) live.max = v.mps;
+    if (v && live.wo && !live.wo.done && v.mps < MAXSPD) live.wo.top = Math.max(live.wo.top || 0, v.mps);
     persist(); paint();
   }
+
+  // Elevation: GPS altitude jumps by 5 to 15 m, so smooth it and only count climbs or drops of 3 m or more.
+  function eleTick(c, D) {
+    const a = c.altitude; if (a == null || !isFinite(a)) return;
+    if (c.altitudeAccuracy != null && c.altitudeAccuracy > 30) return;
+    const E = live.ele || (live.ele = { sm: a, ref: a, gain: 0, loss: 0, prof: [[Math.round(D), Math.round(a * 10) / 10]], pd: D });
+    E.sm += 0.2 * (a - E.sm);
+    if (E.sm - E.ref >= 3) { E.gain += E.sm - E.ref; E.ref = E.sm; } else if (E.ref - E.sm >= 3) { E.loss += E.ref - E.sm; E.ref = E.sm; }
+    if (D - E.pd >= 20) { E.prof.push([Math.round(D), Math.round(E.sm * 10) / 10]); E.pd = D; }
+  }
+  const fmtEle = m => set.unit === "mi" ? `${Math.round(m * 3.28084)} ft` : `${Math.round(m)} m`;
 
   function announce(k, n) {
     const cum = live.cum[k], split = cum[n - 1] - (cum[n - 2] || 0);
@@ -421,6 +453,7 @@
     { id: "w-3020", name: "30/2 intervals", steps: [S("warm", 5, "min"), REP(6, [S("fast", 30, "sec"), S("easy", 2, "min")]), S("cool", 5, "min")] },
     { id: "w-runwalk", name: "Run-walk starter", steps: [S("walk", 5, "min"), REP(8, [S("steady", 1, "min"), S("walk", 90, "sec")]), S("walk", 5, "min")] },
     { id: "w-pyramid", name: "Pyramid", steps: [S("warm", 10, "min"), S("fast", 1, "min"), S("easy", 1, "min"), S("fast", 2, "min"), S("easy", 2, "min"), S("fast", 3, "min"), S("easy", 2, "min"), S("fast", 2, "min"), S("easy", 1, "min"), S("fast", 1, "min"), S("cool", 5, "min")] },
+    { id: "w-sprint", name: "30 sec sprints, aim 200 m", steps: [S("warm", 10, "min"), REP(6, [Object.assign(S("fast", 30, "sec"), { aim: 200 }), S("walk", 2, "min")]), S("cool", 5, "min")] },
     { id: "w-400", name: "400 m repeats", steps: [S("warm", 10, "min"), REP(6, [S("fast", 400, "m"), S("walk", 90, "sec")]), S("cool", 10, "min")] },
     { id: "w-tempo", name: "Tempo run", steps: [S("warm", 10, "min"), S("steady", 20, "min"), S("cool", 10, "min")] }
   ];
@@ -429,7 +462,8 @@
   let chosen = ld("stride-chosen", ""); if (chosen && !workouts.some(w => w.id === chosen)) chosen = "";
   function flat(w) {
     const out = [];
-    w.steps.forEach(x => { if (x.rep) { for (let r = 1; r <= x.rep; r++) x.steps.forEach(st => out.push({ k: st.k, by: stepBy(st), v: stepV(st), r, of: x.rep })); } else out.push({ k: x.k, by: stepBy(x), v: stepV(x) }); });
+    const one = st => { const o = { k: st.k, by: stepBy(st), v: stepV(st) }; if (o.by === "time" && st.aim > 0) o.aim = st.aim; return o; };
+    w.steps.forEach(x => { if (x.rep) { for (let r = 1; r <= x.rep; r++) x.steps.forEach(st => out.push(Object.assign(one(st), { r, of: x.rep }))); } else out.push(one(x)); });
     return out.filter(x => x.v > 0);
   }
   const amtWords = st => {
@@ -437,8 +471,8 @@
     const m = Math.floor(st.v / 60), sec = Math.round(st.v % 60);
     return [m && `${m} minute${m > 1 ? "s" : ""}`, sec && `${sec} seconds`].filter(Boolean).join(" ");
   };
-  const stepWords = st => `${kName(st.k)}, ${amtWords(st)}`;
-  const amtShort = st => st.by === "dist" ? (st.v >= 1000 ? `${+(st.v / 1000).toFixed(2)} km` : `${Math.round(st.v)} m`) : fmtTime(st.v * 1000);
+  const stepWords = st => `${kName(st.k)}, ${amtWords(st)}${st.aim ? `. Aim for ${st.aim} metres` : ""}`;
+  const amtShort = st => (st.by === "dist" ? (st.v >= 1000 ? `${+(st.v / 1000).toFixed(2)} km` : `${Math.round(st.v)} m`) : fmtTime(st.v * 1000)) + (st.aim ? ` · aim ${st.aim} m` : "");
   const wSummary = w => { const st = flat(w); let t = 0, d = 0; st.forEach(x => x.by === "time" ? t += x.v : d += x.v); return [t && `${Math.round(t / 60)} min`, d && `${+(d / 1000).toFixed(2)} km`].filter(Boolean).join(" + ") + ` · ${st.length} steps`; };
   const strip = w => { const st = flat(w), tot = st.reduce((s, x) => s + (x.by === "time" ? x.v : x.v / 3.3), 0) || 1; return `<div class="strip">${st.map(x => `<i style="flex:${(x.by === "time" ? x.v : x.v / 3.3) / tot};background:${kCol(x.k)}"></i>`).join("")}</div>`; };
   function woState() {
@@ -447,12 +481,22 @@
     const done = st.by === "time" ? (el - w.at) / 1000 : live.dist - w.d0, left = Math.max(0, st.v - done);
     return { w, st, left, frac: Math.min(1, done / st.v) };
   }
+  function stepDist(w) {
+    let d = live.dist - w.d0;
+    if (live.state === "running") { const seg = live.segs[live.segs.length - 1], last = seg[seg.length - 1], v = curSpeed(); if (last && v) d += v.mps * Math.min(1.5, Math.max(0, (Date.now() - live.start - last[2]) / 1000)); }
+    return Math.max(0, d);
+  }
+  const aimTol = aim => Math.max(4, aim * 0.02);
   function nextStep(manual) {
-    const w = live.wo, st = w.steps[w.i], el = elapsed();
-    w.laps.push({ k: st.k, by: st.by, v: st.v, t: Math.round(el - w.at), d: Math.round(live.dist - w.d0), skip: manual || undefined });
-    w.i++; w.at = el; w.d0 = live.dist; w.cd = false; w.tk = 4;
-    if (w.i >= w.steps.length) { w.done = true; say("Workout complete. Great work. Keep going, or finish when you're ready."); buzz(DONE_VIBE); }
-    else { const n = w.steps[w.i]; say(`${n.r ? `${n.r} of ${n.of}. ` : ""}${stepWords(n)}.`); buzz(vibeFor(n.k)); }
+    const w = live.wo, st = w.steps[w.i], el = elapsed(), d = Math.round(st.aim ? stepDist(w) : live.dist - w.d0);
+    const lap = { k: st.k, by: st.by, v: st.v, t: Math.round(el - w.at), d, skip: manual || undefined };
+    let pre = "", vib = null;
+    if (st.aim) { lap.aim = st.aim; lap.hit = d >= st.aim - aimTol(st.aim); lap.top = Math.round((w.top || 0) * 10) / 10; if (!manual) { pre = lap.hit ? `${d} metres. Target hit. ` : `${d} metres, ${st.aim - d} short. `; vib = lap.hit ? HIT_VIBE : MISS_VIBE; } }
+    w.laps.push(lap);
+    w.i++; w.at = el; w.d0 = live.dist; w.cd = false; w.tk = 4; w.top = 0;
+    const join = p => vib ? [...vib, 450, ...p] : p;
+    if (w.i >= w.steps.length) { w.done = true; say(`${pre}Workout complete. Great work. Keep going, or finish when you're ready.`); buzz(join(DONE_VIBE)); }
+    else { const n = w.steps[w.i]; say(`${pre}${n.r ? `${n.r} of ${n.of}. ` : ""}${stepWords(n)}.`); buzz(join(vibeFor(n.k))); }
     persist(true);
   }
   function woTick() {
@@ -470,7 +514,9 @@
     if (!live) return;
     if (live.state === "running") live.acc += Date.now() - live.resumedAt;
     if (live.wo && !live.wo.done) { const w = live.wo, st = w.steps[w.i], t = Math.round(live.acc - w.at); if (t > 2000) w.laps.push({ k: st.k, by: st.by, v: st.v, t, d: Math.round(live.dist - w.d0), part: true }); }
+    const E = live.ele, prof = E ? E.prof.filter((_, i, a) => a.length <= 400 || i % Math.ceil(a.length / 400) === 0 || i === a.length - 1) : null;
     const r = { id: live.id, start: live.start, dur: Math.round(live.acc), dist: Math.round(live.dist * 10) / 10, max: live.max, cum: live.cum, segs: live.segs.map(thin).filter(s => s.length), note: "" };
+    if (E && prof.length > 1) r.ele = { gain: Math.round(E.gain), loss: Math.round(E.loss), prof };
     if (live.wo) r.wo = { name: live.wo.name, laps: live.wo.laps };
     live = null; try { localStorage.removeItem("stride-live"); } catch {}
     stopWatch(); wakeOff(); close();
@@ -629,7 +675,7 @@
     $("#t-avgk").textContent = pace ? "Avg pace" : "Avg speed";
     $("#t-avg").textContent = pace ? (avg >= 0.3 ? fmtPace(avg) : "0:00") : fmtSpd(avg);
     const cum = live ? live.cum[set.unit] : [];
-    $("#t-last").innerHTML = cum.length ? `Last ${UL()} <b>${fmtTime(cum[cum.length - 1] - (cum[cum.length - 2] || 0))}</b>` : "";
+    $("#t-last").innerHTML = [cum.length ? `Last ${UL()} <b>${fmtTime(cum[cum.length - 1] - (cum[cum.length - 2] || 0))}</b>` : "", live && live.ele ? `Climb <b>↑ ${fmtEle(live.ele.gain)}</b>` : ""].filter(Boolean).join(" · ");
     const st = acquiring ? "acq" : live ? live.state : "idle";
     paintWo(st);
     $("#state").textContent = gpsMsg || (st === "acq" ? (fix && !stale ? `Sharpening GPS (±${Math.round(fix.acc)} m)…` : "Finding GPS…") : st === "paused" ? "Paused" : st === "auto" ? "Auto-paused · start moving to resume" : "");
@@ -674,11 +720,21 @@
       woKey = k;
       box.innerHTML = `<div class="wo" style="--kc:${kCol(s0.k)}"><div class="top"><span>${esc(w.name)}</span><span>Step ${w.i + 1}/${w.steps.length}${s0.r ? ` · round ${s0.r} of ${s0.of}` : ""}</span></div>
         <div class="row between" style="align-items:flex-end;margin-top:4px"><div><div class="nm">${kName(s0.k)}</div><div class="tiny muted">${amtShort(s0)}</div></div><div class="rem num" id="worem"></div></div>
+        ${s0.aim ? `<div class="aim"><div class="row between" style="align-items:baseline"><div><span class="ad num" id="woad">0</span><span class="at num"> / ${s0.aim} m</span></div><div class="proj" id="woproj"></div></div><div class="abar"><i id="woab"></i><b style="left:${Math.min(100, (s0.aim - aimTol(s0.aim)) / s0.aim * 100)}%"></b></div></div>` : ""}
         <div class="bar"><i id="wobar"></i></div>
+        ${!s0.aim && w.laps.some(l => l.aim) ? `<div class="reps num">${(l => `Last <b class="${l.hit ? "hit" : "miss"}">${l.d} m</b>`)(w.laps.filter(l => l.aim).slice(-1)[0])} · Reps ${w.laps.filter(l => l.aim).slice(-8).map(l => `<span class="${l.hit ? "hit" : "miss"}">${l.d}</span>`).join(" · ")}</div>` : ""}
         <div class="nx"><span>${nx ? `Next · <b style="color:${kCol(nx.k)}">${kName(nx.k)}</b> ${amtShort(nx)}` : "Last step"}</span><button data-act="skipstep">Skip</button></div></div>`;
     }
     $("#worem").textContent = s0.by === "time" ? fmtTime(Math.ceil(x.left) * 1000) : (x.left >= 1000 ? `${(x.left / 1000).toFixed(2)} km` : `${Math.round(x.left)} m`);
     $("#wobar").style.width = (x.frac * 100).toFixed(1) + "%";
+    if (s0.aim && $("#woad")) {
+      const d = stepDist(w), tIn = (elapsed() - w.at) / 1000, v = curSpeed(), sp = v && v.mps > 0.3 ? v.mps : tIn > 1 ? d / tIn : 0;
+      $("#woad").textContent = Math.round(d);
+      $("#woab").style.width = Math.min(100, d / s0.aim * 100).toFixed(1) + "%";
+      const pj = $("#woproj");
+      if (tIn >= 3 && live.state === "running") { const proj = Math.round(d + sp * x.left), c = proj >= s0.aim - aimTol(s0.aim) ? "good" : proj >= s0.aim * 0.9 ? "amber" : "red"; pj.className = "proj " + c; pj.innerHTML = `On track for <b class="num">${proj} m</b>`; }
+      else { pj.className = "proj"; pj.textContent = live.state === "running" ? "Go!" : ""; }
+    }
   }
   const tabDot = () => { const a = $('[data-tab="run"]'); if (!a) return; const has = !!(live && view !== "run"); if (has && !a.querySelector(".dot")) a.insertAdjacentHTML("beforeend", `<span class="dot"></span>`); if (!has) a.querySelector(".dot")?.remove(); };
 
@@ -690,7 +746,8 @@
   }
   const kindSel = (k, path) => `<select data-path="${path}" data-f="k">${Object.entries(KINDS).map(([id, [nm]]) => `<option value="${id}"${id === k ? " selected" : ""}>${nm}</option>`).join("")}</select>`;
   const unitSel = (u, path) => `<select data-path="${path}" data-f="u">${Object.keys(UNITS).map(id => `<option value="${id}"${id === u ? " selected" : ""}>${UNITS[id][0]}</option>`).join("")}</select>`;
-  const stepRow = (st, path) => `<div class="step" style="--kc:${kCol(st.k)}">${kindSel(st.k, path)}<input type="number" inputmode="decimal" min="0" step="any" value="${st.n}" data-path="${path}" data-f="n" aria-label="Amount">${unitSel(st.u, path)}<button class="x" data-act="upstep" data-path="${path}" aria-label="Move up">↑</button><button class="x" data-act="delstep" data-path="${path}" aria-label="Remove">✕</button></div>`;
+  const aimable = st => UNITS[st.u][2] === "time" && (st.aim > 0 || !["warm", "cool", "walk", "easy"].includes(st.k));
+  const stepRow = (st, path) => `<div class="step" style="--kc:${kCol(st.k)}">${kindSel(st.k, path)}<input type="number" inputmode="decimal" min="0" step="any" value="${st.n}" data-path="${path}" data-f="n" aria-label="Amount">${unitSel(st.u, path)}<button class="x" data-act="upstep" data-path="${path}" aria-label="Move up">↑</button><button class="x" data-act="delstep" data-path="${path}" aria-label="Remove">✕</button>${aimable(st) ? `<label class="aimrow">Aim to cover <input type="number" inputmode="numeric" min="0" step="1" value="${st.aim || ""}" placeholder="–" data-path="${path}" data-f="aim" aria-label="Target distance in metres"> m <span class="tiny muted">optional</span></label>` : ""}</div>`;
   function editorView(w) {
     return `<a href="#/workouts" class="back-link">‹ Workouts</a>
       <input class="wname" id="wname" value="${esc(w.name)}" placeholder="Workout name">
@@ -702,7 +759,7 @@
       <button class="btn pri block" data-act="usew" data-id="${w.id}">${w.id === chosen ? "Selected · go to Run" : "Use this workout"}</button>
       <button class="btn block" data-act="dupw" data-id="${w.id}">Duplicate</button>
       <button class="btn block danger" data-act="delw" data-id="${w.id}">Delete workout</button>
-      <p class="tiny muted" style="margin-top:12px">Time steps count moving time, so pausing pauses the step. Distance steps use GPS distance. Tap Skip during a run to move on early.</p>`;
+      <p class="tiny muted" style="margin-top:12px">Time steps count moving time, so pausing pauses the step. Distance steps use GPS distance. Give a Fast or Steady time step an aim (say 200 m in 30 sec) and Stride shows the distance as you go, whether you are on track, and tells you at the end if you hit it. Tap Skip during a run to move on early.</p>`;
   }
   let editing = null;
   const at = (w, path) => { const [i, j] = String(path).split(".").map(Number); return j == null || Number.isNaN(j) ? [w.steps, i] : [w.steps[i].steps, j]; };
@@ -711,7 +768,8 @@
     const [arr, k] = at(editing, el.dataset.path), f = el.dataset.f, x = arr[k];
     if (f === "rep") x.rep = Math.max(1, Math.min(50, Math.round(+el.value || 1)));
     else if (f === "n") x.n = Math.max(0, +el.value || 0);
-    else if (f === "u") { const was = UNITS[x.u][2]; x.u = el.value; if (UNITS[x.u][2] !== was) x.n = x.u === "km" ? 1 : x.u === "m" ? 400 : x.u === "min" ? 1 : 30; }
+    else if (f === "aim") { const a = Math.round(+el.value || 0); if (a > 0) x.aim = Math.min(20000, a); else delete x.aim; }
+    else if (f === "u") { const was = UNITS[x.u][2]; x.u = el.value; if (UNITS[x.u][2] !== was) { x.n = x.u === "km" ? 1 : x.u === "m" ? 400 : x.u === "min" ? 1 : 30; if (UNITS[x.u][2] === "dist") delete x.aim; } }
     else x[f] = el.value;
     saveW(); const y = scrollY; render(); scrollTo(0, y);
   }
@@ -733,8 +791,28 @@
       <div class="minis"><div class="mini"><div class="v num">${fmtDist(moD)}<small>${UL()}</small></div><div class="k">This month</div></div><div class="mini"><div class="v num">${fmtDist(allD)}<small>${UL()}</small></div><div class="k">All time</div></div><div class="mini"><div class="v num">${fmtDist(longest)}<small>${UL()}</small></div><div class="k">Longest</div></div></div>
       <h3>Runs</h3>
       ${runs.length ? runs.map(r => `<a class="rcard" href="#/r/${r.id}"><canvas data-thumb="${r.id}"></canvas><div style="min-width:0;flex:1"><div class="t">${esc(titleOf(r))}</div><div class="d">${esc(fmtDate(r.start))}</div>
-          <div class="m num"><div><b>${fmtDist(r.dist)}</b><span>${UL()}</span></div><div><b>${fmtPace(avgOf(r))}</b><span>/${UL()}</span></div><div><b>${fmtTime(r.dur)}</b><span>time</span></div></div></div></a>`).join("")
+          <div class="m num"><div><b>${fmtDist(r.dist)}</b><span>${UL()}</span></div><div><b>${fmtPace(avgOf(r))}</b><span>/${UL()}</span></div><div><b>${fmtTime(r.dur)}</b><span>time</span></div>${r.ele ? `<div><b>${fmtEle(r.ele.gain)}</b><span>climb</span></div>` : ""}</div></div></a>`).join("")
         : `<div class="empty">${I.run}<p>No runs yet. Tap <b>Run</b>, then <b>Start</b>, and your runs will gather here.</p></div>`}`;
+  }
+  function sprintCard(laps) {
+    const A = laps.filter(l => l.aim && !l.part && !l.skip); if (!A.length) return "";
+    const hits = A.filter(l => l.hit).length, avg = Math.round(A.reduce((s, l) => s + l.d, 0) / A.length), best = Math.max(...A.map(l => l.d)), top = Math.max(...A.map(l => l.top || 0));
+    return `<div class="card sprints"><div class="row between"><b>Sprints</b><span class="muted small">${A.every(l => l.aim === A[0].aim) ? `aim ${A[0].aim} m` : "aims vary"}</span></div>
+      <div class="sg num"><div><b>${hits}/${A.length}</b><span>hit</span></div><div><b>${avg} m</b><span>average</span></div><div><b>${best} m</b><span>best</span></div><div><b>${top ? fmtSpd(top) : "–"}</b><span>top ${SL()}</span></div></div>
+      <div class="sbars">${A.map((l, i) => `<div><i class="${l.hit ? "hit" : "miss"}" style="height:${Math.max(8, Math.min(100, l.d / (Math.max(best, l.aim) * 1.02) * 100))}%"></i><span>${i + 1}</span></div>`).join("")}${A.every(l => l.aim === A[0].aim) ? `<em style="bottom:${(16 + 70 * A[0].aim / (Math.max(best, A[0].aim) * 1.02)).toFixed(1)}px"></em>` : ""}</div></div>`;
+  }
+  function drawElev(c, r) {
+    if (!c || !r.ele) return; const [x, W, H] = canv(c); x.clearRect(0, 0, W, H);
+    const P = r.ele.prof; if (P.length < 2) return;
+    const lo = Math.min(...P.map(p => p[1])), hi = Math.max(...P.map(p => p[1])), pad = Math.max(5, (hi - lo) * .15), a = lo - pad, b = hi + pad, D = P[P.length - 1][0] || 1;
+    const L = 40, B = 20, T = 8, w = W - L - 6, h = H - B - T, X = d => L + d / D * w, Y = e => T + h - (e - a) / (b - a) * h, k = set.unit === "mi" ? 3.28084 : 1;
+    x.strokeStyle = "rgba(255,255,255,.06)"; x.fillStyle = "#858d89"; x.font = "600 11px Inter, system-ui"; x.lineWidth = 1;
+    for (let i = 0; i <= 2; i++) { const e = a + (b - a) * i / 2, y = Y(e); x.beginPath(); x.moveTo(L, y); x.lineTo(W - 6, y); x.stroke(); x.textAlign = "right"; x.fillText(String(Math.round(e * k)), L - 5, y + 4); }
+    x.textAlign = "center"; const tot = D / U(), step = tot > 20 ? 5 : tot > 8 ? 2 : tot > 3 ? 1 : .5;
+    for (let u = step; u < tot; u += step) x.fillText(String(+u.toFixed(1)), X(u * U()), H - 5);
+    const g = x.createLinearGradient(0, T, 0, T + h); g.addColorStop(0, "rgba(111,183,255,.35)"); g.addColorStop(1, "rgba(111,183,255,0)");
+    x.beginPath(); x.moveTo(X(P[0][0]), T + h); P.forEach(p => x.lineTo(X(p[0]), Y(p[1]))); x.lineTo(X(P[P.length - 1][0]), T + h); x.closePath(); x.fillStyle = g; x.fill();
+    x.beginPath(); P.forEach((p, i) => i ? x.lineTo(X(p[0]), Y(p[1])) : x.moveTo(X(p[0]), Y(p[1]))); x.strokeStyle = "#6fb7ff"; x.lineWidth = 2.5; x.stroke();
   }
   function detailView(r) {
     const cum = r.cum[set.unit] || [], splits = cum.map((t, i) => t - (cum[i - 1] || 0)), restD = r.dist - cum.length * U(), restT = r.dur - (cum[cum.length - 1] || 0);
@@ -755,11 +833,12 @@
           <div><div class="v">${best ? fmtTime(best) : "–"}</div><div class="k">Best ${UL()}</div></div>
         </div>
         <div class="legend"><span>Slower</span><span class="g"></span><span>Faster</span></div>
-        ${r.wo && r.wo.laps.length ? `<h3>Workout · ${esc(r.wo.name)}</h3><div class="card">${r.wo.laps.map(l => `<div class="lap num" style="--kc:${kCol(l.k)}"><span class="k"><i></i>${kName(l.k)}${l.part ? " (part)" : l.skip ? " (skipped)" : ""}</span><span>${fmtTime(l.t)}</span><span>${l.d >= 1000 ? (l.d / 1000).toFixed(2) + " km" : l.d + " m"}</span><span class="muted">${fmtPace(l.t > 0 ? l.d / (l.t / 1000) : 0)}</span></div>`).join("")}</div><div class="tiny muted" style="margin-top:8px">Each step: time, distance and pace per ${UL()}.</div>` : ""}
+        ${r.wo && r.wo.laps.length ? `<h3>Workout · ${esc(r.wo.name)}</h3>${sprintCard(r.wo.laps)}<div class="card">${r.wo.laps.map(l => `<div class="lap num" style="--kc:${kCol(l.k)}"><span class="k"><i></i>${kName(l.k)}${l.part ? " (part)" : l.skip ? " (skipped)" : ""}</span><span>${fmtTime(l.t)}</span><span${l.aim ? ` class="${l.hit ? "hit" : "miss"}"` : ""}>${l.d >= 1000 ? (l.d / 1000).toFixed(2) + " km" : l.d + " m"}${l.aim ? (l.hit ? " ✓" : " ✗") : ""}</span><span class="muted">${fmtPace(l.t > 0 ? l.d / (l.t / 1000) : 0)}</span></div>`).join("")}</div><div class="tiny muted" style="margin-top:8px">Each step: time, distance and pace per ${UL()}. Sprints with an aim show ✓ or ✗.</div>` : ""}
         <h3>Splits</h3>
         ${splits.length || restD > 1 ? `<div class="card">${splits.map((s, i) => `<div class="split num${s === best && splits.length > 1 ? " best" : ""}"><span class="muted">${i + 1}</span><div class="bar" style="width:${Math.max(8, 100 * (best / s))}%"></div><span>${fmtTime(s)}</span><span class="muted tiny">${fmtSpd(U() / (s / 1000))}</span></div>`).join("")}
           ${restD > 1 ? `<div class="split part num"><span class="muted tiny">${(restD / U()).toFixed(2)}</span><div class="bar" style="width:${Math.max(8, 100 * ((best || restT / (restD / U())) / (restT / (restD / U()))))}%"></div><span>${fmtTime(restT)}</span><span class="muted tiny">${fmtSpd(restD / Math.max(1, restT / 1000))}</span></div>` : ""}</div>
           <div class="tiny muted" style="margin-top:8px">Time for each ${set.unit === "mi" ? "mile" : "kilometre"}, with speed in ${SL()}. Your best is in lime.</div>` : `<p class="muted small">Splits appear after your first ${set.unit === "mi" ? "mile" : "kilometre"}.</p>`}
+        ${r.ele ? `<h3>Elevation</h3><div class="card" style="padding:14px"><div class="row" style="gap:22px;margin:0 2px 8px"><div><b class="num" style="font-size:20px">↑ ${fmtEle(r.ele.gain)}</b><div class="tiny muted">Gain</div></div><div><b class="num" style="font-size:20px">↓ ${fmtEle(r.ele.loss)}</b><div class="tiny muted">Loss</div></div></div><canvas class="chart elev" id="elev"></canvas></div><div class="tiny muted" style="margin-top:8px">From phone GPS, smoothed. Expect it to be within 10 to 20 per cent on hilly runs.</div>` : ""}
         <h3>Speed · ${SL()}</h3>
         <div class="card" style="padding:14px"><canvas class="chart" id="chart"></canvas></div>
         <button class="btn block" data-act="gpx" data-id="${r.id}">Export GPX (Strava and others)</button>
@@ -787,7 +866,7 @@
     else {
       const r = runs.find(x => x.id === h[1]); if (!r) { location.replace("#/history"); return; }
       app.innerHTML = detailView(r); tabDot();
-      if (HAS_MAP) detailMap(r); else drawRoute($("#route"), r.segs, { empty: "No GPS route was recorded" }); drawChart($("#chart"), r.segs);
+      if (HAS_MAP) detailMap(r); else drawRoute($("#route"), r.segs, { empty: "No GPS route was recorded" }); drawChart($("#chart"), r.segs); drawElev($("#elev"), r);
       $("#note").addEventListener("change", e => { r.note = e.target.value.trim().slice(0, 80); sv("stride-runs", runs); toast("Saved"); });
     }
     scrollTo(0, 0);
