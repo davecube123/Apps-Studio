@@ -72,6 +72,9 @@
   /* tale */
   .tale { font: 400 18px/1.75 var(--read); color: var(--ink); margin-top: 18px; }
   .tale p { margin: 0 0 16px; } .tale p:first-child::first-letter { font-size: 3.1em; float: left; line-height: .9; padding: 6px 8px 0 0; color: var(--gold); font-weight: 600; }
+  .mv { padding: 12px 0; border-bottom: 1px solid var(--line); } .mv:last-child { border-bottom: 0; }
+  .mv .m { font: 700 11px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--rose); }
+  .mv .l { font: 17px/1.5 var(--read); color: var(--ink); margin-top: 4px; }
   .reveal { margin-top: 10px; padding: 16px; border-radius: 18px; background: linear-gradient(150deg, #2d1834, #20121a); border: 1px solid rgba(207, 143, 220, .25); }
   .reveal .h { font: 700 11px var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--rose); }
   .reveal p { margin: 6px 0 0; font: 400 17px/1.6 var(--read); }
@@ -118,14 +121,14 @@
 <main id="app"><p class="muted" style="text-align:center;margin-top:40vh">…</p></main>
 <nav class="tabsbar">
   <a href="#/" data-tab="home"><svg viewBox="0 0 24 24"><path d="M12 3c2 3 5 4.5 5 9a5 5 0 0 1-10 0c0-4.5 3-6 5-9z"/><path d="M12 21v-4"/></svg>Principles</a>
-  <a href="#/lines" data-tab="lines"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/><path d="M8 11h8M8 14.5h5"/></svg>Lines</a>
+  <a href="#/scenes" data-tab="lines"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M5 9h14M9 4v5M15 4v5"/></svg>Scenes</a>
   <a href="#/notebook" data-tab="notebook"><svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M6 3v18M10 8h6M10 12h6M10 16h4"/></svg>Notebook</a>
 </nav>
 <script src="lib/vault.js"></script>
 <script>
 (() => {
   "use strict";
-  const VER = "13";
+  const VER = "14";
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const paras = s => String(s || "").split(/\n\s*\n|\n/).filter(x => x.trim()).map(x => `<p>${esc(x.trim())}</p>`).join("");
@@ -144,7 +147,7 @@
   function rename(x, map, rx) {
     if (typeof x === "string") return x.replace(rx, m => map[m]);
     if (Array.isArray(x)) return x.map(v => rename(v, map, rx));
-    if (x && typeof x === "object") { const o = {}; for (const k in x) o[k] = k === "id" || k === "canon" || k === "names" ? x[k] : rename(x[k], map, rx); return o; }
+    if (x && typeof x === "object") { const o = {}; for (const k in x) o[k] = k === "id" || k === "canon" || k === "names" || k === "merged" ? x[k] : rename(x[k], map, rx); return o; }
     return x;
   }
   function build() {
@@ -152,6 +155,18 @@
     for (const k in D0) { const v = (mine[k] || "").trim(); if (v && v !== D0[k]) map[D0[k]] = v; }
     const keys = Object.keys(map), d = keys.length ? rename(RAWD, map, new RegExp("\\b(" + keys.map(reEsc).join("|") + ")\\b", "g")) : RAWD;
     PARTS = d.parts || []; INTRO = d.intro || {}; SCN = d.sceneLabel || "The scene"; P = d.principles.slice().sort((a, b) => a.n - b.n); BY = {}; P.forEach(p => BY[p.id] = p);
+    migrateNotes(d.merged || {});
+  }
+  /* v14 merged 71 lessons into 26 principles: a note on an old lesson moves to the principle that holds it now */
+  function migrateNotes(M) {
+    let moved = false;
+    for (const [old, to] of Object.entries(M)) {
+      const pg = S.pages && S.pages[old]; if (!pg || !BY[to] || old === to) continue;
+      const cur = S.pages[to] || { html: "", at: 0 };
+      cur.html = (cur.html ? cur.html + "<p><br></p>" : "") + pg.html; cur.at = Math.max(cur.at || 0, pg.at || 0);
+      S.pages[to] = cur; delete S.pages[old]; moved = true;
+    }
+    if (moved) save();
   }
   function namesSheet() {
     const D0 = RAWD.names || {}, mine = S.names || {};
@@ -178,7 +193,7 @@
   /* ---------- views ---------- */
   let q = "";
   const prRow = p => `<a class="pr" href="#/p/${p.id}"><span class="n">${ROMAN[p.n]}</span><div style="min-width:0"><b>${esc(p.title)}</b><div class="s">${esc(p.motto)}</div></div>${hasNote(p.id) ? `<span class="pen">✎</span>` : `<span class="chev">›</span>`}</a>`;
-  const text = p => [p.title, p.motto, p.essence, p.why, p.scene, ...p.say.map(x => x.moment + " " + x.line), ...(p.messages || []).map(x => x.moment + " " + x.line), ...p.body, ...p.strategy].join(" ").toLowerCase();
+  const text = p => [p.title, p.motto, p.essence, p.why, p.sceneTitle, p.scene, ...(p.techniques || []).map(x => x.name + " " + x.how), ...(p.examples || []).map(x => x.moment + " " + x.example), ...(p.practice || [])].join(" ").toLowerCase();
   function viewHome() {
     const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), t = P[day % P.length];
     const f = q.trim().toLowerCase(), hits = f ? P.filter(p => text(p).includes(f)) : [];
@@ -194,21 +209,18 @@
   function viewPrinciple(id) {
     const p = BY[id]; if (!p) return viewHome(); const i = P.indexOf(p), pv = P[i - 1], nx = P[i + 1], pt = partOf(p);
     return `<a href="#/" class="tiny muted">‹ ${esc(pt.title)}</a>
-      <div class="roman" style="margin-top:14px">${esc(pt.title.toUpperCase())} · ${ROMAN[p.n]}</div><h1>${esc(p.title)}</h1>
+      <div class="roman" style="margin-top:14px">PRINCIPLE ${ROMAN[p.n]}</div><h1>${esc(p.title)}</h1>
       <p class="motto">“${esc(p.motto)}”</p>
       <p class="ess">${esc(p.essence)}</p>
-      <a class="tcard" href="#/s/${p.id}"><div class="tiny muted">A moment, told</div><b>${esc(SCN)}</b><div class="go">Read the scene ›</div></a>
-      <h3>Say it</h3>
-      <div class="card">${p.say.map(x => `<div class="say"><div class="m">${esc(x.moment)}</div><div class="l">“${esc(x.line)}”</div><div class="w">${esc(x.why)}</div></div>`).join("")}</div>
-      ${(p.messages || []).length ? `<h3>By message</h3>
-      <div class="card">${p.messages.map(x => `<div class="say"><div class="m">${esc(x.moment)}</div><div class="l">${esc(x.line)}</div><div class="w">${esc(x.why)}</div></div>`).join("")}</div>` : ""}
-      <h3>Without words</h3>
-      <div class="card"><ul class="practice">${p.body.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
-      <h3>Strategy</h3>
-      <div class="card"><ol class="strat">${p.strategy.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>
-      <h3>Watch for</h3>
-      <div class="card"><ul class="watch">${p.watch.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
-      <details class="depth"><summary>Why it works ›</summary>${paras(p.why)}</details>
+      <h3>The techniques</h3>
+      <div class="card">${p.techniques.map(x => `<div class="mv"><div class="m">${esc(x.name)}</div><div class="l">${esc(x.how)}</div></div>`).join("")}</div>
+      <h3>In the moment</h3>
+      <div class="card">${p.examples.map(x => `<div class="mv"><div class="m">${esc(x.moment)}</div><div class="l">${esc(x.example)}</div></div>`).join("")}</div>
+      <h3>The scene</h3>
+      <a class="tcard" href="#/s/${p.id}"><b>${esc(p.sceneTitle || SCN)}</b><div class="meta">${esc(SCN)}</div><div class="go">Read the scene ›</div></a>
+      <details class="depth"><summary>The deeper why ›</summary>${paras(p.why)}</details>
+      <h3>Live it this week</h3>
+      <div class="card"><ul class="practice">${p.practice.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
       <h3>The shadow</h3>
       <div class="shadow">${esc(p.shadow)}</div>
       <div class="nav2">${pv ? `<a href="#/p/${pv.id}"><span class="tiny muted">‹ ${ROMAN[pv.n]}</span><b>${esc(pv.title)}</b></a>` : "<span style='flex:1'></span>"}${nx ? `<a href="#/p/${nx.id}" style="text-align:right"><span class="tiny muted">${ROMAN[nx.n]} ›</span><b>${esc(nx.title)}</b></a>` : "<span style='flex:1'></span>"}</div>
@@ -217,19 +229,19 @@
   function viewScene(id) {
     const p = BY[id]; if (!p) return viewHome();
     return `<a href="#/p/${p.id}" class="tiny muted">‹ ${ROMAN[p.n]}. ${esc(p.title)}</a>
-      <div class="eyebrow" style="margin-top:14px">A moment, told · ${esc(partOf(p).title)}</div><h1>${esc(p.title)}</h1>
+      <div class="eyebrow" style="margin-top:14px">The scene · ${esc(partOf(p).title)}</div><h1>${esc(p.sceneTitle || p.title)}</h1>
       <div class="tale">${paras(p.scene)}</div>
       <p class="tiny muted">An imagined moment, to show the principle at work.</p>
-      <a class="tcard" href="#/p/${p.id}" style="margin-top:10px"><div class="tiny muted">The principle</div><b>${ROMAN[p.n]}. ${esc(p.title)}</b><div class="go" style="color:var(--gold)">Lines, moves and strategy ›</div></a>
+      <a class="tcard" href="#/p/${p.id}" style="margin-top:10px"><div class="tiny muted">The principle</div><b>${ROMAN[p.n]}. ${esc(p.title)}</b><div class="go" style="color:var(--gold)">Techniques and examples ›</div></a>
       ${fab(p.id)}`;
   }
   let tq = "";
-  function viewLines() {
+  function viewScenes() {
     const f = tq.trim().toLowerCase();
-    return `<div class="eyebrow">Trine</div><h1>Lines</h1><p class="ink2" style="margin:0">Every line to say, by moment. Search for the moment you're in.</p>
-      <input class="search" id="tq" type="search" placeholder="Search: hesitates, after, first touch…" value="${esc(tq)}" autocomplete="off">
-      ${PARTS.map(pt => { const L = P.filter(p => p.part === pt.id).flatMap(p => p.say.concat((p.messages || []).map(m => Object.assign({}, m, { moment: "by message · " + m.moment }))).map(x => ({ p, x }))).filter(({ p, x }) => !f || (x.moment + " " + x.line + " " + p.title).toLowerCase().includes(f));
-        return L.length ? `<h3>${esc(pt.title)}</h3><div class="card">${L.map(({ p, x }) => `<a class="say" href="#/p/${p.id}" style="display:block"><div class="m">${esc(x.moment)} · ${ROMAN[p.n]}</div><div class="l">“${esc(x.line)}”</div></a>`).join("")}</div>` : ""; }).join("") || `<p class="muted">No line matches.</p>`}`;
+    return `<div class="eyebrow">Trine</div><h1>Scenes</h1><p class="ink2" style="margin:0">One loaded scene for every principle, from the first conversation to the morning after.</p>
+      <input class="search" id="tq" type="search" placeholder="Search the scenes" value="${esc(tq)}" autocomplete="off">
+      ${PARTS.map(pt => { const L = P.filter(p => p.part === pt.id && (!f || (p.title + " " + (p.sceneTitle || "") + " " + p.scene).toLowerCase().includes(f)));
+        return L.length ? `<h3>${esc(pt.title)}</h3><div class="card" style="padding:2px 16px">${L.map(p => `<a class="pr" href="#/s/${p.id}"><span class="n">${ROMAN[p.n]}</span><div style="min-width:0"><b>${esc(p.sceneTitle || p.title)}</b><div class="s">${esc(p.title)}</div></div><span class="chev">›</span></a>`).join("")}</div>` : ""; }).join("") || `<p class="muted">No scene matches.</p>`}`;
   }
   let nq = "";
   function viewNotebook() {
@@ -246,9 +258,9 @@
   function route() { const h = location.hash.replace(/^#\/?/, "").split("/"); return { v: h[0] || "home", a: h[1] || "", b: h[2] || "" }; }
   function render() {
     if (!P.length || !unlocked) return; const { v, a, b } = route();
-    const html = ({ home: viewHome, p: () => viewPrinciple(a), s: () => viewScene(a), lines: viewLines, notebook: viewNotebook }[v] || viewHome)();
+    const html = ({ home: viewHome, p: () => viewPrinciple(a), s: () => viewScene(a), scenes: viewScenes, lines: viewScenes, notebook: viewNotebook }[v] || viewHome)();
     $("#app").innerHTML = html + (v === "home" ? `<div class="ver">Trine v${VER}</div>` : "");
-    const tab = v === "lines" ? "lines" : v === "notebook" ? "notebook" : "home";
+    const tab = v === "scenes" || v === "lines" ? "lines" : v === "notebook" ? "notebook" : "home";
     $$("nav.tabsbar a").forEach(x => x.classList.toggle("on", x.dataset.tab === tab));
     if (v === "p" && b === "notes" && BY[a]) openEditor(a); else closeEditor();
   }
