@@ -44,7 +44,7 @@
   .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px); background: linear-gradient(180deg, rgba(20, 17, 15, 0), var(--bg) 35%); }
   .dock .in { max-width: 640px; margin: 0 auto; }
   .hint { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 8px; }
-  .moodname { font-weight: 700; }
+  .moodname { font-weight: 700; } .num { font-variant-numeric: tabular-nums; }
   /* sheets, toasts */
   .back { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .6); display: flex; align-items: flex-end; justify-content: center; }
   .sheet { width: min(640px, 100%); max-height: 90vh; overflow-y: auto; background: #241e19; border-radius: 24px 24px 0 0; padding: 22px 18px calc(env(safe-area-inset-bottom) + 18px); animation: up .25s ease; }
@@ -76,7 +76,7 @@
 <script>
 (() => {
   "use strict";
-  const VER = "1", KEY = "weave";
+  const VER = "2", KEY = "weave";
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   let S; try { S = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { S = {}; }
@@ -114,13 +114,20 @@
   const cur = () => book(S.current);
   function newPanel() { return { tiles: [] }; }
   function hydrate(p) { p.map = new Map(); p.tiles.forEach((t, i) => { const [q, r] = ORDER[i]; p.map.set(q + "," + r, t); }); return p; }
-  S.books.forEach(b => b.panels.forEach(hydrate));
+  S.books.forEach(b => { b.panels.forEach(hydrate); if (b.chStart == null) b.chStart = 0; });
   const serialise = () => JSON.stringify(Object.assign({}, S, { books: S.books.map(b => Object.assign({}, b, { panels: b.panels.map(p => ({ tiles: p.tiles })) })) }));
   const persist = () => { try { localStorage.setItem(KEY, serialise()); } catch {} };
   const pos = b => b.base + (b.running ? Date.now() - b.since : 0);
   const fmtPos = ms => { const m = Math.floor(ms / 6e4), h = Math.floor(m / 60); return h ? `${h} h ${String(m % 60).padStart(2, "0")} min` : `${m} min`; };
   const parsePos = s => { const t = String(s || "").trim(); if (!t) return 0; const p = t.split(/[:h ]+/).filter(Boolean).map(Number); if (p.some(isNaN)) return 0; return p.length === 1 ? p[0] * 6e4 : p.length === 2 ? (p[0] * 60 + p[1]) * 6e4 : (p[0] * 3600 + p[1] * 60 + p[2]) * 1000; };
   const lastPanel = b => b.panels[b.panels.length - 1];
+  /* Audible shows time within each chapter, so Weave keeps a chapter clock: chStart is the session time when this chapter began */
+  const curCh = b => b.chapters[b.chapters.length - 1];
+  const chT = b => Math.max(0, pos(b) - (b.chStart || 0));
+  const fmtClock = ms => { const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = String(t % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${String(m).padStart(2, "0")}:${sec}`; };
+  const parseClock = v => { const t = String(v || "").trim(); if (!t) return 0; const p = t.split(/[:. ]+/).filter(Boolean).map(Number); if (p.some(isNaN)) return 0; return p.length === 1 ? p[0] * 6e4 : p.length === 2 ? (p[0] * 60 + p[1]) * 1000 : (p[0] * 3600 + p[1] * 60 + p[2]) * 1000; };
+  const chLabel = (n, name) => `Ch ${n}${name ? " · " + name : ""}`;
+  const kLabel = k => `${chLabel(k.ch, k.chName)} · ${k.chPos != null ? fmtClock(k.chPos) : fmtPos(k.pos)}`;
 
   /* ---------- drawing ---------- */
   function hexPath(x, cx, cy, size) { x.beginPath(); for (let k = 0; k < 6; k++) { const a = (60 * k - 90) * Math.PI / 180; const px = cx + size * Math.cos(a), py = cy + size * Math.sin(a); k ? x.lineTo(px, py) : x.moveTo(px, py); } x.closePath(); }
@@ -166,11 +173,11 @@
   }
   function autoStep() { const b = cur(); if (!b || !b.running) return; let p = lastPanel(b); if (p.tiles.length >= PANEL) { p = hydrate(newPanel()); b.panels.push(p); toast("A new panel begins"); } const [q, r] = ORDER[p.tiles.length]; place(bestTile(p, q, r, b.mood)); }
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
-  function frame() { raf = 0; if (view !== "loom") return; paintLoom(); const b = cur(); if (b) { const pv = $("#posv"); if (pv) pv.textContent = fmtPos(pos(b)); }
+  function frame() { raf = 0; if (view !== "loom") return; paintLoom(); const b = cur(); if (b) { const pv = $("#posv"); if (pv) pv.textContent = fmtClock(chT(b)); }
     if (anim || glow.length) kick(); }
   setInterval(() => {
     if (view !== "loom" || document.hidden) return; const b = cur(); if (!b) return;
-    const pv = $("#posv"); if (pv) pv.textContent = fmtPos(pos(b));
+    const pv = $("#posv"); if (pv) pv.textContent = fmtClock(chT(b));
     if (S.set.hands && b.running && Date.now() >= nextAt) { nextAt = Date.now() + S.set.pace * 1000 * (S.set.night ? 1.5 : 1); autoStep(); }
   }, 500);
 
@@ -180,14 +187,14 @@
       <div class="empty"><h1>Weave while you listen</h1><p class="muted">Start your audiobook, then start the same book here. The loom weaves quietly in the colours of each chapter's mood. Tap <b>That line!</b> when something strikes you.</p>
       <button class="btn pri big block" data-act="newbook" style="margin-top:18px">Start a book</button>
       <p class="tiny muted" style="margin-top:16px">No sound, no words to read, no clock to beat. Everything stays on this phone.</p></div>`;
-    const ch = b.chapters.length, m = MOOD[b.mood] || MOOD.calm;
+    const c0 = curCh(b), m = MOOD[b.mood] || MOOD.calm;
     return `<div class="top"><span class="eyebrow">Weave</span><div class="row" style="gap:6px"><button class="pill${S.set.hands ? " on" : ""}" data-act="hands">${S.set.hands ? "◐ Hands-free" : "✋ By hand"}</button><a class="pill" href="#/shelf">Shelf</a><button class="pill" data-act="settings" aria-label="Settings">⚙</button></div></div>
       <h1>${esc(b.title)}</h1>
-      <div class="sub">Chapter ${ch} · weaving in <span class="moodname" style="color:${m.c}">${esc(m.n.toLowerCase())}</span> · <span id="posv">${fmtPos(pos(b))}</span> <button class="tiny" data-act="sync" style="color:var(--gold)">${b.running ? "sync" : ""}</button></div>
+      <div class="sub">${esc(chLabel(c0.n, c0.name))} · <span id="posv" class="num">${fmtClock(chT(b))}</span> <button class="tiny" data-act="sync" style="color:var(--gold)">sync</button><br>weaving in <span class="moodname" style="color:${m.c}">${esc(m.n.toLowerCase())}</span></div>
       <div class="loomwrap"><canvas id="loom"></canvas>${S.set.hands ? "" : `<button class="preview" data-act="rotprev" aria-label="Rotate the next tile"><canvas id="pv"></canvas><small>tap to turn</small></button>`}</div>
       <div class="dock"><div class="in">${b.running ? `<div class="row"><button class="btn pri big" data-act="knot" style="flex:1">✦ That line!</button><button class="btn" data-act="chapter">Chapter ✓</button><button class="btn" data-act="pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.3"/><rect x="14" y="5" width="4" height="14" rx="1.3"/></svg></button></div>
         <div class="hint">${S.set.hands ? "The loom weaves on its own. Tap any tile to turn it." : "Tap the glowing space to place the next tile. Tap any tile to turn it."}</div>`
-        : `<div class="row"><button class="btn pri big" data-act="resume" style="flex:1">▶ I'm listening again</button><a class="btn" href="#/shelf">Shelf</a></div><div class="hint">Paused at ${fmtPos(pos(b))}. Resume when the book plays.</div>`}</div></div>`;
+        : `<div class="row"><button class="btn pri big" data-act="resume" style="flex:1">▶ I'm listening again</button><a class="btn" href="#/shelf">Shelf</a></div><div class="hint">Paused at ${esc(chLabel(curCh(b).n, curCh(b).name))} · ${fmtClock(chT(b))}. Resume when the book plays.</div>`}</div></div>`;
   }
   function loomTap(ev) {
     const c = $("#loom"); if (!c) return; const b = cur(); if (!b) return; const rect = c.getBoundingClientRect(), mx = ev.clientX - rect.left, my = ev.clientY - rect.top, W = rect.width, H = rect.height, size = lastSize, p = lastPanel(b);
@@ -207,13 +214,13 @@
   }
   function viewBook(id) {
     const b = book(id); if (!b) { location.hash = "#/shelf"; return ""; }
-    const knots = (b.knots || []).slice().sort((a, c) => a.pos - c.pos);
-    return `<a href="#/shelf" class="tiny muted">‹ Shelf</a><h1>${esc(b.title)}</h1><div class="sub">${esc(b.author || "")}${b.author ? " · " : ""}${b.chapters.length} chapters · ${fmtPos(pos(b))} listened</div>
+    const knots = (b.knots || []).slice().sort((a, c) => a.ch - c.ch || a.pos - c.pos);
+    return `<a href="#/shelf" class="tiny muted">‹ Shelf</a><h1>${esc(b.title)}</h1><div class="sub">${esc(b.author || "")}${b.author ? " · " : ""}${b.chapters.length} chapter${b.chapters.length === 1 ? "" : "s"} woven · now in ${esc(chLabel(curCh(b).n, curCh(b).name))}</div>
       <div class="card" style="padding:10px"><canvas data-thumb="${b.id}" style="width:100%;aspect-ratio:1;display:block"></canvas>
-        <div class="strip">${b.chapters.map(c => `<i style="background:${(MOOD[c.mood] || MOOD.calm).c}" title="Chapter ${c.n}: ${esc((MOOD[c.mood] || MOOD.calm).n)}"></i>`).join("")}</div>
+        <div class="strip">${b.chapters.map(c => `<i style="background:${(MOOD[c.mood] || MOOD.calm).c}" title="${esc(chLabel(c.n, c.name))}: ${esc((MOOD[c.mood] || MOOD.calm).n)}"></i>`).join("")}</div>
         <div class="tiny muted" style="margin-top:6px">Chapter moods, first to last${b.panels.length > 1 ? ` · showing panel ${b.panels.length} of ${b.panels.length}` : ""}</div></div>
       <h3>Knots · ${knots.length}</h3>
-      ${knots.length ? `<div class="card" style="padding:2px 16px">${knots.map(k => `<button class="k" data-act="note" data-b="${b.id}" data-k="${k.id}"><span class="dot" style="background:${(MOOD[k.mood] || MOOD.calm).c}"></span><div><div class="t">Chapter ${k.ch} · ${fmtPos(k.pos)}</div>${k.note ? `<div class="n">${esc(k.note)}</div>` : `<div class="add">+ Add a few words, now that you're not listening</div>`}</div></button>`).join("")}</div>
+      ${knots.length ? `<div class="card" style="padding:2px 16px">${knots.map(k => `<button class="k" data-act="note" data-b="${b.id}" data-k="${k.id}"><span class="dot" style="background:${(MOOD[k.mood] || MOOD.calm).c}"></span><div><div class="t">${esc(kLabel(k))}</div>${k.note ? `<div class="n">${esc(k.note)}</div>` : `<div class="add">+ Add a few words, now that you're not listening</div>`}</div></button>`).join("")}</div>
         <p class="tiny muted">Writing a line about each knot after you listen is one of the best ways to keep what you heard.</p>` : `<p class="muted small">Tap <b>That line!</b> while you listen to tie a knot at a moment worth remembering.</p>`}
       <div class="row" style="margin-top:16px;gap:8px">${b.id === S.current ? `<a class="btn pri" href="#/" style="flex:1">Back to the loom</a>` : `<button class="btn pri" data-act="continue" data-b="${b.id}" style="flex:1">Continue this book</button>`}<button class="btn" data-act="delbook" data-b="${b.id}">Delete</button></div>`;
   }
@@ -227,15 +234,20 @@
   function newBookSheet() { pickMood = "calm"; sheet(`<h2>Start a book</h2><p class="small muted" style="margin:0">Start it in Audible too. The loom keeps time alongside it.</p>
       <label class="f">Title<input id="nbt" maxlength="80" placeholder="The book you're listening to" autocomplete="off"></label>
       <label class="f">Author <span class="muted">(optional)</span><input id="nba" maxlength="60" autocomplete="off"></label>
-      <label class="f">Where are you in it? <span class="muted">(optional, h:mm, so knots match Audible's time)</span><input id="nbp" inputmode="numeric" placeholder="0:00" autocomplete="off"></label>
-      <div class="small" style="margin-top:14px;color:var(--ink2)">How does it open?</div>${moodGrid(pickMood)}
+      <div class="small" style="margin-top:16px;color:var(--ink2)"><b>Where are you now?</b> As Audible shows it, so your knots point to the right place.</div>
+      <div class="row" style="gap:8px;align-items:flex-end"><label class="f" style="flex:0 0 92px">Chapter<input id="nbc" inputmode="numeric" placeholder="1" autocomplete="off"></label><label class="f" style="flex:1">Time into it <span class="muted">(m:ss)</span><input id="nbp" inputmode="numeric" placeholder="00:00" autocomplete="off"></label></div>
+      <label class="f">Chapter name <span class="muted">(optional)</span><input id="nbn" maxlength="80" placeholder="e.g. A Magic Spell for the Far Journey" autocomplete="off"></label>
+      <div class="small" style="margin-top:14px;color:var(--ink2)">How does this chapter feel so far?</div>${moodGrid(pickMood)}
       <button class="btn pri big block" data-act="createbook">Begin weaving</button>`); setTimeout(() => $("#nbt")?.focus(), 80); }
-  function chapterSheet() { const b = cur(); pickMood = b.mood; sheet(`<h2>How did that chapter feel?</h2><p class="small muted" style="margin:0">Pick a colour. Chapter ${b.chapters.length + 1} is woven in it.</p>${moodGrid(pickMood)}
-      <button class="btn pri big block" data-act="nextchapter" id="ncb">Weave chapter ${b.chapters.length + 1} in ${MOOD[pickMood].n}</button><p class="hint">Takes two seconds. Naming the mood is a tiny act of recall.</p>`); }
-  function noteSheet(b, k) { sheet(`<h2>Chapter ${k.ch} · ${fmtPos(k.pos)}</h2><p class="small muted" style="margin:0 0 10px">What struck you here? A line, a thought, a question.</p><textarea id="nt" maxlength="600" placeholder="A few words">${esc(k.note || "")}</textarea>
+  function chapterSheet() { const b = cur(), nx = curCh(b).n + 1; pickMood = b.mood; sheet(`<h2>How did that chapter feel?</h2><p class="small muted" style="margin:0">Pick a colour. Chapter ${nx} is woven in it, and the chapter clock starts again at 00:00.</p>${moodGrid(pickMood)}
+      <label class="f" style="margin-top:0">Chapter ${nx}'s name <span class="muted">(optional)</span><input id="ncn" maxlength="80" autocomplete="off"></label>
+      <button class="btn pri big block" data-act="nextchapter" id="ncb" style="margin-top:12px">Weave chapter ${nx} in ${MOOD[pickMood].n}</button><p class="hint">Takes two seconds. Naming the mood is a tiny act of recall.</p>`); }
+  function noteSheet(b, k) { sheet(`<h2>${esc(kLabel(k))}</h2><p class="small muted" style="margin:0 0 10px">What struck you here? A line, a thought, a question.</p><textarea id="nt" maxlength="600" placeholder="A few words">${esc(k.note || "")}</textarea>
       <div class="row" style="margin-top:12px"><button class="btn pri" data-act="savenote" data-b="${b.id}" data-k="${k.id}" style="flex:1">Save</button><button class="btn" data-act="delknot" data-b="${b.id}" data-k="${k.id}">Remove knot</button></div>`); setTimeout(() => $("#nt")?.focus(), 80); }
-  function syncSheet() { const b = cur(); sheet(`<h2>Match Audible's time</h2><p class="small muted" style="margin:0">Type the time Audible shows for where you are now (h:mm), so your knots point to the right moment.</p>
-      <label class="f">Position<input id="syp" inputmode="numeric" value="${(() => { const m = Math.floor(pos(b) / 6e4); return Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0"); })()}"></label><button class="btn pri big block" data-act="savesync" style="margin-top:14px">Set</button>`); }
+  function syncSheet() { const b = cur(), c0 = curCh(b); sheet(`<h2>Match Audible</h2><p class="small muted" style="margin:0">Type what Audible shows now: the chapter, and the time into it (the left-hand time under the progress bar).</p>
+      <div class="row" style="gap:8px;align-items:flex-end"><label class="f" style="flex:0 0 92px">Chapter<input id="syc" inputmode="numeric" value="${c0.n}"></label><label class="f" style="flex:1">Time into it <span class="muted">(m:ss)</span><input id="syp" inputmode="numeric" value="${fmtClock(chT(b))}"></label></div>
+      <label class="f">Chapter name <span class="muted">(optional)</span><input id="syn" maxlength="80" value="${esc(c0.name || "")}"></label>
+      <button class="btn pri big block" data-act="savesync" style="margin-top:14px">Set</button>`); }
   function settingsSheet() {
     sheet(`<h2>Settings</h2>
       <div class="small" style="margin-top:6px;color:var(--ink2)">Weaving pace (hands-free)</div><div class="seg">${[[14, "Gentle"], [8, "Easy"], [5, "Lively"]].map(([v, n]) => `<button data-act="pace" data-v="${v}" class="${S.set.pace === v ? "on" : ""}">${n}</button>`).join("")}</div>
@@ -269,16 +281,16 @@
   document.addEventListener("click", async e => {
     const el = e.target.closest("[data-act]"); if (!el) { if (e.target.id === "loom") loomTap(e); return; } const a = el.dataset.act, b = cur();
     if (a === "newbook") newBookSheet();
-    else if (a === "pickmood") { pickMood = el.dataset.v; document.querySelectorAll(".sw button").forEach(x => x.classList.toggle("on", x.dataset.v === pickMood)); const n = $("#ncb"); if (n) n.textContent = `Weave chapter ${cur().chapters.length + 1} in ${MOOD[pickMood].n}`; }
-    else if (a === "createbook") { const t = ($("#nbt").value || "").trim(); if (!t) { $("#nbt").focus(); toast("Give it a title"); return; } const nb = { id: uid(), title: t.slice(0, 80), author: ($("#nba").value || "").trim().slice(0, 60), base: parsePos($("#nbp").value), since: Date.now(), running: true, mood: pickMood, chapters: [{ n: 1, mood: pickMood }], knots: [], panels: [hydrate(newPanel())], at: Date.now() };
+    else if (a === "pickmood") { pickMood = el.dataset.v; document.querySelectorAll(".sw button").forEach(x => x.classList.toggle("on", x.dataset.v === pickMood)); const n = $("#ncb"); if (n) n.textContent = `Weave chapter ${curCh(cur()).n + 1} in ${MOOD[pickMood].n}`; }
+    else if (a === "createbook") { const t = ($("#nbt").value || "").trim(); if (!t) { $("#nbt").focus(); toast("Give it a title"); return; } const nb = { id: uid(), title: t.slice(0, 80), author: ($("#nba").value || "").trim().slice(0, 60), base: 0, chStart: -parseClock($("#nbp").value), since: Date.now(), running: true, mood: pickMood, chapters: [{ n: Math.max(1, parseInt($("#nbc").value) || 1), mood: pickMood, name: ($("#nbn").value || "").trim().slice(0, 80) }], knots: [], panels: [hydrate(newPanel())], at: Date.now() };
       S.books.forEach(x => { if (x.running) { x.base = pos(x); x.running = false; } }); S.books.unshift(nb); S.current = nb.id; persist(); close(); nextAt = 0; location.hash = "#/"; render(); setTimeout(() => showInstall(false), 4000); }
-    else if (a === "knot") { const p = lastPanel(b); if (!p.tiles.length) autoStep(); const k = { id: uid(), panel: b.panels.length - 1, tile: Math.max(0, lastPanel(b).tiles.length - 1), pos: pos(b), ch: b.chapters.length, mood: b.mood, note: "" }; b.knots.push(k); persist(); try { navigator.vibrate && navigator.vibrate(25); } catch {} toast(`Knot tied · ${fmtPos(k.pos)} in`); kick(); }
+    else if (a === "knot") { const p = lastPanel(b); if (!p.tiles.length) autoStep(); const c0 = curCh(b), k = { id: uid(), panel: b.panels.length - 1, tile: Math.max(0, lastPanel(b).tiles.length - 1), pos: pos(b), ch: c0.n, chName: c0.name || "", chPos: chT(b), mood: b.mood, note: "" }; b.knots.push(k); persist(); try { navigator.vibrate && navigator.vibrate(25); } catch {} toast(`Knot tied · Ch ${k.ch} · ${fmtClock(k.chPos)}`); kick(); }
     else if (a === "chapter") chapterSheet();
-    else if (a === "nextchapter") { b.mood = pickMood; b.chapters.push({ n: b.chapters.length + 1, mood: pickMood }); persist(); close(); render(); toast(`Chapter ${b.chapters.length} · ${MOOD[pickMood].n}`); preview = randomTile(b.mood); }
+    else if (a === "nextchapter") { b.mood = pickMood; const n = curCh(b).n + 1; b.chapters.push({ n, mood: pickMood, name: ($("#ncn").value || "").trim().slice(0, 80) }); b.chStart = pos(b); persist(); close(); render(); toast(`Chapter ${n} · ${MOOD[pickMood].n}`); preview = randomTile(b.mood); }
     else if (a === "pause") { b.base = pos(b); b.running = false; persist(); render(); }
     else if (a === "resume") { b.since = Date.now(); b.running = true; persist(); nextAt = 0; render(); }
     else if (a === "sync") syncSheet();
-    else if (a === "savesync") { b.base = parsePos($("#syp").value); b.since = Date.now(); persist(); close(); render(); toast("Time matched"); }
+    else if (a === "savesync") { const c0 = curCh(b); c0.n = Math.max(1, parseInt($("#syc").value) || c0.n); c0.name = ($("#syn").value || "").trim().slice(0, 80); b.chStart = pos(b) - parseClock($("#syp").value); persist(); close(); render(); toast("Matched to Audible"); }
     else if (a === "hands") { S.set.hands = el.closest(".sheet") ? true : !S.set.hands; persist(); close(); render(); }
     else if (a === "handsoff") { S.set.hands = false; persist(); close(); render(); }
     else if (a === "rotprev") { if (preview) { preview.r = (preview.r + 1) % 6; paintPreview(); } }
