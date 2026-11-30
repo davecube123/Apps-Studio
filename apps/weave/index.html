@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Weave</title>
+<meta name="description" content="A silent weaving game to play while you listen to an audiobook. Mark the lines that strike you and turn every book into a tapestry of its moods.">
+<meta name="theme-color" content="#14110f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Weave">
+<style>
+  :root { --bg: #14110f; --card: #201b17; --card2: #2a231d; --ink: #f3ece4; --ink2: #ddd2c5; --muted: #a89a8c; --line: rgba(255, 240, 220, .1); --gold: #e7b872;
+    --serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif; --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--sans); }
+  body { min-height: 100vh; background: radial-gradient(120% 55% at 50% -12%, #3a2a1c, rgba(20, 17, 15, 0) 70%), var(--bg); }
+  body.night { filter: brightness(.72); }
+  a { color: inherit; text-decoration: none; } button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  main { max-width: 640px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 90px); }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .eyebrow { font: 700 11px var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+  .pill { font-size: 12.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 6px 12px; background: rgba(255, 255, 255, .03); white-space: nowrap; }
+  .pill.on { color: var(--gold); border-color: rgba(231, 184, 114, .45); }
+  h1 { font: 600 28px/1.15 var(--serif); margin: 8px 0 2px; } h2 { font: 600 22px/1.2 var(--serif); margin: 0 0 6px; }
+  h3 { font: 700 11.5px var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 24px 0 8px; }
+  .sub { color: var(--muted); font-size: 13.5px; } .muted { color: var(--muted); } .small { font-size: 14px; } .tiny { font-size: 12.5px; }
+  .row { display: flex; gap: 10px; align-items: center; } .between { justify-content: space-between; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; margin-top: 10px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 18px; border-radius: 99px; border: 1px solid var(--line); background: var(--card2); font-weight: 650; font-size: 15px; }
+  .btn.pri { background: linear-gradient(135deg, #f6dcae, var(--gold)); color: #1b1206; border: 0; } .btn.block { display: flex; width: 100%; } .btn.big { padding: 16px; font-size: 16.5px; font-weight: 750; }
+  input, textarea { width: 100%; font: 16px var(--sans); color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; outline: none; }
+  input:focus, textarea:focus { border-color: var(--gold); } textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
+  label.f { display: block; margin-top: 12px; font-size: 13.5px; color: var(--ink2); } label.f input { margin-top: 6px; }
+  /* the loom */
+  .loomwrap { position: relative; margin: 10px -16px 0; }
+  #loom { display: block; width: 100%; touch-action: manipulation; }
+  .preview { position: absolute; right: 18px; bottom: 6px; width: 74px; height: 74px; border-radius: 18px; background: rgba(255, 255, 255, .04); border: 1px dashed rgba(231, 184, 114, .5); }
+  .preview canvas { width: 100%; height: 100%; display: block; }
+  .preview small { position: absolute; left: 0; right: 0; bottom: -18px; text-align: center; font-size: 11px; color: var(--muted); }
+  .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px); background: linear-gradient(180deg, rgba(20, 17, 15, 0), var(--bg) 35%); }
+  .dock .in { max-width: 640px; margin: 0 auto; }
+  .hint { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 8px; }
+  .moodname { font-weight: 700; }
+  /* sheets, toasts */
+  .back { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .6); display: flex; align-items: flex-end; justify-content: center; }
+  .sheet { width: min(640px, 100%); max-height: 90vh; overflow-y: auto; background: #241e19; border-radius: 24px 24px 0 0; padding: 22px 18px calc(env(safe-area-inset-bottom) + 18px); animation: up .25s ease; }
+  @keyframes up { from { transform: translateY(30px); opacity: 0; } }
+  .sw { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0 12px; }
+  .sw button { border-radius: 16px; padding: 12px 4px 10px; font-size: 12.5px; border: 2px solid transparent; }
+  .sw button i { display: block; width: 32px; height: 32px; border-radius: 50%; margin: 0 auto 6px; }
+  .sw button.on { border-color: var(--gold); background: rgba(231, 184, 114, .1); }
+  .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 120px); transform: translateX(-50%); z-index: 90; background: var(--gold); color: #1b1206; font-weight: 700; padding: 9px 16px; border-radius: 99px; font-size: 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); white-space: nowrap; animation: up .2s ease; }
+  /* shelf */
+  .shelf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 14px; }
+  .book { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 10px; display: block; }
+  .book canvas { width: 100%; aspect-ratio: 1; display: block; border-radius: 12px; background: rgba(255, 255, 255, .02); }
+  .book b { display: block; font: 600 15px/1.25 var(--serif); margin-top: 8px; } .book small { color: var(--muted); }
+  .badge { font-size: 11px; color: #1b1206; background: var(--gold); border-radius: 99px; padding: 2px 8px; font-weight: 700; }
+  .k { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); width: 100%; text-align: left; } .k:last-child { border-bottom: 0; }
+  .k .dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 5px; flex: none; }
+  .k .t { font-size: 12px; color: var(--muted); } .k .n { margin-top: 2px; } .k .add { color: var(--gold); font-size: 13.5px; margin-top: 2px; }
+  .strip { display: flex; height: 10px; border-radius: 6px; overflow: hidden; margin-top: 10px; } .strip i { flex: 1; }
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; justify-content: space-around; padding: 8px 10px calc(env(safe-area-inset-bottom) + 8px); background: rgba(20, 17, 15, .95); border-top: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .tabs a { padding: 6px 16px; font: 650 13px var(--sans); color: var(--muted); } .tabs a.on { color: var(--gold); }
+  .empty { text-align: center; padding: 40px 10px 10px; }
+  .seg { display: flex; gap: 6px; margin-top: 8px; } .seg button { flex: 1; padding: 10px 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-size: 13.5px; } .seg button.on { border-color: var(--gold); color: var(--gold); }
+  .isteps { padding-left: 20px; margin: 8px 0; } .isteps li { margin: 6px 0; } .ic2 { width: 18px; height: 18px; vertical-align: -4px; fill: none; stroke: currentColor; stroke-width: 2; }
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script>
+(() => {
+  "use strict";
+  const VER = "1", KEY = "weave";
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let S; try { S = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { S = {}; }
+  S.books ||= []; S.set = Object.assign({ pace: 8, hands: true, night: false }, S.set || {});
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+  /* ---------- moods ---------- */
+  const MOODS = [["calm", "Calm", "#6fa8b8"], ["warm", "Warm", "#e7b872"], ["tense", "Tense", "#c0574a"], ["tender", "Tender", "#c98fb0"],
+                 ["dark", "Dark", "#5d63a0"], ["bright", "Bright", "#9fc26a"], ["strange", "Strange", "#78b8a0"], ["sad", "Sad", "#7d8a99"]];
+  const MOOD = Object.fromEntries(MOODS.map(([k, n, c]) => [k, { n, c }]));
+  const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(f > 1 ? v + (255 - v) * (f - 1) : v * f)))); return `rgb(${c})`; };
+  const threadColour = (mood, s) => { const c = (MOOD[mood] || MOOD.calm).c; return s === 0 ? c : s === 1 ? shade(c, 1.28) : shade(c, .7); };
+
+  /* ---------- hex loom: pointy-top axial grid, edges 0..5 face E, NE, NW, W, SW, SE ---------- */
+  const DIRS = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+  const EDGE_ANG = [0, -60, -120, 180, 120, 60].map(a => a * Math.PI / 180);
+  const TYPES = [[[0, 1], [2, 3], [4, 5]], [[0, 1], [2, 4], [3, 5]], [[0, 3], [1, 2], [4, 5]], [[0, 2], [3, 5], [1, 4]], [[0, 3], [1, 5], [2, 4]], [[0, 2], [1, 3], [4, 5]]];
+  const RINGS = 12, ORDER = (() => { const o = [[0, 0]]; for (let k = 1; k <= RINGS; k++) { let q = DIRS[4][0] * k, r = DIRS[4][1] * k; for (let i = 0; i < 6; i++) for (let j = 0; j < k; j++) { o.push([q, r]); q += DIRS[i][0]; r += DIRS[i][1]; } } return o; })();
+  const PANEL = ORDER.length; // 469 tiles fill one panel
+  const ringOf = i => { let k = 0, n = 1; while (i >= n) { k++; n += 6 * k; } return k; };
+  // a tile: { t: type, r: rotation, s: [shade per thread], m: mood }; edges get "mood:shade" keys for matching
+  function edgeKeys(tile) { const e = new Array(6); TYPES[tile.t].forEach((pr, j) => pr.forEach(x => { e[(x + tile.r) % 6] = tile.m + ":" + tile.s[j]; })); return e; }
+  function neighbourKeys(panel, q, r) { const out = []; for (let d = 0; d < 6; d++) { const nb = panel.map.get((q + DIRS[d][0]) + "," + (r + DIRS[d][1])); out.push(nb ? edgeKeys(nb)[(d + 3) % 6] : null); } return out; }
+  function score(tile, nk) { const e = edgeKeys(tile); let m = 0; for (let d = 0; d < 6; d++) if (nk[d] && nk[d] === e[d]) m++; return m; }
+  function bestTile(panel, q, r, mood, tries = 14) {
+    const nk = neighbourKeys(panel, q, r); let best = null, bs = -1;
+    for (let i = 0; i < tries; i++) { const t = { t: Math.floor(Math.random() * TYPES.length), r: Math.floor(Math.random() * 6), s: [0, 1, 2].sort(() => Math.random() - .5), m: mood }; const sc = score(t, nk) + Math.random() * .5; if (sc > bs) { bs = sc; best = t; } }
+    return best;
+  }
+  const randomTile = mood => ({ t: Math.floor(Math.random() * TYPES.length), r: 0, s: [0, 1, 2].sort(() => Math.random() - .5), m: mood });
+
+  /* ---------- book model ---------- */
+  const book = id => S.books.find(b => b.id === id);
+  const cur = () => book(S.current);
+  function newPanel() { return { tiles: [] }; }
+  function hydrate(p) { p.map = new Map(); p.tiles.forEach((t, i) => { const [q, r] = ORDER[i]; p.map.set(q + "," + r, t); }); return p; }
+  S.books.forEach(b => b.panels.forEach(hydrate));
+  const serialise = () => JSON.stringify(Object.assign({}, S, { books: S.books.map(b => Object.assign({}, b, { panels: b.panels.map(p => ({ tiles: p.tiles })) })) }));
+  const persist = () => { try { localStorage.setItem(KEY, serialise()); } catch {} };
+  const pos = b => b.base + (b.running ? Date.now() - b.since : 0);
+  const fmtPos = ms => { const m = Math.floor(ms / 6e4), h = Math.floor(m / 60); return h ? `${h} h ${String(m % 60).padStart(2, "0")} min` : `${m} min`; };
+  const parsePos = s => { const t = String(s || "").trim(); if (!t) return 0; const p = t.split(/[:h ]+/).filter(Boolean).map(Number); if (p.some(isNaN)) return 0; return p.length === 1 ? p[0] * 6e4 : p.length === 2 ? (p[0] * 60 + p[1]) * 6e4 : (p[0] * 3600 + p[1] * 60 + p[2]) * 1000; };
+  const lastPanel = b => b.panels[b.panels.length - 1];
+
+  /* ---------- drawing ---------- */
+  function hexPath(x, cx, cy, size) { x.beginPath(); for (let k = 0; k < 6; k++) { const a = (60 * k - 90) * Math.PI / 180; const px = cx + size * Math.cos(a), py = cy + size * Math.sin(a); k ? x.lineTo(px, py) : x.moveTo(px, py); } x.closePath(); }
+  function drawTile(x, tile, cx, cy, size, prog = 1, alpha = 1) {
+    const apo = size * Math.sqrt(3) / 2, mid = e => [cx + apo * Math.cos(EDGE_ANG[e]), cy + apo * Math.sin(EDGE_ANG[e])];
+    TYPES[tile.t].forEach((pr, j) => {
+      const a = (pr[0] + tile.r) % 6, b = (pr[1] + tile.r) % 6, A = mid(a), B = mid(b), opp = (a + 3) % 6 === b;
+      x.beginPath(); x.moveTo(A[0], A[1]);
+      if (opp) x.lineTo(B[0], B[1]); else { const k = Math.abs(a - b) % 6 === 1 || Math.abs(a - b) % 6 === 5 ? .55 : .05; x.quadraticCurveTo(cx + (A[0] + B[0] - 2 * cx) * k, cy + (A[1] + B[1] - 2 * cy) * k, B[0], B[1]); }
+      x.strokeStyle = threadColour(tile.m, tile.s[j]); x.lineWidth = Math.max(1, size * (tile.s[j] === 0 ? .24 : .15)); x.lineCap = "round"; x.globalAlpha = alpha;
+      if (prog < 1) { const L = size * 2.2; x.setLineDash([L * prog, L]); } x.stroke(); x.setLineDash([]); x.globalAlpha = 1;
+    });
+  }
+  function drawPanel(x, panel, W, H, opts = {}) {
+    const n = panel.tiles.length, rings = Math.max(opts.minRings ?? 3, ringOf(Math.max(0, n - 1)) + 1), size = opts.size || Math.min(W / ((2 * rings + 1.6) * Math.sqrt(3)), H / ((2 * rings + 1.6) * 1.5));
+    const cx = W / 2, cy = H / 2, P = (q, r) => [cx + size * Math.sqrt(3) * (q + r / 2), cy + size * 1.5 * r];
+    if (opts.grid) for (let i = 0; i < Math.min(PANEL, n + 6 * rings); i++) { const [q, r] = ORDER[i], [px, py] = P(q, r); hexPath(x, px, py, size * .98); x.fillStyle = "rgba(255,240,220,.025)"; x.fill(); x.strokeStyle = "rgba(255,240,220,.05)"; x.lineWidth = 1; x.stroke(); }
+    panel.tiles.forEach((t, i) => { if (i === opts.animIdx) return; const [q, r] = ORDER[i], [px, py] = P(q, r); drawTile(x, t, px, py, size); });
+    return { size, P };
+  }
+
+  /* ---------- the loom screen ---------- */
+  let anim = null, glow = [], raf = 0, nextAt = 0, preview = null, lastSize = 0;
+  function loomCanvas() { const c = $("#loom"); if (!c) return null; const W = c.clientWidth, H = Math.round(Math.min(W * 1.05, innerHeight - 330)); const dpr = devicePixelRatio || 1; if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); c.style.height = H + "px"; } const x = c.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); return [c, x, W, H]; }
+  function paintLoom() {
+    const b = cur(), L = loomCanvas(); if (!b || !L) return; const [, x, W, H] = L, p = lastPanel(b);
+    x.clearRect(0, 0, W, H);
+    const { size, P } = drawPanel(x, p, W, H, { grid: true, animIdx: anim ? anim.i : -1 }); lastSize = size;
+    if (!S.set.hands && p.tiles.length < PANEL) { const [q, r] = ORDER[p.tiles.length], [px, py] = P(q, r); hexPath(x, px, py, size * 1.02); x.setLineDash([4, 4]); x.strokeStyle = "rgba(255,244,220,.85)"; x.lineWidth = 2; x.stroke(); x.setLineDash([]); }
+    if (anim) { const [q, r] = ORDER[anim.i], [px, py] = P(q, r); drawTile(x, p.tiles[anim.i], px, py, size, Math.min(1, (performance.now() - anim.t0) / 1100)); }
+    const now = performance.now(); glow = glow.filter(g => now - g.t0 < 1600);
+    glow.forEach(g => { const [q, r] = ORDER[g.i], [px, py] = P(q, r), k = (now - g.t0) / 1600, gr = x.createRadialGradient(px, py, 0, px, py, size * (1.4 + k)); gr.addColorStop(0, `rgba(255,236,200,${.35 * (1 - k)})`); gr.addColorStop(1, "rgba(255,236,200,0)"); x.fillStyle = gr; x.fillRect(px - size * 3, py - size * 3, size * 6, size * 6); });
+    (b.knots || []).filter(k => k.panel === b.panels.length - 1 && k.tile < p.tiles.length).forEach(k => { const [q, r] = ORDER[k.tile], [px, py] = P(q, r); x.beginPath(); x.arc(px, py, Math.max(4, size * .38), 0, 7); x.fillStyle = "#fff4dc"; x.fill(); x.lineWidth = 2.5; x.strokeStyle = "#e7b872"; x.stroke(); x.beginPath(); x.arc(px, py, Math.max(7, size * .7), 0, 7); x.strokeStyle = "rgba(231,184,114,.35)"; x.lineWidth = 2; x.stroke(); });
+    if (anim && performance.now() - anim.t0 > 1100) anim = null;
+  }
+  function paintPreview() { const c = $("#pv"); if (!c || !preview) return; const dpr = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; const x = c.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H); hexPath(x, W / 2, H / 2, W * .36); x.fillStyle = "rgba(255,240,220,.05)"; x.fill(); drawTile(x, preview, W / 2, H / 2, W * .36); }
+  function place(tile) {
+    const b = cur(); if (!b) return; let p = lastPanel(b);
+    if (p.tiles.length >= PANEL) { p = hydrate(newPanel()); b.panels.push(p); toast("A new panel begins"); }
+    const i = p.tiles.length, [q, r] = ORDER[i]; const nk = neighbourKeys(p, q, r), m = score(tile, nk);
+    p.tiles.push(tile); p.map.set(q + "," + r, tile); anim = { i, t0: performance.now() }; if (m >= 3) glow.push({ i, t0: performance.now() });
+    persist(); kick();
+  }
+  function autoStep() { const b = cur(); if (!b || !b.running) return; let p = lastPanel(b); if (p.tiles.length >= PANEL) { p = hydrate(newPanel()); b.panels.push(p); toast("A new panel begins"); } const [q, r] = ORDER[p.tiles.length]; place(bestTile(p, q, r, b.mood)); }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+  function frame() { raf = 0; if (view !== "loom") return; paintLoom(); const b = cur(); if (b) { const pv = $("#posv"); if (pv) pv.textContent = fmtPos(pos(b)); }
+    if (anim || glow.length) kick(); }
+  setInterval(() => {
+    if (view !== "loom" || document.hidden) return; const b = cur(); if (!b) return;
+    const pv = $("#posv"); if (pv) pv.textContent = fmtPos(pos(b));
+    if (S.set.hands && b.running && Date.now() >= nextAt) { nextAt = Date.now() + S.set.pace * 1000 * (S.set.night ? 1.5 : 1); autoStep(); }
+  }, 500);
+
+  function viewLoom() {
+    const b = cur();
+    if (!b) return `<div class="top"><span class="eyebrow">Weave</span><button class="pill" data-act="settings">v${VER} · Settings</button></div>
+      <div class="empty"><h1>Weave while you listen</h1><p class="muted">Start your audiobook, then start the same book here. The loom weaves quietly in the colours of each chapter's mood. Tap <b>That line!</b> when something strikes you.</p>
+      <button class="btn pri big block" data-act="newbook" style="margin-top:18px">Start a book</button>
+      <p class="tiny muted" style="margin-top:16px">No sound, no words to read, no clock to beat. Everything stays on this phone.</p></div>`;
+    const ch = b.chapters.length, m = MOOD[b.mood] || MOOD.calm;
+    return `<div class="top"><span class="eyebrow">Weave</span><div class="row" style="gap:6px"><button class="pill${S.set.hands ? " on" : ""}" data-act="hands">${S.set.hands ? "◐ Hands-free" : "✋ By hand"}</button><a class="pill" href="#/shelf">Shelf</a><button class="pill" data-act="settings" aria-label="Settings">⚙</button></div></div>
+      <h1>${esc(b.title)}</h1>
+      <div class="sub">Chapter ${ch} · weaving in <span class="moodname" style="color:${m.c}">${esc(m.n.toLowerCase())}</span> · <span id="posv">${fmtPos(pos(b))}</span> <button class="tiny" data-act="sync" style="color:var(--gold)">${b.running ? "sync" : ""}</button></div>
+      <div class="loomwrap"><canvas id="loom"></canvas>${S.set.hands ? "" : `<button class="preview" data-act="rotprev" aria-label="Rotate the next tile"><canvas id="pv"></canvas><small>tap to turn</small></button>`}</div>
+      <div class="dock"><div class="in">${b.running ? `<div class="row"><button class="btn pri big" data-act="knot" style="flex:1">✦ That line!</button><button class="btn" data-act="chapter">Chapter ✓</button><button class="btn" data-act="pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.3"/><rect x="14" y="5" width="4" height="14" rx="1.3"/></svg></button></div>
+        <div class="hint">${S.set.hands ? "The loom weaves on its own. Tap any tile to turn it." : "Tap the glowing space to place the next tile. Tap any tile to turn it."}</div>`
+        : `<div class="row"><button class="btn pri big" data-act="resume" style="flex:1">▶ I'm listening again</button><a class="btn" href="#/shelf">Shelf</a></div><div class="hint">Paused at ${fmtPos(pos(b))}. Resume when the book plays.</div>`}</div></div>`;
+  }
+  function loomTap(ev) {
+    const c = $("#loom"); if (!c) return; const b = cur(); if (!b) return; const rect = c.getBoundingClientRect(), mx = ev.clientX - rect.left, my = ev.clientY - rect.top, W = rect.width, H = rect.height, size = lastSize, p = lastPanel(b);
+    const cx = W / 2, cy = H / 2, qf = (Math.sqrt(3) / 3 * (mx - cx) - 1 / 3 * (my - cy)) / size, rf = (2 / 3 * (my - cy)) / size;
+    let q = Math.round(qf), r = Math.round(rf), s = Math.round(-qf - rf); const dq = Math.abs(q - qf), dr = Math.abs(r - rf), ds = Math.abs(s + qf + rf); if (dq > dr && dq > ds) q = -r - s; else if (dr > ds) r = -q - s;
+    const t = p.map.get(q + "," + r);
+    if (t) { t.r = (t.r + 1) % 6; anim = { i: p.tiles.indexOf(t), t0: performance.now() - 700 }; persist(); kick(); return; }
+    if (!S.set.hands && b.running && p.tiles.length < PANEL) { const [nq, nr] = ORDER[p.tiles.length]; if (nq === q && nr === r) { place(preview); preview = randomTile(b.mood); paintPreview(); } }
+  }
+
+  /* ---------- shelf and book ---------- */
+  function drawThumb(c, b) { const dpr = devicePixelRatio || 1, W = c.clientWidth || 150, H = c.clientHeight || W; c.width = W * dpr; c.height = H * dpr; const x = c.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H); const p = lastPanel(b); if (!p.tiles.length) { x.fillStyle = "#a89a8c"; x.font = "12px system-ui"; x.textAlign = "center"; x.fillText("Not woven yet", W / 2, H / 2); return; } drawPanel(x, p, W, H, { minRings: 2 }); }
+  function viewShelf() {
+    return `<div class="top"><span class="eyebrow">Weave</span><button class="pill" data-act="settings">v${VER} · Settings</button></div><h1>Your shelf</h1><div class="sub">Every book becomes a tapestry of its moods.</div>
+      ${S.books.length ? `<div class="shelf">${S.books.map(b => `<a class="book" href="#/b/${b.id}"><canvas data-thumb="${b.id}"></canvas><b>${esc(b.title)}</b><small>${b.chapters.length} chapter${b.chapters.length === 1 ? "" : "s"} · ${(b.knots || []).length} knot${(b.knots || []).length === 1 ? "" : "s"}</small>${b.id === S.current ? ` <span class="badge">now</span>` : ""}</a>`).join("")}</div>` : `<div class="empty"><p class="muted">No books yet.</p></div>`}
+      <button class="btn block" data-act="newbook" style="margin-top:16px">+ Start a book</button>`;
+  }
+  function viewBook(id) {
+    const b = book(id); if (!b) { location.hash = "#/shelf"; return ""; }
+    const knots = (b.knots || []).slice().sort((a, c) => a.pos - c.pos);
+    return `<a href="#/shelf" class="tiny muted">‹ Shelf</a><h1>${esc(b.title)}</h1><div class="sub">${esc(b.author || "")}${b.author ? " · " : ""}${b.chapters.length} chapters · ${fmtPos(pos(b))} listened</div>
+      <div class="card" style="padding:10px"><canvas data-thumb="${b.id}" style="width:100%;aspect-ratio:1;display:block"></canvas>
+        <div class="strip">${b.chapters.map(c => `<i style="background:${(MOOD[c.mood] || MOOD.calm).c}" title="Chapter ${c.n}: ${esc((MOOD[c.mood] || MOOD.calm).n)}"></i>`).join("")}</div>
+        <div class="tiny muted" style="margin-top:6px">Chapter moods, first to last${b.panels.length > 1 ? ` · showing panel ${b.panels.length} of ${b.panels.length}` : ""}</div></div>
+      <h3>Knots · ${knots.length}</h3>
+      ${knots.length ? `<div class="card" style="padding:2px 16px">${knots.map(k => `<button class="k" data-act="note" data-b="${b.id}" data-k="${k.id}"><span class="dot" style="background:${(MOOD[k.mood] || MOOD.calm).c}"></span><div><div class="t">Chapter ${k.ch} · ${fmtPos(k.pos)}</div>${k.note ? `<div class="n">${esc(k.note)}</div>` : `<div class="add">+ Add a few words, now that you're not listening</div>`}</div></button>`).join("")}</div>
+        <p class="tiny muted">Writing a line about each knot after you listen is one of the best ways to keep what you heard.</p>` : `<p class="muted small">Tap <b>That line!</b> while you listen to tie a knot at a moment worth remembering.</p>`}
+      <div class="row" style="margin-top:16px;gap:8px">${b.id === S.current ? `<a class="btn pri" href="#/" style="flex:1">Back to the loom</a>` : `<button class="btn pri" data-act="continue" data-b="${b.id}" style="flex:1">Continue this book</button>`}<button class="btn" data-act="delbook" data-b="${b.id}">Delete</button></div>`;
+  }
+
+  /* ---------- sheets ---------- */
+  function sheet(html) { close(); const d = document.createElement("div"); d.className = "back"; d.innerHTML = `<div class="sheet">${html}</div>`; d.addEventListener("click", e => { if (e.target === d) close(); }); document.body.appendChild(d); }
+  const close = () => document.querySelectorAll(".back").forEach(x => x.remove());
+  let tT; const toast = m => { document.querySelectorAll(".toast").forEach(x => x.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); clearTimeout(tT); tT = setTimeout(() => t.remove(), 2200); };
+  const moodGrid = sel => `<div class="sw">${MOODS.map(([k, n, c]) => `<button data-act="pickmood" data-v="${k}" class="${k === sel ? "on" : ""}"><i style="background:${c}"></i>${n}</button>`).join("")}</div>`;
+  let pickMood = "calm";
+  function newBookSheet() { pickMood = "calm"; sheet(`<h2>Start a book</h2><p class="small muted" style="margin:0">Start it in Audible too. The loom keeps time alongside it.</p>
+      <label class="f">Title<input id="nbt" maxlength="80" placeholder="The book you're listening to" autocomplete="off"></label>
+      <label class="f">Author <span class="muted">(optional)</span><input id="nba" maxlength="60" autocomplete="off"></label>
+      <label class="f">Where are you in it? <span class="muted">(optional, h:mm, so knots match Audible's time)</span><input id="nbp" inputmode="numeric" placeholder="0:00" autocomplete="off"></label>
+      <div class="small" style="margin-top:14px;color:var(--ink2)">How does it open?</div>${moodGrid(pickMood)}
+      <button class="btn pri big block" data-act="createbook">Begin weaving</button>`); setTimeout(() => $("#nbt")?.focus(), 80); }
+  function chapterSheet() { const b = cur(); pickMood = b.mood; sheet(`<h2>How did that chapter feel?</h2><p class="small muted" style="margin:0">Pick a colour. Chapter ${b.chapters.length + 1} is woven in it.</p>${moodGrid(pickMood)}
+      <button class="btn pri big block" data-act="nextchapter" id="ncb">Weave chapter ${b.chapters.length + 1} in ${MOOD[pickMood].n}</button><p class="hint">Takes two seconds. Naming the mood is a tiny act of recall.</p>`); }
+  function noteSheet(b, k) { sheet(`<h2>Chapter ${k.ch} · ${fmtPos(k.pos)}</h2><p class="small muted" style="margin:0 0 10px">What struck you here? A line, a thought, a question.</p><textarea id="nt" maxlength="600" placeholder="A few words">${esc(k.note || "")}</textarea>
+      <div class="row" style="margin-top:12px"><button class="btn pri" data-act="savenote" data-b="${b.id}" data-k="${k.id}" style="flex:1">Save</button><button class="btn" data-act="delknot" data-b="${b.id}" data-k="${k.id}">Remove knot</button></div>`); setTimeout(() => $("#nt")?.focus(), 80); }
+  function syncSheet() { const b = cur(); sheet(`<h2>Match Audible's time</h2><p class="small muted" style="margin:0">Type the time Audible shows for where you are now (h:mm), so your knots point to the right moment.</p>
+      <label class="f">Position<input id="syp" inputmode="numeric" value="${(() => { const m = Math.floor(pos(b) / 6e4); return Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0"); })()}"></label><button class="btn pri big block" data-act="savesync" style="margin-top:14px">Set</button>`); }
+  function settingsSheet() {
+    sheet(`<h2>Settings</h2>
+      <div class="small" style="margin-top:6px;color:var(--ink2)">Weaving pace (hands-free)</div><div class="seg">${[[14, "Gentle"], [8, "Easy"], [5, "Lively"]].map(([v, n]) => `<button data-act="pace" data-v="${v}" class="${S.set.pace === v ? "on" : ""}">${n}</button>`).join("")}</div>
+      <div class="seg" style="margin-top:12px"><button data-act="hands" class="${S.set.hands ? "on" : ""}">◐ Hands-free</button><button data-act="handsoff" class="${S.set.hands ? "" : "on"}">✋ By hand</button></div>
+      <div class="seg" style="margin-top:12px"><button data-act="night" class="${S.set.night ? "on" : ""}">☾ Night mode ${S.set.night ? "on" : "off"}</button></div>
+      <div class="card small" style="line-height:1.55"><b>Listening well.</b> Weave asks for your eyes and hands, not your words, so it competes little with the story. For dense non-fiction or anything you want to really learn, leave it on hands-free, or just listen. The knots and chapter moods, and the few words you add after, help you remember.</div>
+      <button class="btn block" data-act="export" style="margin-top:12px">Back up my shelf</button>
+      <label class="btn block" style="margin-top:8px;cursor:pointer">Restore a backup<input type="file" id="imp" accept="application/json" hidden></label>
+      ${isStandalone() ? "" : `<button class="btn pri block" data-act="install" style="margin-top:8px">Install Weave</button>`}
+      <p class="tiny muted" style="text-align:center;margin-top:14px">Weave v${VER} · no sound, no tracking, everything stays on this phone · <a href="../../" style="text-decoration:underline">Apps Studio</a></p>`);
+    $("#imp").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (d.app !== "weave" || !Array.isArray(d.books)) throw 0; const have = new Set(S.books.map(b => b.id)); d.books.forEach(b => { if (!have.has(b.id)) { b.panels.forEach(hydrate); S.books.push(b); } }); persist(); close(); render(); toast("Shelf restored"); } catch { toast("That isn't a Weave backup"); } });
+  }
+
+  /* ---------- install prompt ---------- */
+  let deferred = null; const UA = navigator.userAgent, isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), isAndroid = /android/i.test(UA), inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|LinkedInApp|TikTok|musical_ly|Snapchat|Pinterest|GSA\//i.test(UA), iosBrowser = /CriOS/.test(UA) ? "Chrome" : /EdgiOS/.test(UA) ? "Edge" : /FxiOS/.test(UA) ? "Firefox" : "";
+  const IC = { share: `<svg class="ic2" viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>`, add: `<svg class="ic2" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>` };
+  const installBody = () => deferred ? `<button class="btn pri block" data-act="doinstall">Install Weave</button>`
+    : inApp ? `<p class="small">You're inside another app's browser, which can't install apps. Open the menu and choose <b>Open in ${isIOS ? "Safari" : "browser"}</b>.</p><button class="btn block" data-act="copylink">Copy the link</button>`
+    : isIOS && iosBrowser ? `<ol class="isteps"><li>Tap <b>Share</b> ${IC.share} in ${iosBrowser}'s address bar.</li><li>Tap <b>Add to Home Screen</b> ${IC.add} (you may need <b>More</b>).</li><li>Tap <b>Add</b>.</li></ol>`
+    : isIOS ? `<ol class="isteps"><li>Tap <b>Share</b> ${IC.share} at the bottom of Safari.</li><li>Scroll down and tap <b>Add to Home Screen</b> ${IC.add}.</li><li>Tap <b>Add</b>.</li></ol>`
+    : isAndroid ? `<ol class="isteps"><li>Tap the <b>⋮</b> menu in Chrome.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>`
+    : `<ol class="isteps"><li>Use the install icon in the address bar, or the browser menu's <b>Install</b>.</li></ol>`;
+  function showInstall(force) {
+    if (isStandalone() || (!force && $(".back"))) return; if (!force) { try { if (Date.now() - (+localStorage.getItem("weave-install-snooze") || 0) < 5 * 864e5) return; } catch {} }
+    sheet(`<div class="row" style="gap:14px"><img src="icons/icon-192.png" width="56" height="56" style="border-radius:14px" alt=""><div><h2 style="margin:0">Install Weave</h2><p class="small muted" style="margin:0">One tap from your home screen, next to Audible. Works offline.</p></div></div><div id="ib" style="margin-top:12px">${installBody()}</div><button class="btn block" data-act="notnow" style="margin-top:8px;background:none;border:0">Not now</button>`);
+  }
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; const b = $("#ib"); if (b) b.innerHTML = installBody(); });
+
+  /* ---------- actions ---------- */
+  document.addEventListener("click", async e => {
+    const el = e.target.closest("[data-act]"); if (!el) { if (e.target.id === "loom") loomTap(e); return; } const a = el.dataset.act, b = cur();
+    if (a === "newbook") newBookSheet();
+    else if (a === "pickmood") { pickMood = el.dataset.v; document.querySelectorAll(".sw button").forEach(x => x.classList.toggle("on", x.dataset.v === pickMood)); const n = $("#ncb"); if (n) n.textContent = `Weave chapter ${cur().chapters.length + 1} in ${MOOD[pickMood].n}`; }
+    else if (a === "createbook") { const t = ($("#nbt").value || "").trim(); if (!t) { $("#nbt").focus(); toast("Give it a title"); return; } const nb = { id: uid(), title: t.slice(0, 80), author: ($("#nba").value || "").trim().slice(0, 60), base: parsePos($("#nbp").value), since: Date.now(), running: true, mood: pickMood, chapters: [{ n: 1, mood: pickMood }], knots: [], panels: [hydrate(newPanel())], at: Date.now() };
+      S.books.forEach(x => { if (x.running) { x.base = pos(x); x.running = false; } }); S.books.unshift(nb); S.current = nb.id; persist(); close(); nextAt = 0; location.hash = "#/"; render(); setTimeout(() => showInstall(false), 4000); }
+    else if (a === "knot") { const p = lastPanel(b); if (!p.tiles.length) autoStep(); const k = { id: uid(), panel: b.panels.length - 1, tile: Math.max(0, lastPanel(b).tiles.length - 1), pos: pos(b), ch: b.chapters.length, mood: b.mood, note: "" }; b.knots.push(k); persist(); try { navigator.vibrate && navigator.vibrate(25); } catch {} toast(`Knot tied · ${fmtPos(k.pos)} in`); kick(); }
+    else if (a === "chapter") chapterSheet();
+    else if (a === "nextchapter") { b.mood = pickMood; b.chapters.push({ n: b.chapters.length + 1, mood: pickMood }); persist(); close(); render(); toast(`Chapter ${b.chapters.length} · ${MOOD[pickMood].n}`); preview = randomTile(b.mood); }
+    else if (a === "pause") { b.base = pos(b); b.running = false; persist(); render(); }
+    else if (a === "resume") { b.since = Date.now(); b.running = true; persist(); nextAt = 0; render(); }
+    else if (a === "sync") syncSheet();
+    else if (a === "savesync") { b.base = parsePos($("#syp").value); b.since = Date.now(); persist(); close(); render(); toast("Time matched"); }
+    else if (a === "hands") { S.set.hands = el.closest(".sheet") ? true : !S.set.hands; persist(); close(); render(); }
+    else if (a === "handsoff") { S.set.hands = false; persist(); close(); render(); }
+    else if (a === "rotprev") { if (preview) { preview.r = (preview.r + 1) % 6; paintPreview(); } }
+    else if (a === "pace") { S.set.pace = +el.dataset.v; persist(); settingsSheet(); }
+    else if (a === "night") { S.set.night = !S.set.night; persist(); document.body.classList.toggle("night", S.set.night); settingsSheet(); }
+    else if (a === "settings") settingsSheet();
+    else if (a === "note") { const bk = book(el.dataset.b), k = bk.knots.find(x => x.id === el.dataset.k); noteSheet(bk, k); }
+    else if (a === "savenote") { const bk = book(el.dataset.b), k = bk.knots.find(x => x.id === el.dataset.k); k.note = $("#nt").value.trim().slice(0, 600); persist(); close(); render(); toast("Saved"); }
+    else if (a === "delknot") { const bk = book(el.dataset.b); bk.knots = bk.knots.filter(x => x.id !== el.dataset.k); persist(); close(); render(); }
+    else if (a === "continue") { S.books.forEach(x => { if (x.running) { x.base = pos(x); x.running = false; } }); const bk = book(el.dataset.b); S.current = bk.id; bk.since = Date.now(); bk.running = true; persist(); location.hash = "#/"; }
+    else if (a === "delbook") { const bk = book(el.dataset.b); if (!confirm(`Delete "${bk.title}" and its tapestry and knots?`)) return; S.books = S.books.filter(x => x.id !== bk.id); if (S.current === bk.id) S.current = S.books[0]?.id; persist(); location.hash = "#/shelf"; }
+    else if (a === "export") { const blob = new Blob([JSON.stringify(Object.assign({ app: "weave" }, JSON.parse(serialise())))], { type: "application/json" }), u = URL.createObjectURL(blob), l = document.createElement("a"); l.href = u; l.download = "weave-shelf.json"; l.click(); }
+    else if (a === "install") showInstall(true);
+    else if (a === "doinstall") { if (deferred) { deferred.prompt(); deferred = null; } close(); }
+    else if (a === "notnow") { try { localStorage.setItem("weave-install-snooze", Date.now()); } catch {} close(); }
+    else if (a === "copylink") { try { await navigator.clipboard.writeText(location.href.split("#")[0]); toast("Link copied"); } catch {} }
+  });
+
+  /* ---------- router ---------- */
+  let view = "loom";
+  function render() {
+    const h = location.hash.replace(/^#\/?/, ""), [v, a] = h.split("/");
+    view = v === "shelf" ? "shelf" : v === "b" ? "book" : "loom";
+    const html = view === "shelf" ? viewShelf() : view === "book" ? viewBook(a) : viewLoom();
+    $("#main").innerHTML = html + `<nav class="tabs"${view === "loom" && cur() ? " hidden" : ""}><a href="#/" class="${view === "loom" ? "on" : ""}">Loom</a><a href="#/shelf" class="${view !== "loom" ? "on" : ""}">Shelf</a></nav>`;
+    if (view === "loom") { const b = cur(); if (b && !S.set.hands && !preview) preview = randomTile(b.mood); paintPreview(); requestAnimationFrame(() => { paintLoom(); }); }
+    document.querySelectorAll("canvas[data-thumb]").forEach(c => { const bk = book(c.dataset.thumb); if (bk) requestAnimationFrame(() => drawThumb(c, bk)); });
+  }
+  addEventListener("hashchange", render);
+  addEventListener("resize", () => { if (view === "loom") { paintLoom(); paintPreview(); } });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && view === "loom") { nextAt = Date.now() + 1500; kick(); } });
+  document.body.classList.toggle("night", S.set.night);
+  render();
+  if (!S.books.length) setTimeout(() => showInstall(false), 6000);
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>
