@@ -147,7 +147,7 @@
   function rename(x, map, rx) {
     if (typeof x === "string") return x.replace(rx, m => map[m]);
     if (Array.isArray(x)) return x.map(v => rename(v, map, rx));
-    if (x && typeof x === "object") { const o = {}; for (const k in x) o[k] = k === "id" || k === "canon" || k === "names" ? x[k] : rename(x[k], map, rx); return o; }
+    if (x && typeof x === "object") { const o = {}; for (const k in x) o[k] = k === "id" || k === "canon" || k === "names" || k === "merged" ? x[k] : rename(x[k], map, rx); return o; }
     return x;
   }
   function build() {
