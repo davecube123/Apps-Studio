@@ -71,7 +71,7 @@
 <script>
 (() => {
   "use strict";
-  const VER = "4", KEY = "steady", DAY = 864e5;
+  const VER = "5", KEY = "steady", DAY = 864e5;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   let S; try { S = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { S = {}; }
@@ -313,6 +313,7 @@
             // the entry day itself can hit the stop or target
             let exit = null, why = ""; if (d2.l <= pos.stop) { exit = pos.stop; why = "stop"; } else if (pos.target && d2.h >= pos.target) { exit = pos.target; why = "target"; }
             if (exit != null) { const px = exit * (1 - slip), proceeds = pos.qty * px * (1 - fee); eq = pos.cash + proceeds; trades.push({ in: pos.t, out: d2.t, entry: pos.entry, exit: px, r: (px - pos.entry) / pos.risk, why, ret: proceeds / (pos.qty * pos.entry) - 1 }); pos = null; }
+            if (pos) { if (R.exit === "trail" && trailMA[i] && d2.c < trailMA[i]) pos.exitNext = "close below " + (R.trail || 50) + "-day"; if (R.exit === "cross" && s50[i] && s200[i] && s50[i] < s200[i]) pos.exitNext = "50 crossed below 200"; }
             curve.push({ t: d2.t, v: pos ? pos.cash + pos.qty * d2.c : eq }); continue; }
         }
       }
@@ -352,7 +353,7 @@
         <h3>Last trades</h3><div class="card" style="padding:2px 14px">${trades.slice(-12).reverse().map(t => `<div class="tr"><div class="grow"><div class="num" style="font-weight:650">${new Date(t.in).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "2-digit" })} → ${new Date(t.out).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "2-digit" })}</div><div class="tiny muted">${fmtP(t.entry, R.sym)} → ${fmtP(t.exit, R.sym)} · ${esc(t.why)}</div></div><span class="r num ${t.r >= 0 ? "up" : "dn"}">${fmtR(t.r)}</span></div>`).join("") || `<p class="muted small">No trades: the rules never triggered.</p>`}</div>
         ${labRes.open ? `<p class="tiny muted">A trade is open at the end of the data and is counted at today's value.</p>` : ""}`;
     }
-    return `<div class="top"><span class="brand">Steady</span></div><h1>Backtest Lab</h1><p class="muted small" style="margin:0">Test a rule set on years of daily history before it ever touches money. Entries happen at the next day's open; stops and targets are checked each day.</p>
+    return `<div class="top"><span class="brand">Steady</span></div><h1>Backtest Lab</h1>${labSeg("lab")}<p class="muted small" style="margin:10px 0 0">Test a rule set on years of daily history before it ever touches money. Entries happen at the next day's open; stops and targets are checked each day.</p>
       <div class="chips" style="margin-top:12px">${Object.entries(PRESETS).map(([k, [n]]) => `<button data-act="preset" data-v="${k}">${n}</button>`).join("")}</div>
       <div class="card">
         <div class="grid2"><label class="f">Market${sel("l-sym", [["BTCUSDT", "BTC/USDT"], ["ETHUSDT", "ETH/USDT"]], R.sym)}</label><label class="f">Trend filter${sel("l-trend", [[0, "None"], [100, "Above 100-day"], [200, "Above 200-day"]], R.trend)}</label>
@@ -381,6 +382,49 @@
     labChart.addLineSeries({ color: "#8b9a98", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false }).setData(toS(labRes.bh));
     labChart.addLineSeries({ color: "#5fd0b8", lineWidth: 2.5, priceLineVisible: false }).setData(toS(labRes.curve));
     const fit = () => labChart && labChart.timeScale().fitContent(); fit(); requestAnimationFrame(() => requestAnimationFrame(fit)); setTimeout(fit, 300);
+  }
+
+  /* ---------- Paper bot (runs daily on GitHub Actions; see tools/steady/bot.mjs) ---------- */
+  const BOT_URL = "https://raw.githubusercontent.com/davecube123/Apps-Studio/steady-bot-data/state.json";
+  let botState = null, botErr = false, botChart = null, botLoading = false;
+  try { botState = JSON.parse(localStorage.getItem("steady-bot") || "null"); } catch {}
+  async function loadBot() {
+    if (botLoading) return; botLoading = true;
+    try { const r = await fetch(BOT_URL + "?t=" + Math.floor(Date.now() / 6e5), { cache: "no-store" }); if (r.status === 404) { botErr = false; botLoading = false; if (view === "bot") render(true); return; } if (!r.ok) throw 0; botState = await r.json(); botErr = false; try { localStorage.setItem("steady-bot", JSON.stringify(botState)); } catch {} }
+    catch { botErr = true; }
+    botLoading = false; if (view === "bot") render(true);
+  }
+  const peso = v => v == null || isNaN(v) ? "–" : "₱" + Math.round(v).toLocaleString();
+  const labSeg = w => `<div class="seg" style="margin-top:12px"><button data-act="go" data-v="#/lab" class="${w === "lab" ? "on" : ""}">Backtest</button><button data-act="go" data-v="#/bot" class="${w === "bot" ? "on" : ""}">Paper bot</button></div>`;
+  const dShort = t => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "2-digit" });
+  function viewBot() {
+    const B = botState, head = `<div class="top"><span class="brand">Steady</span><span class="badge go">Paper · BTC/PHP</span></div><h1>Paper bot</h1>${labSeg("bot")}`;
+    if (!B || !B.status) return head + `<div class="card small">${botErr ? "Couldn't reach the bot's log. Check your connection." : B && B.lastError ? "The bot's first check failed: " + esc(B.lastError.msg) : "The bot's first daily check hasn't run yet. It checks every morning at about 8:17 AM Philippine time."}</div>` + botRules();
+    const st = B.status, eq = B.equity.length ? B.equity[B.equity.length - 1].v : B.cash, ret = eq / B.startCash - 1, won = B.trades.filter(t => t.r > 0).length;
+    const stale = Date.now() - B.lastRun > 30 * 36e5;
+    let now;
+    if (B.pos) { const p = B.pos, open = (st.price * (1 - B.rules.slip / 100) - p.entry) / p.risk;
+      now = `<div class="row between"><b>In a trade</b><span class="r num ${open >= 0 ? "up" : "dn"}" style="font-weight:750">${fmtR(open)}</span></div>
+        <div class="grid3 num" style="margin-top:10px"><div class="stat"><span>Bought</span><b style="font-size:17px">${peso(p.entry)}</b></div><div class="stat"><span>Now</span><b style="font-size:17px">${peso(st.price)}</b></div><div class="stat"><span>Stop</span><b style="font-size:17px" class="dn">${peso(p.stop)}</b></div></div>
+        <p class="small muted" style="margin:10px 0 0">Bought ${dShort(p.t)} with ${peso(p.cost)}. It sells if the price hits the stop, or at the next open after a day closes below the 50-day average (now ${peso(st.sma50)}).</p>`; }
+    else if (B.pending) now = `<b>${B.pending.act === "buy" ? "Buying" : "Selling"} at the next open</b><p class="small muted" style="margin:6px 0 0">The signal came at the ${dShort(B.pending.at)} close.</p>`;
+    else now = `<b>Waiting for a breakout</b><div class="grid2 num" style="margin-top:10px"><div class="stat"><span>Buys on a close above</span><b style="font-size:17px">${peso(st.trigger)}</b></div><div class="stat"><span>Last close</span><b style="font-size:17px">${peso(st.close)}</b></div></div>
+        <p class="small" style="margin:10px 0 0">${st.trendUp ? `<span class="up">Trend filter on:</span> Bitcoin is above its 200-day average (${peso(st.sma200)}), so a breakout would be bought.` : `<span style="color:var(--amber)">Trend filter off:</span> Bitcoin is below its 200-day average (${peso(st.sma200)}). No buying until it closes back above it.`}</p>`;
+    return head + `${stale ? `<div class="card small" style="border-color:rgba(242,194,107,.4)"><span style="color:var(--amber)">The bot hasn't checked in since ${new Date(B.lastRun).toLocaleString()}.</span> GitHub may be delayed; it catches up on its next run.</div>` : ""}
+      ${B.lastError ? `<div class="card small dn">Last check failed: ${esc(B.lastError.msg)}</div>` : ""}
+      <div class="card">${now}</div>
+      <h3>Play-money account</h3><div class="grid3 num"><div class="stat"><span>Value</span><b style="font-size:19px">${peso(eq)}</b></div><div class="stat"><span>Return</span><b class="${ret >= 0 ? "up" : "dn"}" style="font-size:19px">${pct(ret)}</b></div><div class="stat"><span>Trades</span><b style="font-size:19px">${B.trades.length} <small class="tiny muted" style="font-weight:600">${won} won</small></b></div></div>
+      ${B.equity.length > 1 ? `<div id="botchart" style="height:170px;margin:8px -16px 0"></div>` : ""}
+      <h3>Trades</h3><div class="card" style="padding:2px 14px">${B.trades.slice().reverse().map(t => `<div class="tr"><div class="grow"><div class="num" style="font-weight:650">${dShort(t.in)} → ${dShort(t.out)}</div><div class="tiny muted">${peso(t.entry)} → ${peso(t.exit)} · ${esc(t.why)}</div></div><span class="r num ${t.r >= 0 ? "up" : "dn"}">${fmtR(t.r)}<div class="tiny" style="font-weight:600;text-align:right">${t.pnl >= 0 ? "+" : "−"}${peso(Math.abs(t.pnl))}</div></span></div>`).join("") || `<p class="muted small">No trades yet. This system trades only a few times a year, when Bitcoin breaks out in an uptrend.</p>`}</div>
+      <h3>Log</h3><div class="card" style="padding:4px 14px">${B.log.slice(-12).reverse().map(l => `<div class="rule small"><span class="tiny muted num">${dShort(l.t)}</span><br>${esc(l.msg)}</div>`).join("")}</div>
+      <p class="tiny muted" style="margin-top:12px">Started ${dShort(B.startedAt)} · ${B.runs || 0} daily checks · last ${new Date(B.lastRun).toLocaleString()}</p>` + botRules();
+  }
+  const botRules = () => `<h3>Its rules</h3><div class="card" style="padding:4px 14px">${["Every morning after the daily close (8 AM Philippine time) it reads Coins.ph's BTC/PHP daily candles.", "Buy at the next open when a day closes above the highest high of the previous 20 days, but only while Bitcoin is above its 200-day average.", "Stop: 2 × the average daily range (ATR 14) below the entry, sized so a stop loses 1% of the account.", "Sell at the next open after a day closes below the 50-day average.", "Paper only: play money, no API key, no real orders. Costs counted: 0.25% fee and 0.1% slippage each way."].map(r => `<div class="rule small">${r}</div>`).join("")}</div>`;
+  function drawBot() {
+    const el = $("#botchart"); if (!el || !botState || typeof LightweightCharts === "undefined") return; if (botChart) { botChart.remove(); botChart = null; }
+    botChart = LightweightCharts.createChart(el, { autoSize: true, layout: { background: { color: "transparent" }, textColor: "#8b9a98", fontFamily: "Inter, system-ui" }, grid: { vertLines: { visible: false }, horzLines: { color: "rgba(210,240,235,.05)" } }, rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, minBarSpacing: 0.05 }, handleScroll: false, handleScale: false });
+    botChart.addAreaSeries({ lineColor: "#5fd0b8", topColor: "rgba(95,208,184,.25)", bottomColor: "rgba(95,208,184,0)", lineWidth: 2, priceLineVisible: false, priceFormat: { type: "price", precision: 0, minMove: 1 } }).setData(botState.equity.map(p => ({ time: Math.floor(p.t / 1000), value: p.v })));
+    botChart.timeScale().fitContent();
   }
 
   /* ---------- sheets ---------- */
@@ -427,6 +471,7 @@
     if (a === "settings") settingsSheet();
     else if (a === "preset") { readLab(); Object.assign(S.lab, PRESETS[v][1]); save(); labRes = null; render(true); toast(PRESETS[v][0] + " loaded"); }
     else if (a === "runlab") runLab();
+    else if (a === "go") location.hash = v;
     else if (a === "rules") rulesSheet();
     else if (a === "sym") { S.set.sym = v; save(); render(); trendOf(v).then(() => view === "market" && render(true)); }
     else if (a === "tf") { S.set.tf = v; save(); render(); }
@@ -465,13 +510,14 @@
   let view = "market";
   function render(keep) {
     const v = location.hash.replace(/^#\/?/, "").split("/")[0];
-    const prev = view; view = { plan: "plan", journal: "journal", review: "review", core: "core", lab: "lab" }[v] || "market";
+    const prev = view; view = { plan: "plan", journal: "journal", review: "review", core: "core", lab: "lab", bot: "bot" }[v] || "market";
     if (view !== "lab" && labChart) { labChart.remove(); labChart = null; }
+    if (botChart) { botChart.remove(); botChart = null; }
     if (view !== "market" && chart) { chart.remove(); chart = null; series = null; lines = []; }
     if (view === "plan" && prev !== "plan" && !keep) P = null;
-    $("#main").innerHTML = view === "plan" ? viewPlan() : view === "journal" ? viewJournal() : view === "review" ? viewReview() : view === "core" ? viewCore() : view === "lab" ? viewLab() : viewMarket();
-    $("#tabs").innerHTML = [["market", "#/", IC.chart, "Chart"], ["plan", "#/plan", IC.plan, "Plan"], ["journal", "#/journal", IC.journal, "Journal"], ["review", "#/review", IC.review, "Review"], ["lab", "#/lab", IC.lab, "Lab"], ["core", "#/core", IC.core, "Core"]].map(([k, h, i, n]) => `<a href="${h}" class="${view === k ? "on" : ""}">${i}${n}</a>`).join("");
-    if (view === "market") buildChart(); if (view === "review") requestAnimationFrame(drawEquity); if (view === "lab") { if (labChart) { labChart.remove(); labChart = null; } requestAnimationFrame(drawLab); }
+    $("#main").innerHTML = view === "plan" ? viewPlan() : view === "journal" ? viewJournal() : view === "review" ? viewReview() : view === "core" ? viewCore() : view === "lab" ? viewLab() : view === "bot" ? viewBot() : viewMarket();
+    $("#tabs").innerHTML = [["market", "#/", IC.chart, "Chart"], ["plan", "#/plan", IC.plan, "Plan"], ["journal", "#/journal", IC.journal, "Journal"], ["review", "#/review", IC.review, "Review"], ["lab", "#/lab", IC.lab, "Lab"], ["core", "#/core", IC.core, "Core"]].map(([k, h, i, n]) => `<a href="${h}" class="${view === k || (k === "lab" && view === "bot") ? "on" : ""}">${i}${n}</a>`).join("");
+    if (view === "market") buildChart(); if (view === "review") requestAnimationFrame(drawEquity); if (view === "bot") { requestAnimationFrame(drawBot); if (!keep || !botState) loadBot(); } if (view === "lab") { if (labChart) { labChart.remove(); labChart = null; } requestAnimationFrame(drawLab); }
     if (!keep) scrollTo(0, 0);
   }
   addEventListener("hashchange", () => render());
