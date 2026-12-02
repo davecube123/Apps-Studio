@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Stanza</title>
+<meta name="description" content="The most beautiful poems, gathered by theme: grief, lost love, longing, hope, the sacred, and voices in Spanish. Add your own favourites too.">
+<meta name="theme-color" content="#13110f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stanza">
+<style>
+  @font-face { font-family: "Cormorant"; src: url(fonts/cormorant-garamond-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Cormorant"; src: url(fonts/cormorant-garamond-latin-400-italic.woff2) format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+  @font-face { font-family: "Cormorant"; src: url(fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+  @font-face { font-family: "Inter"; src: url(fonts/inter-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+  :root { --bg: #13110f; --bg2: #2b2219; --card: #1d1915; --card2: #27211b; --ink: #f4ede3; --ink2: #ddd1c1; --muted: #a39584; --line: rgba(255, 236, 210, .1); --gold: #dcb072; --gold2: #f1d3a2; --accent: #dcb072;
+    --display: "Cormorant", Georgia, serif; --ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --ps: 22px; }
+  body.paper { --bg: #f5efe4; --bg2: #ece0cc; --card: #fbf7f0; --card2: #efe6d8; --ink: #2a2119; --ink2: #4a3d30; --muted: #8a7a68; --line: rgba(60, 40, 20, .12); --gold: #a4743a; --gold2: #8a5c26; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--ui); }
+  body { min-height: 100vh; background: radial-gradient(120% 50% at 50% -10%, var(--bg2), transparent 70%), var(--bg); transition: background .3s; }
+  a { color: inherit; text-decoration: none; } button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  main { max-width: 640px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 96px); }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 36px; }
+  .brand { font: 600 13px var(--ui); letter-spacing: .34em; text-transform: uppercase; color: var(--gold); }
+  .iconb { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(127, 110, 90, .1); border: 1px solid var(--line); }
+  svg.i { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  h1 { font: 600 40px/1.05 var(--display); margin: 14px 0 6px; } h2 { font: 600 26px/1.15 var(--display); margin: 0 0 6px; }
+  h3 { font: 600 11.5px var(--ui); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin: 28px 2px 10px; }
+  .muted { color: var(--muted); } .small { font-size: 14px; } .tiny { font-size: 12.5px; } .serif { font-family: var(--display); }
+  .row { display: flex; gap: 10px; align-items: center; } .between { justify-content: space-between; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px; margin-top: 10px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; border-radius: 99px; border: 1px solid var(--line); background: var(--card2); font-weight: 600; font-size: 14.5px; }
+  .btn.pri { background: linear-gradient(135deg, #f3d9ab, #dcb072); color: #2a1a08; border: 0; } .btn.block { display: flex; width: 100%; } .btn.sm { padding: 8px 14px; font-size: 13.5px; } .btn.danger { color: #e07c6a; background: none; }
+  input, textarea, select { width: 100%; font: 16px var(--ui); color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; outline: none; }
+  input:focus, textarea:focus { border-color: var(--gold); } textarea { min-height: 120px; resize: vertical; line-height: 1.55; }
+  textarea.poemin { min-height: 260px; font: 19px/1.55 var(--display); }
+  label.f { display: block; margin-top: 14px; font-size: 13px; color: var(--ink2); font-weight: 500; } label.f > input, label.f > textarea { margin-top: 6px; }
+  /* today */
+  .today { display: block; margin-top: 14px; padding: 24px 22px 20px; border-radius: 26px; border: 1px solid var(--line); background: radial-gradient(130% 120% at 100% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%), var(--card); position: relative; overflow: hidden; }
+  .today .eyebrow { font: 600 11px var(--ui); letter-spacing: .2em; text-transform: uppercase; color: var(--accent); }
+  .today .t { font: 600 30px/1.1 var(--display); margin-top: 10px; } .today .p { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+  .today .lines { font: italic 400 20px/1.5 var(--display); color: var(--ink2); margin-top: 14px; white-space: pre-line; }
+  .today .go { font-size: 13px; color: var(--accent); margin-top: 12px; font-weight: 600; }
+  /* themes */
+  .themes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .th { display: block; padding: 16px 14px 14px; border-radius: 20px; border: 1px solid var(--line); background: linear-gradient(160deg, color-mix(in srgb, var(--c) 18%, transparent), transparent 70%), var(--card); min-height: 112px; position: relative; }
+  .th .gl { font-size: 20px; color: var(--c); } .th b { display: block; font: 600 21px/1.1 var(--display); margin-top: 8px; } .th small { color: var(--muted); font-size: 12px; }
+  .th .n { position: absolute; top: 14px; right: 14px; font-size: 12px; color: var(--muted); }
+  .pl { display: flex; gap: 12px; align-items: flex-start; padding: 14px 2px; border-bottom: 1px solid var(--line); width: 100%; text-align: left; } .pl:last-child { border-bottom: 0; }
+  .pl .grow { flex: 1; min-width: 0; } .pl b { font: 600 21px/1.15 var(--display); display: block; } .pl .by { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .pl .fl { font: italic 400 16px/1.4 var(--display); color: var(--ink2); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .heart { color: var(--accent); font-size: 14px; }
+  .yours { font: 600 10px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 99px; padding: 2px 7px; margin-left: 6px; vertical-align: 3px; }
+  /* reader */
+  .reader { margin-top: 18px; }
+  .rd-t { font: 600 38px/1.1 var(--display); margin: 8px 0 6px; } .rd-p { font-size: 14px; color: var(--muted); }
+  .poem { font: 400 var(--ps)/1.62 var(--display); margin-top: 26px; color: var(--ink); }
+  .poem .st { margin: 0 0 1.05em; } .poem .ln { display: block; padding-left: 1.2em; text-indent: -1.2em; border-radius: 6px; cursor: pointer; transition: background .2s; }
+  .poem .ln.kept { background: color-mix(in srgb, var(--accent) 20%, transparent); box-shadow: -6px 0 0 color-mix(in srgb, var(--accent) 20%, transparent), 6px 0 0 color-mix(in srgb, var(--accent) 20%, transparent); }
+  .poem.tr { font-style: italic; color: var(--ink2); }
+  .both { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .both .poem { font-size: calc(var(--ps) - 5px); }
+  .seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); margin-top: 16px; }
+  .seg button { padding: 7px 14px; border-radius: 99px; font-size: 13px; color: var(--muted); } .seg button.on { background: var(--accent); color: #2a1a08; font-weight: 600; }
+  .note { font: italic 400 19px/1.45 var(--display); color: var(--ink2); }
+  .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+  .nav2 { display: flex; gap: 10px; margin-top: 22px; } .nav2 a { flex: 1; padding: 12px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); min-width: 0; }
+  .nav2 b { display: block; font: 600 17px var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kept-q { font: italic 400 21px/1.4 var(--display); border-left: 2px solid var(--accent); padding: 2px 0 2px 14px; margin: 14px 0 4px; }
+  .search { margin-top: 14px; }
+  .chipz { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .chipz button { padding: 7px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); font-size: 13px; } .chipz button.on { border-color: var(--gold); color: var(--gold2); background: color-mix(in srgb, var(--gold) 14%, transparent); }
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: space-around; padding: 8px 10px calc(env(safe-area-inset-bottom) + 8px); background: color-mix(in srgb, var(--bg) 94%, transparent); border-top: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .tabs a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 12px; font: 600 11.5px var(--ui); color: var(--muted); } .tabs a.on { color: var(--gold2); }
+  .back2 { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .55); display: flex; align-items: flex-end; justify-content: center; }
+  .sheet { width: min(640px, 100%); max-height: 90vh; overflow-y: auto; background: var(--card); border-radius: 26px 26px 0 0; padding: 22px 18px calc(env(safe-area-inset-bottom) + 18px); animation: up .25s ease; }
+  @keyframes up { from { transform: translateY(30px); opacity: 0; } }
+  .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 86px); transform: translateX(-50%); z-index: 90; background: var(--gold2); color: #2a1a08; font-weight: 600; padding: 9px 16px; border-radius: 99px; font-size: 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); white-space: nowrap; }
+  .guide li { margin: 8px 0; } .guide b { font: 600 18px var(--display); }
+  .isteps { padding-left: 20px; margin: 8px 0; } .isteps li { margin: 6px 0; } .ic2 { width: 18px; height: 18px; vertical-align: -4px; fill: none; stroke: currentColor; stroke-width: 2; }
+  @media (max-width: 420px) { .both { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main id="main"><p class="muted" style="margin-top:40vh;text-align:center">Opening the book…</p></main>
+<nav class="tabs" id="tabs"></nav>
+<script>
+(() => {
+  "use strict";
+  const VER = "1", KEY = "stanza";
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let S; try { S = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { S = {}; }
+  S.fav ||= []; S.kept ||= []; S.notes ||= {}; S.mine ||= []; S.set = Object.assign({ paper: false, size: 22, lang: "both" }, S.set || {});
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+  const uid = () => "u-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const THEMES = [
+    ["grief", "Grief and Remembering", "For those we have lost, and the love that stays.", "#8fa6c4", "❦"],
+    ["lost", "Lost Love", "When love ends, or was never meant to last.", "#c98f9a", "❧"],
+    ["love", "Love", "The great declarations, and the quiet ones.", "#d98a7a", "♡"],
+    ["longing", "Longing and Desire", "Wanting, waiting, burning.", "#d0806a", "✧"],
+    ["parting", "Parting", "Goodbyes that do not end the bond.", "#a69ac4", "◠"],
+    ["hope", "Hope and Courage", "For the days you need to stand.", "#d9b26a", "✦"],
+    ["nature", "Nature and Wonder", "The world, seen as if for the first time.", "#8fbf8a", "❀"],
+    ["time", "Time and Mortality", "Everything passes; so live.", "#b8a07a", "⌛"],
+    ["sacred", "The Sacred", "Prayer, mystery and the soul.", "#e2c48a", "☼"],
+    ["solitude", "Solitude", "Alone, and not lonely.", "#8ab4b8", "☾"],
+    ["joy", "The Joy of Being Alive", "Gladness, wonder and delight.", "#e0b85a", "✺"],
+    ["spanish", "Voces en español", "Spanish-language classics, with English beside them.", "#d4785f", "ñ"]];
+  const TH = Object.fromEntries(THEMES.map(t => [t[0], { id: t[0], name: t[1], line: t[2], c: t[3], g: t[4] }]));
+  const GUIDE = { "Pablo Neruda": [["Poema 20 (Puedo escribir los versos más tristes esta noche)", "Veinte poemas de amor y una canción desesperada, 1924", "lost"], ["Poema 15 (Me gustas cuando callas)", "Veinte poemas de amor, 1924", "love"], ["Soneto XVII (No te amo como si fueras rosa de sal)", "Cien sonetos de amor, 1959", "love"], ["Si tú me olvidas", "Los versos del capitán, 1952", "lost"], ["Tu risa", "Los versos del capitán, 1952", "love"], ["Soneto LXXXIX (Cuando yo muera quiero tus manos en mis ojos)", "Cien sonetos de amor, 1959", "grief"], ["Oda al día feliz", "Odas elementales, 1954", "joy"]],
+    "Dulce María Loynaz": [["Si me quieres, quiéreme entera", "Versos, 1938", "love"], ["Eternidad (En mi jardín hay rosas)", "Versos, 1938", "love"], ["Amor es...", "Versos, 1938", "love"], ["La mujer de humo", "Versos, 1938", "longing"], ["Poemas sin nombre", "1953", "solitude"], ["Últimos días de una casa", "1958", "grief"]] };
+  const IC = { home: '<svg class="i" viewBox="0 0 24 24"><path d="M5 4h9a5 5 0 0 1 5 5v11H9a4 4 0 0 1-4-4z"/><path d="M9 8h6M9 12h5"/></svg>', fav: '<svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>', search: '<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>', add: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', gear: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>', back: '<svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>', speak: '<svg class="i" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>' };
+
+  /* ---------- data ---------- */
+  let BUNDLED = [], ALL = [], BY = {};
+  const rebuild = () => { ALL = BUNDLED.concat(S.mine.map(p => Object.assign({ mine: true }, p))); BY = {}; ALL.forEach(p => BY[p.id] = p); };
+  const inTheme = (p, t) => p.theme === t || (p.also || []).includes(t);
+  const firstLine = p => (p.text || "").split("\n").find(l => l.trim()) || "";
+  const dayIndex = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+  const today = () => { const L = ALL.filter(p => (p.text || "").split("\n").filter(Boolean).length >= 4); return L.length ? L[(dayIndex() * 7) % L.length] : null; };
+  const dates = p => p.born && p.died ? ` (${p.born}–${p.died})` : "";
+  const byLine = p => `${esc(p.poet)}${p.year ? `, ${p.year}` : ""}`;
+
+  /* ---------- views ---------- */
+  const row = p => `<a class="pl" href="#/p/${encodeURIComponent(p.id)}"><div class="grow"><b>${esc(p.title)}${p.mine ? `<span class="yours">yours</span>` : ""}</b><div class="by">${byLine(p)}</div><div class="fl">${esc(firstLine(p))}</div></div>${S.fav.includes(p.id) ? `<span class="heart">♥</span>` : ""}</a>`;
+  function viewHome() {
+    const t = today(), th = t && TH[t.theme];
+    return `<div class="top"><span class="brand">Stanza</span><button class="iconb" data-act="settings" aria-label="Settings">${IC.gear}</button></div>
+      ${t ? `<a class="today" href="#/p/${encodeURIComponent(t.id)}" style="--accent:${th ? th.c : "var(--gold)"}"><div class="eyebrow">A poem for today${th ? " · " + esc(th.name) : ""}</div><div class="t">${esc(t.title)}</div><div class="p">${byLine(t)}</div><div class="lines">${esc((t.text || "").split("\n").filter(Boolean).slice(0, 4).join("\n"))}</div><div class="go">Read the whole poem ›</div></a>` : ""}
+      <h3>Themes</h3><div class="themes">${THEMES.map(([id]) => { const x = TH[id], n = ALL.filter(p => inTheme(p, id)).length; return `<a class="th" href="#/t/${id}" style="--c:${x.c}"><span class="gl">${x.g}</span><span class="n">${n}</span><b>${esc(x.name)}</b><small>${esc(x.line)}</small></a>`; }).join("")}</div>
+      <h3>Your poets</h3><a class="card" href="#/yours" style="display:block"><div class="serif" style="font-size:22px;font-weight:600">Neruda, Loynaz and your own</div><div class="small muted">${S.mine.length ? `${S.mine.length} poem${S.mine.length === 1 ? "" : "s"} you have added.` : "Their poems are still in copyright, so they live here when you add them from your own books."} Add a poem ›</div></a>
+      ${S.kept.length ? `<h3>Lines you kept</h3>${S.kept.slice(-3).reverse().map(k => `<a href="#/p/${encodeURIComponent(k.id)}" style="display:block"><div class="kept-q">${esc(k.line)}</div><div class="tiny muted" style="margin-left:16px">${esc(k.title)} · ${esc(k.poet)}</div></a>`).join("")}<a class="tiny" href="#/fav" style="color:var(--gold);display:inline-block;margin-top:10px">All your lines ›</a>` : ""}
+      <p class="tiny muted" style="margin-top:28px;text-align:center">${BUNDLED.length} poems in the public domain, gathered with care.</p>`;
+  }
+  function viewTheme(id) {
+    const x = TH[id]; if (!x) { location.hash = "#/"; return ""; }
+    const L = ALL.filter(p => inTheme(p, id)).sort((a, b) => (a.theme === id ? 0 : 1) - (b.theme === id ? 0 : 1) || (a.year || 0) - (b.year || 0));
+    return `<div class="top"><a class="iconb" href="#/" aria-label="Back">${IC.back}</a><span class="brand">Stanza</span><span style="width:38px"></span></div>
+      <div style="margin-top:14px;color:${x.c};font-size:26px">${x.g}</div><h1 style="margin-top:2px">${esc(x.name)}</h1><p class="muted" style="margin:0">${esc(x.line)}</p>
+      <div class="card" style="padding:2px 16px;margin-top:16px">${L.map(row).join("") || `<p class="muted small">No poems here yet.</p>`}</div>`;
+  }
+  let lang = null;
+  function viewPoem(id) {
+    const p = BY[id]; if (!p) { location.hash = "#/"; return ""; }
+    const th = TH[p.theme], list = ALL.filter(q => inTheme(q, p.theme)), i = list.indexOf(p), pv = list[i - 1], nx = list[i + 1];
+    const hasTr = !!(p.translation && p.translation.trim()); const mode = hasTr ? (lang || S.set.lang) : "orig";
+    const kept = new Set(S.kept.filter(k => k.id === p.id).map(k => k.line));
+    const render = (text, cls) => `<div class="poem ${cls || ""}">${text.split(/\n\s*\n/).map(st => `<p class="st">${st.split("\n").map(l => `<span class="ln${kept.has(l.trim()) ? " kept" : ""}" data-act="keep" data-v="${esc(l.trim())}">${esc(l) || "&nbsp;"}</span>`).join("")}</p>`).join("")}</div>`;
+    return `<div class="top"><a class="iconb" href="#/t/${p.theme}" aria-label="Back">${IC.back}</a><a class="tiny" href="#/t/${p.theme}" style="color:${th ? th.c : "var(--gold)"};font-weight:600;letter-spacing:.12em;text-transform:uppercase">${th ? esc(th.name) : ""}</a><button class="iconb" data-act="fav" data-v="${esc(p.id)}" aria-label="Favourite" style="color:${S.fav.includes(p.id) ? "var(--gold)" : "inherit"}">${S.fav.includes(p.id) ? "♥" : IC.fav}</button></div>
+      <article class="reader" style="--accent:${th ? th.c : "var(--gold)"}"><div class="rd-t">${esc(p.title)}${p.mine ? `<span class="yours">yours</span>` : ""}</div><div class="rd-p">${esc(p.poet)}${dates(p)}${p.year ? ` · ${p.year}` : ""}${p.excerpt ? " · an excerpt" : ""}</div>
+      ${hasTr ? `<div class="seg"><button data-act="lang" data-v="orig" class="${mode === "orig" ? "on" : ""}">${p.lang === "es" ? "Español" : "Original"}</button><button data-act="lang" data-v="tr" class="${mode === "tr" ? "on" : ""}">English</button><button data-act="lang" data-v="both" class="${mode === "both" ? "on" : ""}">Both</button></div>` : ""}
+      ${mode === "both" ? `<div class="both">${render(p.text)}${render(p.translation, "tr")}</div>` : render(mode === "tr" ? p.translation : p.text, mode === "tr" ? "tr" : "")}
+      ${p.translator ? `<p class="tiny muted">Translated by ${esc(p.translator)}</p>` : hasTr && !p.mine ? `<p class="tiny muted">English translation made for Stanza.</p>` : ""}
+      ${p.note ? `<h3>Why it moves</h3><p class="note">${esc(p.note)}</p>` : ""}
+      <div class="acts"><button class="btn sm" data-act="speak" data-v="${esc(p.id)}">${IC.speak} Read aloud</button>${p.url ? `<a class="btn sm" href="${esc(p.url)}" target="_blank" rel="noopener">Source</a>` : ""}${p.mine ? `<a class="btn sm" href="#/edit/${encodeURIComponent(p.id)}">Edit</a>` : ""}</div>
+      <p class="tiny muted" style="margin-top:10px">Tap any line to keep it. ${p.source ? `From ${esc(p.source)}.` : ""}</p>
+      <h3>What it stirs in you</h3><textarea id="pnote" data-id="${esc(p.id)}" placeholder="A memory, a person, a word you want to keep">${esc(S.notes[p.id] || "")}</textarea>
+      <div class="nav2">${pv ? `<a href="#/p/${encodeURIComponent(pv.id)}"><span class="tiny muted">‹ Before</span><b>${esc(pv.title)}</b></a>` : ""}${nx ? `<a href="#/p/${encodeURIComponent(nx.id)}" style="text-align:right"><span class="tiny muted">Next ›</span><b>${esc(nx.title)}</b></a>` : ""}</div></article>`;
+  }
+  let q = "";
+  function viewSearch() {
+    const f = q.trim().toLowerCase(), hits = f ? ALL.filter(p => [p.title, p.poet, p.text, p.translation].join(" ").toLowerCase().includes(f)) : [];
+    const poets = [...new Set(ALL.map(p => p.poet))].sort();
+    return `<div class="top"><span class="brand">Stanza</span></div><h1>Find a poem</h1>
+      <input class="search" id="q" type="search" placeholder="A word, a line, a poet" value="${esc(q)}" autocomplete="off">
+      ${f ? `<div class="card" style="padding:2px 16px">${hits.map(row).join("") || `<p class="muted small" style="padding:10px 0">Nothing matches.</p>`}</div>`
+        : `<h3>Poets</h3><div class="chipz">${poets.map(n => `<button data-act="poet" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>`}`;
+  }
+  function viewFav() {
+    const F = S.fav.map(id => BY[id]).filter(Boolean);
+    return `<div class="top"><span class="brand">Stanza</span></div><h1>Kept close</h1>
+      <h3>Favourite poems</h3>${F.length ? `<div class="card" style="padding:2px 16px">${F.map(row).join("")}</div>` : `<p class="muted small">Tap ♡ on a poem to keep it here.</p>`}
+      <h3>Lines you kept</h3>${S.kept.length ? S.kept.slice().reverse().map(k => `<a href="#/p/${encodeURIComponent(k.id)}" style="display:block;margin-bottom:12px"><div class="kept-q">${esc(k.line)}</div><div class="tiny muted" style="margin-left:16px">${esc(k.title)} · ${esc(k.poet)}</div></a>`).join("") : `<p class="muted small">Tap any line of a poem to keep it here.</p>`}`;
+  }
+  function viewYours() {
+    return `<div class="top"><a class="iconb" href="#/" aria-label="Back">${IC.back}</a><span class="brand">Stanza</span><span style="width:38px"></span></div>
+      <h1>Your poets</h1><p class="muted" style="margin:0">Neruda and Loynaz are still in copyright, so Stanza can't carry them. Copy the poems you love from your own books here: they stay on this phone and join the themes like the rest.</p>
+      <a class="btn pri block" href="#/new" style="margin-top:16px">${IC.add} Add a poem</a>
+      ${S.mine.length ? `<h3>Added by you</h3><div class="card" style="padding:2px 16px">${S.mine.map(p => row(Object.assign({ mine: true }, p))).join("")}</div>` : ""}
+      ${Object.entries(GUIDE).map(([poet, L]) => `<h3>${esc(poet)} · poems worth finding</h3><div class="card"><ul class="guide" style="margin:0;padding-left:18px">${L.map(([t, from, th]) => { const have = S.mine.some(m => m.title === t); return `<li><b>${esc(t)}</b><div class="tiny muted">${esc(from)}${have ? " · added ✓" : ""}</div>${have ? "" : `<button class="tiny" style="color:var(--gold)" data-act="prefill" data-t="${esc(t)}" data-p="${esc(poet)}" data-th="${th}">Add this one ›</button>`}</li>`; }).join("")}</ul></div>`).join("")}
+      <p class="tiny muted" style="margin-top:16px">Titles from their published collections; find the texts in your editions.</p>`;
+  }
+  let draft = null;
+  function viewEdit(id) {
+    const ex = id && S.mine.find(m => m.id === id);
+    if (!draft || (id && draft.id !== id) || (!id && S.mine.some(m => m.id === draft.id))) draft = ex ? JSON.parse(JSON.stringify(ex)) : { id: uid(), title: "", poet: "", year: "", lang: "es", theme: "love", also: [], text: "", translation: "", source: "" };
+    const d = draft;
+    return `<div class="top"><a class="iconb" href="#/yours" aria-label="Back">${IC.back}</a><span class="brand">${ex ? "Edit poem" : "Add a poem"}</span><span style="width:38px"></span></div>
+      <label class="f">Title<input id="d-title" value="${esc(d.title)}" maxlength="120" autocomplete="off"></label>
+      <div class="row" style="align-items:flex-end"><label class="f" style="flex:1">Poet<input id="d-poet" value="${esc(d.poet)}" maxlength="80" list="poets" autocomplete="off"><datalist id="poets"><option>Pablo Neruda<option>Dulce María Loynaz</datalist></label><label class="f" style="flex:0 0 90px">Year<input id="d-year" value="${esc(d.year)}" inputmode="numeric" maxlength="4"></label></div>
+      <div class="f" style="margin-top:14px;font-size:13px;color:var(--ink2);font-weight:500">Language</div><div class="chipz">${[["es", "Español"], ["en", "English"], ["other", "Other"]].map(([v, n]) => `<button data-act="dlang" data-v="${v}" class="${d.lang === v ? "on" : ""}">${n}</button>`).join("")}</div>
+      <div class="f" style="margin-top:14px;font-size:13px;color:var(--ink2);font-weight:500">Main theme</div><div class="chipz">${THEMES.filter(t => t[0] !== "spanish").map(([v, n]) => `<button data-act="dtheme" data-v="${v}" class="${d.theme === v ? "on" : ""}">${esc(n)}</button>`).join("")}</div>
+      <label class="f">The poem <span class="muted">(keep the line breaks; leave a blank line between stanzas)</span><textarea class="poemin" id="d-text">${esc(d.text)}</textarea></label>
+      <label class="f">A translation <span class="muted">(optional)</span><textarea class="poemin" id="d-tr" style="min-height:160px">${esc(d.translation || "")}</textarea></label>
+      <label class="f">From <span class="muted">(book, optional)</span><input id="d-src" value="${esc(d.source || "")}" maxlength="120" autocomplete="off"></label>
+      <button class="btn pri block" data-act="savepoem" style="margin-top:20px;padding:15px">Save to Stanza</button>
+      ${ex ? `<button class="btn danger block" data-act="delpoem" data-v="${esc(d.id)}" style="margin-top:8px">Remove this poem</button>` : ""}
+      <p class="tiny muted" style="margin-top:12px">Kept only on this phone, for your own reading.</p>`;
+  }
+  const readDraft = () => { if (!$("#d-title")) return; Object.assign(draft, { title: $("#d-title").value.trim(), poet: $("#d-poet").value.trim(), year: $("#d-year").value.trim(), text: $("#d-text").value.replace(/\r/g, "").replace(/\s+$/, ""), translation: $("#d-tr").value.replace(/\r/g, "").trim(), source: $("#d-src").value.trim() }); };
+
+  /* ---------- sheets ---------- */
+  function sheet(html) { close(); const d = document.createElement("div"); d.className = "back2"; d.innerHTML = `<div class="sheet">${html}</div>`; d.addEventListener("click", e => { if (e.target === d) close(); }); document.body.appendChild(d); }
+  const close = () => $$(".back2").forEach(x => x.remove());
+  let tT; const toast = m => { $$(".toast").forEach(x => x.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); clearTimeout(tT); tT = setTimeout(() => t.remove(), 2000); };
+  function settingsSheet() {
+    sheet(`<h2>Stanza</h2>
+      <div class="small" style="margin-top:10px;color:var(--ink2)">Look</div><div class="chipz"><button data-act="look" data-v="dusk" class="${S.set.paper ? "" : "on"}">Dusk</button><button data-act="look" data-v="paper" class="${S.set.paper ? "on" : ""}">Paper</button></div>
+      <div class="small" style="margin-top:14px;color:var(--ink2)">Poem size</div><div class="chipz">${[[19, "Smaller"], [22, "Normal"], [26, "Larger"]].map(([v, n]) => `<button data-act="size" data-v="${v}" class="${S.set.size === v ? "on" : ""}">${n}</button>`).join("")}</div>
+      <div class="small" style="margin-top:14px;color:var(--ink2)">Spanish poems open in</div><div class="chipz">${[["orig", "Español"], ["tr", "English"], ["both", "Both"]].map(([v, n]) => `<button data-act="deflang" data-v="${v}" class="${S.set.lang === v ? "on" : ""}">${n}</button>`).join("")}</div>
+      <button class="btn block" data-act="export" style="margin-top:18px">Back up my poems, notes and lines</button>
+      <label class="btn block" style="margin-top:8px;cursor:pointer">Restore a backup<input type="file" id="imp" accept="application/json" hidden></label>
+      ${isStandalone() ? "" : `<button class="btn pri block" data-act="install" style="margin-top:8px">Install Stanza</button>`}
+      <p class="tiny muted" style="text-align:center;margin-top:14px">Stanza v${VER} · bundled poems are in the public domain, from Wikisource and Project Gutenberg · your additions stay on this phone · <a href="../../" style="text-decoration:underline">Apps Studio</a></p>`);
+    $("#imp").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (d.app !== "stanza") throw 0; const have = new Set(S.mine.map(m => m.id)); (d.mine || []).forEach(m => { if (!have.has(m.id)) S.mine.push(m); }); S.fav = [...new Set(S.fav.concat(d.fav || []))]; S.kept = S.kept.concat((d.kept || []).filter(k => !S.kept.some(x => x.id === k.id && x.line === k.line))); S.notes = Object.assign({}, d.notes || {}, S.notes); save(); rebuild(); close(); render(); toast("Restored"); } catch { toast("That isn't a Stanza backup"); } });
+  }
+
+  /* ---------- reading aloud (the phone's own voice) ---------- */
+  function speak(p) {
+    if (!("speechSynthesis" in window)) { toast("Your browser can't read aloud"); return; }
+    if (speechSynthesis.speaking) { speechSynthesis.cancel(); toast("Stopped"); return; }
+    const tr = (lang || S.set.lang) === "tr" && p.translation, text = tr ? p.translation : p.text, lg = tr ? "en" : p.lang === "es" ? "es" : "en";
+    const u = new SpeechSynthesisUtterance(`${p.title}. ${p.poet}. ... ` + text.replace(/\n\s*\n/g, " ... ").replace(/\n/g, ", "));
+    u.rate = .82; u.lang = lg === "es" ? "es-ES" : "en-GB"; const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.startsWith(lg)); if (v) u.voice = v; speechSynthesis.speak(u); toast("Reading… tap again to stop");
+  }
+
+  /* ---------- install prompt ---------- */
+  let deferred = null; const UA = navigator.userAgent, isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), isAndroid = /android/i.test(UA), inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|LinkedInApp|TikTok|musical_ly|Snapchat|Pinterest|GSA\//i.test(UA), iosBrowser = /CriOS/.test(UA) ? "Chrome" : /EdgiOS/.test(UA) ? "Edge" : /FxiOS/.test(UA) ? "Firefox" : "";
+  const SI = { share: `<svg class="ic2" viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>`, add: `<svg class="ic2" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>` };
+  const installBody = () => deferred ? `<button class="btn pri block" data-act="doinstall">Install Stanza</button>`
+    : inApp ? `<p class="small">You're inside another app's browser, which can't install apps. Open the menu and choose <b>Open in ${isIOS ? "Safari" : "browser"}</b>.</p><button class="btn block" data-act="copylink">Copy the link</button>`
+    : isIOS && iosBrowser ? `<ol class="isteps"><li>Tap <b>Share</b> ${SI.share} in ${iosBrowser}'s address bar.</li><li>Tap <b>Add to Home Screen</b> ${SI.add} (you may need <b>More</b>).</li><li>Tap <b>Add</b>.</li></ol>`
+    : isIOS ? `<ol class="isteps"><li>Tap <b>Share</b> ${SI.share} at the bottom of Safari.</li><li>Scroll down and tap <b>Add to Home Screen</b> ${SI.add}.</li><li>Tap <b>Add</b>.</li></ol>`
+    : isAndroid ? `<ol class="isteps"><li>Tap the <b>⋮</b> menu in Chrome.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>`
+    : `<ol class="isteps"><li>Use the install icon in the address bar, or the browser menu's <b>Install</b>.</li></ol>`;
+  function showInstall(force) {
+    if (isStandalone() || (!force && $(".back2"))) return; if (!force) { try { if (Date.now() - (+localStorage.getItem("stanza-install-snooze") || 0) < 5 * 864e5) return; } catch {} }
+    sheet(`<div class="row" style="gap:14px"><img src="icons/icon-192.png" width="56" height="56" style="border-radius:14px" alt=""><div><h2 style="margin:0">Install Stanza</h2><p class="small muted" style="margin:0">A poem for every day and every feeling, on your home screen. Works offline.</p></div></div><div id="ib" style="margin-top:12px">${installBody()}</div><button class="btn block" data-act="notnow" style="margin-top:8px;background:none;border:0">Not now</button>`);
+  }
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; const b = $("#ib"); if (b) b.innerHTML = installBody(); });
+
+  /* ---------- actions ---------- */
+  document.addEventListener("click", async e => {
+    const el = e.target.closest("[data-act]"); if (!el) return; const a = el.dataset.act, v = el.dataset.v;
+    if (a === "settings") settingsSheet();
+    else if (a === "fav") { S.fav = S.fav.includes(v) ? S.fav.filter(x => x !== v) : [v, ...S.fav]; save(); render(true); toast(S.fav.includes(v) ? "Kept close" : "Removed"); }
+    else if (a === "keep") { const p = BY[decodeURIComponent(location.hash.split("/")[2] || "")]; if (!p || !v) return; const i = S.kept.findIndex(k => k.id === p.id && k.line === v); if (i >= 0) { S.kept.splice(i, 1); toast("Line let go"); } else { S.kept.push({ id: p.id, line: v, title: p.title, poet: p.poet, at: Date.now() }); toast("Line kept"); } save(); el.classList.toggle("kept"); }
+    else if (a === "lang") { lang = v; render(true); }
+    else if (a === "speak") speak(BY[v]);
+    else if (a === "poet") { q = v; render(true); }
+    else if (a === "prefill") { draft = { id: uid(), title: el.dataset.t, poet: el.dataset.p, year: "", lang: "es", theme: el.dataset.th, also: [], text: "", translation: "", source: "" }; location.hash = "#/new"; }
+    else if (a === "dlang") { readDraft(); draft.lang = v; render(true); }
+    else if (a === "dtheme") { readDraft(); draft.theme = v; render(true); }
+    else if (a === "savepoem") { readDraft(); if (!draft.title || !draft.text) { toast(!draft.title ? "Give it a title" : "Paste the poem"); return; } draft.also = draft.lang === "es" ? ["spanish"] : []; const i = S.mine.findIndex(m => m.id === draft.id); if (i >= 0) S.mine[i] = draft; else S.mine.push(draft); save(); rebuild(); const id = draft.id; draft = null; location.hash = `#/p/${encodeURIComponent(id)}`; toast("Saved to Stanza"); }
+    else if (a === "delpoem") { if (!confirm("Remove this poem from Stanza?")) return; S.mine = S.mine.filter(m => m.id !== v); save(); rebuild(); draft = null; location.hash = "#/yours"; }
+    else if (a === "look") { S.set.paper = v === "paper"; save(); document.body.classList.toggle("paper", S.set.paper); settingsSheet(); }
+    else if (a === "size") { S.set.size = +v; save(); document.documentElement.style.setProperty("--ps", S.set.size + "px"); settingsSheet(); }
+    else if (a === "deflang") { S.set.lang = v; lang = null; save(); settingsSheet(); }
+    else if (a === "export") { const blob = new Blob([JSON.stringify({ app: "stanza", mine: S.mine, fav: S.fav, kept: S.kept, notes: S.notes })], { type: "application/json" }), u = URL.createObjectURL(blob), l = document.createElement("a"); l.href = u; l.download = "stanza-backup.json"; l.click(); }
+    else if (a === "install") showInstall(true);
+    else if (a === "doinstall") { if (deferred) { deferred.prompt(); deferred = null; } close(); }
+    else if (a === "notnow") { try { localStorage.setItem("stanza-install-snooze", Date.now()); } catch {} close(); }
+    else if (a === "copylink") { try { await navigator.clipboard.writeText(location.href.split("#")[0]); toast("Link copied"); } catch {} }
+  });
+  document.addEventListener("input", e => {
+    if (e.target.id === "q") { q = e.target.value; const pos = e.target.selectionStart; render(true); const i = $("#q"); i.focus(); i.setSelectionRange(pos, pos); }
+    if (e.target.id === "pnote") { const id = e.target.dataset.id, t = e.target.value; if (t.trim()) S.notes[id] = t; else delete S.notes[id]; save(); }
+  });
+
+  /* ---------- router ---------- */
+  let view = "home", lastHash = "";
+  function render(keep) {
+    const h = location.hash.replace(/^#\/?/, ""), parts = h.split("/"), v = parts[0], a = decodeURIComponent(parts.slice(1).join("/") || "");
+    if (h !== lastHash && v !== "p") lang = null; if (h !== lastHash) { if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+    view = { t: "theme", p: "poem", search: "search", fav: "fav", yours: "yours", new: "edit", edit: "edit" }[v] || "home";
+    $("#main").innerHTML = view === "theme" ? viewTheme(a) : view === "poem" ? viewPoem(a) : view === "search" ? viewSearch() : view === "fav" ? viewFav() : view === "yours" ? viewYours() : view === "edit" ? viewEdit(v === "edit" ? a : null) : viewHome();
+    const tab = view === "search" ? "search" : view === "fav" ? "fav" : view === "yours" || view === "edit" ? "yours" : "home";
+    $("#tabs").innerHTML = `<a href="#/" class="${tab === "home" ? "on" : ""}">${IC.home}Poems</a><a href="#/search" class="${tab === "search" ? "on" : ""}">${IC.search}Find</a><a href="#/fav" class="${tab === "fav" ? "on" : ""}">${IC.fav}Kept</a><a href="#/yours" class="${tab === "yours" ? "on" : ""}">${IC.add}Yours</a>`;
+    if (!keep && h !== lastHash) scrollTo(0, 0); lastHash = h;
+  }
+  addEventListener("hashchange", () => render());
+  document.body.classList.toggle("paper", S.set.paper); document.documentElement.style.setProperty("--ps", S.set.size + "px");
+  fetch("data/poems.json").then(r => r.json()).then(d => { BUNDLED = d.poems || []; rebuild(); render(); setTimeout(() => showInstall(false), 8000); })
+    .catch(() => { BUNDLED = []; rebuild(); render(); });
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>
