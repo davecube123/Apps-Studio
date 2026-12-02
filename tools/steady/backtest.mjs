@@ -10,7 +10,7 @@ async function binance(sym) {
     let raw = null;
     for (const h of ["https://data-api.binance.vision", "https://api.binance.com"]) { try { const r = await fetch(`${h}/api/v3/klines?symbol=${sym}&interval=1d&limit=1000&startTime=${start}`); if (r.ok) { raw = await r.json(); break; } console.log("  ", h, r.status); } catch (e) { console.log("  ", h, e.message); } }
     if (!raw || !raw.length) break;
-    raw.forEach(c => out.push({ t: c[0], o: +c[1], h: +c[2], l: +c[3], c: +c[4] }));
+    raw.forEach(c => out.push({ t: c[0], o: +c[1], h: +c[2], l: +c[3], c: +c[4], v: +c[5] }));
     start = raw[raw.length - 1][0] + DAY; if (raw.length < 1000) break;
   }
   return out.filter(c => c.t + DAY <= Date.now());
@@ -33,7 +33,21 @@ for (const sym of ["BTCUSDT", "ETHUSDT"]) {
   for (const [n, p] of Object.entries(P)) run(n, { ...BASE, ...p });
   const best = [...all].sort((a, b) => (b.out?.avgR ?? -9) * Math.min(1, (b.out?.n ?? 0) / 8) - (a.out?.avgR ?? -9) * Math.min(1, (a.out?.n ?? 0) / 8))[0];
   for (const [n, v] of VARIANTS) run(`${best.name} + ${n}`, { ...BASE, ...P[best.name], ...v });
-  for (const [n, v] of [["sizing: fixed 1%", {}], ["sizing: fixed 1.5%", { risk: 1.5 }], ["sizing: fixed 2%", { risk: 2 }], ["sizing: anti-martingale 1→2%", { sizing: "anti", step: 0.5, riskMax: 2 }], ["sizing: anti-martingale 1→3%", { sizing: "anti", step: 0.5, riskMax: 3 }]]) run(`breakout ${n}`, { ...BASE, ...P["20-day breakout"], ...v });
+  for (const [n, v] of [["sizing: fixed 1%", {}], ["sizing: fixed 1.5%", { risk: 1.5 }], ["sizing: fixed 2%", { risk: 2 }], ["sizing: anti-martingale 1→2%", { sizing: "anti", step: 0.5, riskMax: 2 }], ["sizing: anti-martingale 1→3%", { sizing: "anti", step: 0.5, riskMax: 3 }], ["sizing: fixed 1% + tilt", { tilt: true }], ["sizing: anti 1→2% + tilt", { sizing: "anti", step: 0.5, riskMax: 2, tilt: true }]]) run(`breakout ${n}`, { ...BASE, ...P["20-day breakout"], ...v });
+  { // signal-strength study: do "stronger" breakouts earn more R?
+    const r = runBacktest(D, { ...BASE, ...P["20-day breakout"] }), idx = new Map(D.map((d, i) => [d.t, i]));
+    const sm = (i, p) => { let s = 0; for (let j = i - p + 1; j <= i; j++) s += D[j].c; return s / p; };
+    const rows = r.trades.map(t => { const i = idx.get(t.in) - 1, d = D[i]; let hh = -Infinity; for (let j = i - 20; j < i; j++) hh = Math.max(hh, D[j].h);
+      let va = 0; for (let j = i - 20; j < i; j++) va += D[j].v; va /= 20;
+      return { r: t.r, gap: d.c / hh - 1, above200: d.c / sm(i, 200) - 1, slope200: sm(i, 200) / sm(i - 20, 200) - 1, align: sm(i, 50) > sm(i, 200) ? 1 : 0, vol: d.v / va, mom: d.c / D[i - 90].c - 1 }; });
+    for (const f of ["gap", "above200", "slope200", "align", "vol", "mom"]) {
+      const sorted = [...rows].sort((a, b) => a[f] - b[f]), h = Math.floor(sorted.length / 2), lo = sorted.slice(0, h), hi = sorted.slice(h);
+      const avg = a => a.length ? (a.reduce((s, x) => s + x.r, 0) / a.length).toFixed(2) : "–", med = a => { const m = a.map(x => x.r).sort((x, y) => x - y); return m.length ? m[Math.floor(m.length / 2)].toFixed(2) : "–"; };
+      const wr = a => a.length ? Math.round(a.filter(x => x.r > 0).length / a.length * 100) : 0;
+      log(`STRENGTH ${f.padEnd(9)} weak half: n ${lo.length} avg ${avg(lo)}R med ${med(lo)}R win ${wr(lo)}% | strong half: n ${hi.length} avg ${avg(hi)}R med ${med(hi)}R win ${wr(hi)}%`);
+    }
+    log("STRENGTH trades: " + rows.map(x => `${x.r.toFixed(1)}R g${(x.gap * 100).toFixed(1)} a${(x.above200 * 100).toFixed(0)} v${x.vol.toFixed(1)}`).join(" · "));
+  }
   log(`buy & hold: whole ${f(all[0].bhA.ret)} worst ${f(-all[0].bhA.mdd)} | out-of-sample ${f(all[0].bhO.ret)} worst ${f(-all[0].bhO.mdd)}`);
   for (const k of ["all", "ins", "out"]) { log(`-- ${{ all: "WHOLE HISTORY", ins: "IN SAMPLE (before 2023)", out: "OUT OF SAMPLE (2023 on)" }[k]} --`); all.forEach(o => log(line(o.name, o[k]))); }
 }
