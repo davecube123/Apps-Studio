@@ -3,11 +3,11 @@
 // Same rules as the Backtest Lab's "20-day breakout" preset: buy at the next open after a close above the prior
 // 20-day high while above the 200-day average; stop = entry - 2 x ATR(14); sell at the next open after a close
 // below the 50-day average. Anti-martingale sizing: risk 1% of the account, +0.5% after each win in a row (max 2%),
-// back to 1% after a loss; 0.25% fee and 0.1% slippage per side.
+// back to 1% after a loss; plus 0.5% on a clear breakout (close 2%+ above the 20-day high), still max 2%; 0.25% fee and 0.1% slippage per side.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 const FILE = process.argv[2] || "botdata/state.json", API = "https://api.pro.coins.ph";
-const RULES = { sym: "BTCPHP", name: "20-day breakout", trend: 200, bo: 20, atr: 2, trail: 50, risk: 1, sizing: "anti", step: 0.5, riskMax: 2, fee: 0.25, slip: 0.1 };
+const RULES = { sym: "BTCPHP", name: "20-day breakout", trend: 200, bo: 20, atr: 2, trail: 50, risk: 1, sizing: "anti", step: 0.5, riskMax: 2, tilt: true, tiltGap: 2, tiltAdd: 0.5, fee: 0.25, slip: 0.1 };
 const START_CASH = 10000, now = Date.now(), r2 = v => Math.round(v * 100) / 100;
 let S = existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : null;
 const log = (t, msg) => { S.log.push({ t, msg }); S.log = S.log.slice(-300); console.log(new Date(t).toISOString().slice(0, 10), msg); };
@@ -48,10 +48,10 @@ try {
       const P = S.pending; S.pending = null;
       if (P.act === "buy" && !S.pos) {
         const entry = k.o * (1 + slip), stop = entry - RULES.atr * P.atr, risk = entry - stop, eq = S.cash;
-        let st = 0; for (let j = S.trades.length - 1; j >= 0 && S.trades[j].r > 0; j--) st++; const rp = Math.min(RULES.risk + st * RULES.step, RULES.riskMax);
+        let st = 0; for (let j = S.trades.length - 1; j >= 0 && S.trades[j].r > 0; j--) st++; const tilted = RULES.tilt && P.gap >= RULES.tiltGap, rp = Math.min(RULES.risk + st * RULES.step + (tilted ? RULES.tiltAdd : 0), RULES.riskMax);
         const qty = Math.min(eq * rp / 100 / risk, eq / (entry * (1 + fee))), cost = qty * entry * (1 + fee);
         S.cash -= cost; S.pos = { t: k.t, entry, stop, stop0: stop, risk, qty, cost, rp, gap: P.gap };
-        log(k.t, `BOUGHT ${qty.toFixed(6)} BTC at ${peso(entry)} (${peso(cost)}, ${Math.round(cost / eq * 100)}% of the account). Stop ${peso(stop)}: risking ${peso(qty * risk)} (${rp}% of the account${st ? ` after ${st} win${st > 1 ? "s" : ""} in a row` : ""}).`);
+        log(k.t, `BOUGHT ${qty.toFixed(6)} BTC at ${peso(entry)} (${peso(cost)}, ${Math.round(cost / eq * 100)}% of the account). Stop ${peso(stop)}: risking ${peso(qty * risk)} (${rp}% of the account${st ? ` after ${st} win${st > 1 ? "s" : ""} in a row` : ""}${tilted ? ", clear breakout" : ""}).`);
       } else if (P.act === "sell" && S.pos) close(k.o * (1 - slip), P.why, k.t);
     }
     if (!k.closed) break;
