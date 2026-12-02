@@ -297,6 +297,7 @@
         if (exit == null && pos.exitNext) { exit = d.o; why = pos.exitNext; }
         if (exit != null) { const px = exit * (1 - slip), proceeds = pos.qty * px * (1 - fee); eq = pos.cash + proceeds; trades.push({ gap: pos.gap, rp: pos.rp, in: pos.t, out: d.t, entry: pos.entry, exit: px, r: (px - pos.entry) / pos.risk, why, ret: proceeds / (pos.qty * pos.entry) - 1 }); pos = null; }
         else { // end-of-day exit signals, executed at next open
+          if (R.be && d.h >= pos.entry + R.be * pos.risk) pos.stop = Math.max(pos.stop, pos.entry);
           if (R.exit === "trail" && trailMA[i] && d.c < trailMA[i]) pos.exitNext = "close below " + (R.trail || 50) + "-day";
           if (R.exit === "cross" && s50[i] && s200[i] && s50[i] < s200[i]) pos.exitNext = "50 crossed below 200";
         }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Anchor</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Thirty principles of dominance, with the Daddy and Master wings, each taught through tales, with your own notes.">
+<meta name="description" content="Thirty-four principles of dominance, with the Daddy, Master and Sadist wings, each taught through tales, with your own notes.">
 <meta name="theme-color" content="#0e1120">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -123,7 +123,7 @@
 <script>
 (() => {
   "use strict";
-  const VER = "18";
+  const VER = "19";
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const paras = s => String(s || "").split(/\n\s*\n|\n/).filter(x => x.trim()).map(x => `<p>${esc(x.trim())}</p>`).join("");
@@ -132,7 +132,7 @@
   let S; try { S = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { S = {}; }
   S.pages = S.pages || {};
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
-  const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI", "XXII", "XXIII", "XXIV", "XXV", "XXVI", "XXVII", "XXVIII", "XXIX", "XXX"];
+  const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI", "XXII", "XXIII", "XXIV", "XXV", "XXVI", "XXVII", "XXVIII", "XXIX", "XXX", "XXXI", "XXXII", "XXXIII", "XXXIV"];
   const PARTS = [
     { id: "ground", title: "The Ground of Authority", line: "Where your authority comes from, and how you keep it: trust, attention, calm and command of yourself." },
     { id: "covenant", title: "The Covenant of Consent", line: "Her yes, the sacred signals, the edges of the exchange and the courage to renegotiate." },
@@ -140,7 +140,8 @@
     { id: "scenes", title: "Scenes and Aftercare", line: "Build the scene before it begins, read her as it unfolds, hold her after and repair what breaks." },
     { id: "desire", title: "Desire and Anticipation", line: "Adult to adult: waiting, her pleasure, intensity with care and the stories you play together." },
     { id: "daddy", title: "The Daddy Wing", line: "Authority as care. Little space held gently, always non-sexual, and a Daddy who grows her." },
-    { id: "master", title: "The Master Wing", line: "Service given as a gift, protocol that makes the ordinary sacred, and the duties of the one who receives." }
+    { id: "master", title: "The Master Wing", line: "Service given as a gift, protocol that makes the ordinary sacred, and the duties of the one who receives." },
+    { id: "sadist", title: "The Sadist Wing", line: "Adult time only. Pain and cruelty given because she craves them: her hunger and your yes, the grammar of pain, the frame that keeps it play, and command of yourself." }
   ];
   let P = [], BY = {};
 
@@ -166,7 +167,7 @@
     const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), t = P[day % P.length];
     const f = q.trim().toLowerCase(), hits = f ? P.filter(p => [p.title, p.motto, p.essence, p.depth, ...(p.techniques || []).map(x => x.name + " " + x.how), ...p.tales.map(x => x.title + " " + x.who)].join(" ").toLowerCase().includes(f)) : [];
     return `<div class="row between"><div class="eyebrow">Anchor</div><button class="tiny muted" data-act="settings">v${VER} · Settings</button></div>
-      <h1>The way of the anchor</h1><p class="ink2" style="margin:0">Thirty principles of dominance, from the ground of authority to the Daddy and Master wings, each taught by the tales that reveal it.</p>
+      <h1>The way of the anchor</h1><p class="ink2" style="margin:0">Thirty-four principles of dominance, from the ground of authority to the Daddy, Master and Sadist wings, each taught by the tales that reveal it.</p>
       <input class="search" id="q" type="search" placeholder="Search: aftercare, protocol, Shackleton…" value="${esc(q)}" autocomplete="off">
       ${f ? `<div class="card">${hits.map(prRow).join("") || `<p class="muted" style="margin:0;padding:10px 0">Nothing matches.</p>`}</div>`
         : `<a class="today" href="#/p/${t.id}"><div class="eyebrow">Today's principle · ${ROMAN[t.n]}</div><div style="font:600 26px/1.15 var(--display);margin-top:6px">${esc(t.title)}</div><div class="m">${esc(t.motto)}</div><div class="tiny muted" style="margin-top:8px">With ${esc(t.tales.map(x => x.who).join(", and "))}</div></a>
