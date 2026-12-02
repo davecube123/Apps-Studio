@@ -71,7 +71,7 @@
 <script>
 (() => {
   "use strict";
-  const VER = "2", KEY = "steady", DAY = 864e5;
+  const VER = "3", KEY = "steady", DAY = 864e5;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   let S; try { S = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { S = {}; }
@@ -85,7 +85,7 @@
   const TFS = [["1h", "1H"], ["4h", "4H"], ["1d", "1D"], ["1w", "1W"]];
   const SETUPS = [["h2", "Pullback in a trend (H2 / L2)"], ["bopb", "Breakout pullback"], ["fbo", "Failed breakout of a range"], ["wedge", "Wedge / three pushes"], ["dbl", "Double bottom or top"], ["mm", "Measured move target"], ["other", "Other"]];
   const EMO = [["calm", "😌 Calm"], ["confident", "🙂 Confident"], ["unsure", "😐 Unsure"], ["fomo", "😬 FOMO"], ["revenge", "😠 Win it back"], ["tired", "😩 Tired"]];
-  const IC = { chart: '<svg class="i" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15v-4M12 15V8M16 15v-6"/></svg>', plan: '<svg class="i" viewBox="0 0 24 24"><path d="M9 4h6a2 2 0 0 1 2 2v14H7V6a2 2 0 0 1 2-2z"/><path d="M10 9h4M10 13h4"/></svg>', journal: '<svg class="i" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h4"/></svg>', review: '<svg class="i" viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/></svg>', core: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M10 8h3.5a2 2 0 0 1 0 4H10h4a2 2 0 0 1 0 4h-4zM11 6v2M11 16v2"/></svg>', gear: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>' };
+  const IC = { lab: '<svg class="i" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/></svg>', chart: '<svg class="i" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15v-4M12 15V8M16 15v-6"/></svg>', plan: '<svg class="i" viewBox="0 0 24 24"><path d="M9 4h6a2 2 0 0 1 2 2v14H7V6a2 2 0 0 1 2-2z"/><path d="M10 9h4M10 13h4"/></svg>', journal: '<svg class="i" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h4"/></svg>', review: '<svg class="i" viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/></svg>', core: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M10 8h3.5a2 2 0 0 1 0 4H10h4a2 2 0 0 1 0 4h-4zM11 6v2M11 16v2"/></svg>', gear: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>' };
   const money = v => (S.set.cur === "PHP" ? "₱" : "$") + (Math.abs(v) >= 100 ? Math.round(v).toLocaleString() : (+v).toFixed(2));
   const fmtP = (v, sym) => v == null || isNaN(v) ? "–" : (+v).toLocaleString(undefined, { minimumFractionDigits: SYMS[sym]?.dp ?? 2, maximumFractionDigits: SYMS[sym]?.dp ?? 2 });
   const fmtR = r => (r > 0 ? "+" : "") + (+r).toFixed(2) + "R";
@@ -257,6 +257,132 @@
       <p class="tiny muted" style="margin-top:12px">Only money you won't need for years. Bitcoin can fall 50 to 80% in a bear market.</p>`;
   }
 
+  /* ---------- Backtest Lab: test rules on years of history before risking money ---------- */
+  const LAB_DEF = { trend: 200, entry: "pullback", bo: 20, atr: 2, exit: "target", tr: 2, trail: 50, risk: 1, fee: 0.1, slip: 0.05, split: "2023-01-01", sym: "BTCUSDT" };
+  S.lab = Object.assign({}, LAB_DEF, S.lab || {});
+  const PRESETS = {
+    pullback: ["Trend pullback", { trend: 200, entry: "pullback", atr: 2, exit: "target", tr: 2 }],
+    breakout: ["20-day breakout", { trend: 200, entry: "breakout", bo: 20, atr: 2, exit: "trail", trail: 50 }],
+    cross: ["Golden cross", { trend: 0, entry: "cross", atr: 3, exit: "cross" }] };
+  let labData = null, labRes = null, labChart = null;
+  async function fullHistory(sym) {
+    const k = "steady-h-" + sym; let have = null; try { have = JSON.parse(localStorage.getItem(k) || "null"); } catch {}
+    let out = have && have.length ? have : [], start = out.length ? out[out.length - 1].t + DAY : Date.UTC(2017, 7, 1);
+    for (let i = 0; i < 6 && start < Date.now() - DAY; i++) {
+      let raw = null; for (const host of ["https://data-api.binance.vision", "https://api.binance.com"]) { try { const r = await fetch(`${host}/api/v3/klines?symbol=${sym}&interval=1d&limit=1000&startTime=${start}`); if (r.ok) { raw = await r.json(); break; } } catch {} }
+      if (!raw) { if (out.length) break; throw new Error("offline"); }
+      if (!raw.length) break;
+      raw.forEach(c => { if (!out.length || c[0] > out[out.length - 1].t) out.push({ t: c[0], o: +c[1], h: +c[2], l: +c[3], c: +c[4] }); });
+      start = raw[raw.length - 1][0] + DAY; if (raw.length < 1000) break;
+    }
+    out = out.filter(c => c.t + DAY <= Date.now()); // only closed days
+    try { localStorage.setItem(k, JSON.stringify(out)); } catch {}
+    return out;
+  }
+  function runBacktest(D, R) {
+    const n = D.length, cl = D.map(d => d.c), smaA = (p) => { const o = new Array(n).fill(null); let s = 0; for (let i = 0; i < n; i++) { s += cl[i]; if (i >= p) s -= cl[i - p]; if (i >= p - 1) o[i] = s / p; } return o; };
+    const emaA = p => { const o = new Array(n).fill(null), k = 2 / (p + 1); let e = null; for (let i = 0; i < n; i++) { e = e == null ? cl[i] : cl[i] * k + e * (1 - k); if (i >= p - 1) o[i] = e; } return o; };
+    const tr = D.map((d, i) => i ? Math.max(d.h - d.l, Math.abs(d.h - D[i - 1].c), Math.abs(d.l - D[i - 1].c)) : d.h - d.l), atr = new Array(n).fill(null);
+    { let a = null; for (let i = 0; i < n; i++) { a = a == null ? tr[i] : (a * 13 + tr[i]) / 14; if (i >= 13) atr[i] = a; } }
+    const trendMA = R.trend ? smaA(R.trend) : null, e20 = emaA(20), s50 = smaA(50), s200 = smaA(200), trailMA = smaA(R.trail || 50);
+    const fee = R.fee / 100, slip = R.slip / 100, warm = Math.max(R.trend || 0, 200, R.bo || 0) + 1;
+    let eq = 1, pos = null, trades = [], curve = [];
+    for (let i = warm; i < n; i++) {
+      const d = D[i];
+      // manage an open position on today's bar
+      if (pos) {
+        let exit = null, why = "";
+        if (d.o <= pos.stop) { exit = d.o; why = "stop (gap)"; } else if (d.l <= pos.stop) { exit = pos.stop; why = "stop"; }
+        else if (pos.target && d.o >= pos.target) { exit = d.o; why = "target"; } else if (pos.target && d.h >= pos.target) { exit = pos.target; why = "target"; }
+        if (exit == null && pos.exitNext) { exit = d.o; why = pos.exitNext; }
+        if (exit != null) { const px = exit * (1 - slip), proceeds = pos.qty * px * (1 - fee); eq = pos.cash + proceeds; trades.push({ in: pos.t, out: d.t, entry: pos.entry, exit: px, r: (px - pos.entry) / pos.risk, why, ret: proceeds / (pos.qty * pos.entry) - 1 }); pos = null; }
+        else { // end-of-day exit signals, executed at next open
+          if (R.exit === "trail" && trailMA[i] && d.c < trailMA[i]) pos.exitNext = "close below " + (R.trail || 50) + "-day";
+          if (R.exit === "cross" && s50[i] && s200[i] && s50[i] < s200[i]) pos.exitNext = "50 crossed below 200";
+        }
+      }
+      // look for an entry signal at today's close, enter at tomorrow's open
+      if (!pos && i + 1 < n) {
+        const up = !trendMA || (trendMA[i] && d.c > trendMA[i]); let sig = false;
+        if (R.entry === "pullback") sig = up && e20[i] && d.l <= e20[i] && d.c > e20[i] && d.c > d.o;
+        else if (R.entry === "breakout") { let hh = -Infinity; for (let j = i - R.bo; j < i; j++) hh = Math.max(hh, D[j].h); sig = up && d.c > hh; }
+        else if (R.entry === "cross") sig = s50[i] && s200[i] && s50[i - 1] && s50[i] > s200[i] && s50[i - 1] <= s200[i - 1] && up;
+        if (sig && atr[i]) {
+          const nx = D[i + 1], entry = nx.o * (1 + slip), stop = entry - R.atr * atr[i], risk = entry - stop;
+          if (risk > 0) { const qty = Math.min(eq * R.risk / 100 / risk, eq / (entry * (1 + fee))), cost = qty * entry * (1 + fee); pos = { t: nx.t, entry, stop, risk, qty, cash: eq - cost, target: R.exit === "target" ? entry + R.tr * risk : null }; i++; const d2 = D[i];
+            // the entry day itself can hit the stop or target
+            let exit = null, why = ""; if (d2.l <= pos.stop) { exit = pos.stop; why = "stop"; } else if (pos.target && d2.h >= pos.target) { exit = pos.target; why = "target"; }
+            if (exit != null) { const px = exit * (1 - slip), proceeds = pos.qty * px * (1 - fee); eq = pos.cash + proceeds; trades.push({ in: pos.t, out: d2.t, entry: pos.entry, exit: px, r: (px - pos.entry) / pos.risk, why, ret: proceeds / (pos.qty * pos.entry) - 1 }); pos = null; }
+            curve.push({ t: d2.t, v: pos ? pos.cash + pos.qty * d2.c : eq }); continue; }
+        }
+      }
+      curve.push({ t: d.t, v: pos ? pos.cash + pos.qty * d.c : eq });
+    }
+    const bh0 = D[warm].c, bh = D.slice(warm).map(d => ({ t: d.t, v: d.c / bh0 }));
+    return { curve, bh, trades, open: !!pos };
+  }
+  function statsFor(curve, trades, from, to) {
+    const C = curve.filter(p => p.t >= from && p.t < to); if (C.length < 2) return null;
+    const T = trades.filter(t => t.in >= from && t.in < to), w = T.filter(t => t.r > 0), l = T.filter(t => t.r <= 0);
+    let peak = -Infinity, mdd = 0; C.forEach(p => { peak = Math.max(peak, p.v); mdd = Math.max(mdd, 1 - p.v / peak); });
+    const ret = C[C.length - 1].v / C[0].v - 1, yrs = (C[C.length - 1].t - C[0].t) / (365.25 * DAY), cagr = yrs > .2 ? Math.pow(1 + ret, 1 / yrs) - 1 : null;
+    const gw = w.reduce((s, t) => s + t.r, 0), gl = -l.reduce((s, t) => s + t.r, 0);
+    return { ret, cagr, mdd, n: T.length, wr: T.length ? w.length / T.length : 0, avgR: T.length ? T.reduce((s, t) => s + t.r, 0) / T.length : 0, pf: gl ? gw / gl : null, yrs };
+  }
+  const pct = v => v == null ? "–" : (v >= 0 ? "+" : "") + (v * 100).toFixed(v > 9.99 || v < -9.99 ? 0 : 1) + "%";
+  function statGrid(st, bh) {
+    if (!st) return `<p class="muted small">Not enough data in this period.</p>`;
+    return `<div class="grid3 num"><div class="stat"><span>Return</span><b class="${st.ret >= 0 ? "up" : "dn"}">${pct(st.ret)}</b></div><div class="stat"><span>Per year</span><b>${pct(st.cagr)}</b></div><div class="stat"><span>Worst fall</span><b class="dn">${pct(-st.mdd)}</b></div>
+      <div class="stat"><span>Trades</span><b>${st.n} <small class="tiny muted" style="font-weight:600">${(st.wr * 100).toFixed(0)}% won</small></b></div><div class="stat"><span>Avg per trade</span><b class="${st.avgR >= 0 ? "up" : "dn"}">${st.n ? fmtR(st.avgR) : "–"}</b></div><div class="stat"><span>Profit factor</span><b>${st.pf == null ? "–" : st.pf.toFixed(2)}</b></div></div>
+      ${bh ? `<div class="tiny muted" style="margin-top:6px">Buy and hold over the same period: ${pct(bh.ret)}, worst fall ${pct(-bh.mdd)}.</div>` : ""}`;
+  }
+  function viewLab() {
+    const R = S.lab, sel = (id, opts, v) => `<select id="${id}">${opts.map(([k, n]) => `<option value="${k}" ${String(v) === String(k) ? "selected" : ""}>${n}</option>`).join("")}</select>`;
+    let res = "";
+    if (labRes) {
+      const { curve, bh, trades } = labRes, sp = Date.parse(R.split), s0 = curve[0].t, s1 = Infinity;
+      const all = statsFor(curve, trades, s0, s1), ins = statsFor(curve, trades, s0, sp), out = statsFor(curve, trades, sp, s1);
+      const bhA = statsFor(bh, [], s0, s1), bhI = statsFor(bh, [], s0, sp), bhO = statsFor(bh, [], sp, s1);
+      const verdict = !ins || !out ? "" : out.avgR > 0 && ins.avgR > 0 ? (out.avgR >= ins.avgR * .5 ? `<span class="up">Holds up out of sample.</span> The edge survives on data the rules never saw.` : `<span style="color:var(--amber)">Weaker out of sample.</span> Some of the in-sample result may be luck or fitting.`) : `<span class="dn">No edge out of sample.</span> Don't trade these rules as they are.`;
+      res = `<h3>Equity · your rules vs buy and hold</h3><div id="labchart" style="height:260px;margin:0 -16px"></div><div class="legend"><span><i style="background:#5fd0b8"></i>your rules</span><span><i style="background:#8b9a98"></i>buy and hold</span></div>
+        <h3>Whole history</h3>${statGrid(all, bhA)}
+        <h3>In sample · before ${esc(R.split)}</h3>${statGrid(ins, bhI)}
+        <h3>Out of sample · from ${esc(R.split)}</h3>${statGrid(out, bhO)}
+        ${verdict ? `<div class="card small">${verdict}</div>` : ""}
+        <h3>Last trades</h3><div class="card" style="padding:2px 14px">${trades.slice(-12).reverse().map(t => `<div class="tr"><div class="grow"><div class="num" style="font-weight:650">${new Date(t.in).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "2-digit" })} → ${new Date(t.out).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "2-digit" })}</div><div class="tiny muted">${fmtP(t.entry, R.sym)} → ${fmtP(t.exit, R.sym)} · ${esc(t.why)}</div></div><span class="r num ${t.r >= 0 ? "up" : "dn"}">${fmtR(t.r)}</span></div>`).join("") || `<p class="muted small">No trades: the rules never triggered.</p>`}</div>
+        ${labRes.open ? `<p class="tiny muted">A trade is open at the end of the data and is counted at today's value.</p>` : ""}`;
+    }
+    return `<div class="top"><span class="brand">Steady</span></div><h1>Backtest Lab</h1><p class="muted small" style="margin:0">Test a rule set on years of daily history before it ever touches money. Entries happen at the next day's open; stops and targets are checked each day.</p>
+      <div class="chips" style="margin-top:12px">${Object.entries(PRESETS).map(([k, [n]]) => `<button data-act="preset" data-v="${k}">${n}</button>`).join("")}</div>
+      <div class="card">
+        <div class="grid2"><label class="f">Market${sel("l-sym", [["BTCUSDT", "BTC/USDT"], ["ETHUSDT", "ETH/USDT"]], R.sym)}</label><label class="f">Trend filter${sel("l-trend", [[0, "None"], [100, "Above 100-day"], [200, "Above 200-day"]], R.trend)}</label>
+          <label class="f">Entry${sel("l-entry", [["pullback", "Pullback to 20 EMA, bullish close"], ["breakout", "Close above N-day high"], ["cross", "50 crosses above 200"]], R.entry)}</label><label class="f">Breakout days (N)<input id="l-bo" inputmode="numeric" value="${R.bo}"></label>
+          <label class="f">Stop (× ATR)<input id="l-atr" inputmode="decimal" value="${R.atr}"></label><label class="f">Exit${sel("l-exit", [["target", "Target in R"], ["trail", "Close below N-day average"], ["cross", "50 crosses below 200"]], R.exit)}</label>
+          <label class="f">Target (R)<input id="l-tr" inputmode="decimal" value="${R.tr}"></label><label class="f">Trail average (days)<input id="l-trail" inputmode="numeric" value="${R.trail}"></label>
+          <label class="f">Risk per trade (%)<input id="l-risk" inputmode="decimal" value="${R.risk}"></label><label class="f">Fee per side (%)<input id="l-fee" inputmode="decimal" value="${R.fee}"></label>
+          <label class="f">Slippage (%)<input id="l-slip" inputmode="decimal" value="${R.slip}"></label><label class="f">Out-of-sample from<input id="l-split" type="date" value="${esc(R.split)}"></label></div>
+        <button class="btn pri block" data-act="runlab" style="margin-top:14px;padding:14px">Run the backtest</button>
+        <p class="tiny muted" id="labmsg" style="margin:8px 0 0">${labData ? `${labData.length} daily candles loaded, ${new Date(labData[0].t).getFullYear()} to now.` : `Loads the full daily history since 2017 on the first run (needs a connection once).`}</p></div>
+      ${res}
+      <p class="tiny muted" style="margin-top:14px">A backtest is a test, not a promise. Keep rules few, judge them on the out-of-sample years, and paper trade them before real money.</p>`;
+  }
+  function readLab() { if (!$("#l-sym")) return; const n = id => +$(id).value; Object.assign(S.lab, { sym: $("#l-sym").value, trend: n("#l-trend"), entry: $("#l-entry").value, bo: Math.max(5, Math.round(n("#l-bo") || 20)), atr: Math.max(.5, n("#l-atr") || 2), exit: $("#l-exit").value, tr: Math.max(.5, n("#l-tr") || 2), trail: Math.max(5, Math.round(n("#l-trail") || 50)), risk: Math.min(100, Math.max(.1, n("#l-risk") || 1)), fee: Math.max(0, n("#l-fee")), slip: Math.max(0, n("#l-slip")), split: $("#l-split").value || "2023-01-01" }); save(); }
+  async function runLab() {
+    readLab(); const m = $("#labmsg"); if (m) m.textContent = "Loading history and testing…";
+    try { if (!labData || labData.sym !== S.lab.sym) { labData = await fullHistory(S.lab.sym); labData.sym = S.lab.sym; } }
+    catch { if (m) m.textContent = "Couldn't load the history. Check your connection and try again."; return; }
+    if (labData.length < 300) { if (m) m.textContent = "Not enough history to test."; return; }
+    labRes = runBacktest(labData, S.lab); render(true); const h = $("#labchart"); if (h) h.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function drawLab() {
+    const el = $("#labchart"); if (!el || !labRes || typeof LightweightCharts === "undefined") return; if (labChart) { labChart.remove(); labChart = null; }
+    labChart = LightweightCharts.createChart(el, { autoSize: true, layout: { background: { color: "transparent" }, textColor: "#8b9a98", fontFamily: "Inter, system-ui" }, grid: { vertLines: { visible: false }, horzLines: { color: "rgba(210,240,235,.05)" } }, rightPriceScale: { mode: 1, borderVisible: false }, timeScale: { borderVisible: false, minBarSpacing: 0.05 }, handleScroll: false, handleScale: false });
+    const toS = arr => arr.filter((p, i) => i % 7 === 0 || i === arr.length - 1).map(p => ({ time: Math.floor(p.t / 1000), value: p.v }));
+    labChart.addLineSeries({ color: "#8b9a98", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false }).setData(toS(labRes.bh));
+    labChart.addLineSeries({ color: "#5fd0b8", lineWidth: 2.5, priceLineVisible: false }).setData(toS(labRes.curve));
+    const fit = () => labChart && labChart.timeScale().fitContent(); fit(); requestAnimationFrame(() => requestAnimationFrame(fit)); setTimeout(fit, 300);
+  }
+
   /* ---------- sheets ---------- */
   function sheet(html) { close(); const d = document.createElement("div"); d.className = "back2"; d.innerHTML = `<div class="sheet">${html}</div>`; d.addEventListener("click", e => { if (e.target === d) close(); }); document.body.appendChild(d); }
   const close = () => $$(".back2").forEach(x => x.remove());
@@ -299,6 +425,8 @@
   document.addEventListener("click", async e => {
     const el = e.target.closest("[data-act]"); if (!el) return; const a = el.dataset.act, v = el.dataset.v;
     if (a === "settings") settingsSheet();
+    else if (a === "preset") { readLab(); Object.assign(S.lab, PRESETS[v][1]); save(); labRes = null; render(true); toast(PRESETS[v][0] + " loaded"); }
+    else if (a === "runlab") runLab();
     else if (a === "rules") rulesSheet();
     else if (a === "sym") { S.set.sym = v; save(); render(); trendOf(v).then(() => view === "market" && render(true)); }
     else if (a === "tf") { S.set.tf = v; save(); render(); }
@@ -337,12 +465,13 @@
   let view = "market";
   function render(keep) {
     const v = location.hash.replace(/^#\/?/, "").split("/")[0];
-    const prev = view; view = { plan: "plan", journal: "journal", review: "review", core: "core" }[v] || "market";
+    const prev = view; view = { plan: "plan", journal: "journal", review: "review", core: "core", lab: "lab" }[v] || "market";
+    if (view !== "lab" && labChart) { labChart.remove(); labChart = null; }
     if (view !== "market" && chart) { chart.remove(); chart = null; series = null; lines = []; }
     if (view === "plan" && prev !== "plan" && !keep) P = null;
-    $("#main").innerHTML = view === "plan" ? viewPlan() : view === "journal" ? viewJournal() : view === "review" ? viewReview() : view === "core" ? viewCore() : viewMarket();
-    $("#tabs").innerHTML = [["market", "#/", IC.chart, "Chart"], ["plan", "#/plan", IC.plan, "Plan"], ["journal", "#/journal", IC.journal, "Journal"], ["review", "#/review", IC.review, "Review"], ["core", "#/core", IC.core, "Core"]].map(([k, h, i, n]) => `<a href="${h}" class="${view === k ? "on" : ""}">${i}${n}</a>`).join("");
-    if (view === "market") buildChart(); if (view === "review") requestAnimationFrame(drawEquity);
+    $("#main").innerHTML = view === "plan" ? viewPlan() : view === "journal" ? viewJournal() : view === "review" ? viewReview() : view === "core" ? viewCore() : view === "lab" ? viewLab() : viewMarket();
+    $("#tabs").innerHTML = [["market", "#/", IC.chart, "Chart"], ["plan", "#/plan", IC.plan, "Plan"], ["journal", "#/journal", IC.journal, "Journal"], ["review", "#/review", IC.review, "Review"], ["lab", "#/lab", IC.lab, "Lab"], ["core", "#/core", IC.core, "Core"]].map(([k, h, i, n]) => `<a href="${h}" class="${view === k ? "on" : ""}">${i}${n}</a>`).join("");
+    if (view === "market") buildChart(); if (view === "review") requestAnimationFrame(drawEquity); if (view === "lab") { if (labChart) { labChart.remove(); labChart = null; } requestAnimationFrame(drawLab); }
     if (!keep) scrollTo(0, 0);
   }
   addEventListener("hashchange", () => render());
