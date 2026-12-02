@@ -1,0 +1,30 @@
+# Steady paper bot: runs daily just after the 00:00 UTC candle close (8:17 AM Philippine time)
+# and saves its state to the steady-bot-data branch, which the Steady app reads.
+name: steady-bot
+on:
+  schedule:
+    - cron: "17 0 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: steady-bot, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Load state
+        run: |
+          git config user.name "steady-bot"; git config user.email "steady-bot@users.noreply.github.com"
+          if git fetch -q origin steady-bot-data; then git worktree add -q botdata FETCH_HEAD
+          else git worktree add -q --detach botdata && cd botdata && git checkout -q --orphan steady-bot-data && git rm -rfq . ; fi
+      - name: Run the bot
+        run: node tools/steady/bot.mjs botdata/state.json
+      - name: Save state
+        if: always()
+        run: |
+          cd botdata && test -f state.json || exit 0
+          git add state.json && git commit -qm "bot run $(date -u +%F)" || exit 0
+          for i in 1 2 3; do git push -q origin HEAD:refs/heads/steady-bot-data && break; sleep 5; done
