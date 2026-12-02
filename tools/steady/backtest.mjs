@@ -48,6 +48,7 @@ for (const sym of ["BTCUSDT", "ETHUSDT"]) {
     }
     log("STRENGTH trades: " + rows.map(x => `${x.r.toFixed(1)}R g${(x.gap * 100).toFixed(1)} a${(x.above200 * 100).toFixed(0)} v${x.vol.toFixed(1)}`).join(" · "));
   }
+  for (const [n, v] of [["exit: trail 20-day", { trail: 20 }], ["exit: trail 30-day", { trail: 30 }], ["exit: trail 50-day", { trail: 50 }], ["exit: trail 100-day", { trail: 100 }], ["exit: target 2R", { exit: "target", tr: 2 }], ["exit: target 3R", { exit: "target", tr: 3 }], ["exit: target 5R", { exit: "target", tr: 5 }], ["exit: target 10R", { exit: "target", tr: 10 }]]) run(`breakout+anti+tilt ${n}`, { ...BASE, ...P["20-day breakout"], sizing: "anti", step: 0.5, riskMax: 2, tilt: true, ...v });
   log(`buy & hold: whole ${f(all[0].bhA.ret)} worst ${f(-all[0].bhA.mdd)} | out-of-sample ${f(all[0].bhO.ret)} worst ${f(-all[0].bhO.mdd)}`);
   for (const k of ["all", "ins", "out"]) { log(`-- ${{ all: "WHOLE HISTORY", ins: "IN SAMPLE (before 2023)", out: "OUT OF SAMPLE (2023 on)" }[k]} --`); all.forEach(o => log(line(o.name, o[k]))); }
 }
