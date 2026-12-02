@@ -33,7 +33,7 @@ for (const sym of ["BTCUSDT", "ETHUSDT"]) {
   for (const [n, p] of Object.entries(P)) run(n, { ...BASE, ...p });
   const best = [...all].sort((a, b) => (b.out?.avgR ?? -9) * Math.min(1, (b.out?.n ?? 0) / 8) - (a.out?.avgR ?? -9) * Math.min(1, (a.out?.n ?? 0) / 8))[0];
   for (const [n, v] of VARIANTS) run(`${best.name} + ${n}`, { ...BASE, ...P[best.name], ...v });
-  for (const [n, v] of [["sizing: fixed 1%", {}], ["sizing: fixed 1.5%", { risk: 1.5 }], ["sizing: fixed 2%", { risk: 2 }], ["sizing: anti-martingale 1→2%", { sizing: "anti", step: 0.5, riskMax: 2 }], ["sizing: anti-martingale 1→3%", { sizing: "anti", step: 0.5, riskMax: 3 }]]) run(`breakout ${n}`, { ...BASE, ...P["20-day breakout"], ...v });
+  for (const [n, v] of [["sizing: fixed 1%", {}], ["sizing: fixed 1.5%", { risk: 1.5 }], ["sizing: fixed 2%", { risk: 2 }], ["sizing: anti-martingale 1→2%", { sizing: "anti", step: 0.5, riskMax: 2 }], ["sizing: anti-martingale 1→3%", { sizing: "anti", step: 0.5, riskMax: 3 }], ["sizing: fixed 1% + tilt", { tilt: true }], ["sizing: anti 1→2% + tilt", { sizing: "anti", step: 0.5, riskMax: 2, tilt: true }]]) run(`breakout ${n}`, { ...BASE, ...P["20-day breakout"], ...v });
   { // signal-strength study: do "stronger" breakouts earn more R?
     const r = runBacktest(D, { ...BASE, ...P["20-day breakout"] }), idx = new Map(D.map((d, i) => [d.t, i]));
     const sm = (i, p) => { let s = 0; for (let j = i - p + 1; j <= i; j++) s += D[j].c; return s / p; };

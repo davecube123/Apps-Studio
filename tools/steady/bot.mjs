@@ -38,7 +38,7 @@ try {
   }
   const close = (px, why, t) => {
     const p = S.pos, proceeds = p.qty * px * (1 - fee); S.cash += proceeds;
-    const tr = { in: p.t, out: t, entry: r2(p.entry), exit: r2(px), stop: r2(p.stop0), r: +((px - p.entry) / p.risk).toFixed(2), pnl: r2(proceeds - p.cost), why };
+    const tr = { gap: p.gap, rp: p.rp, in: p.t, out: t, entry: r2(p.entry), exit: r2(px), stop: r2(p.stop0), r: +((px - p.entry) / p.risk).toFixed(2), pnl: r2(proceeds - p.cost), why };
     S.trades.push(tr); S.pos = null;
     log(t, `SOLD at ${peso(px)} (${why}): ${tr.r >= 0 ? "+" : ""}${tr.r}R, ${tr.pnl >= 0 ? "+" : "-"}${peso(Math.abs(tr.pnl))}.`);
   };
@@ -50,7 +50,7 @@ try {
         const entry = k.o * (1 + slip), stop = entry - RULES.atr * P.atr, risk = entry - stop, eq = S.cash;
         let st = 0; for (let j = S.trades.length - 1; j >= 0 && S.trades[j].r > 0; j--) st++; const rp = Math.min(RULES.risk + st * RULES.step, RULES.riskMax);
         const qty = Math.min(eq * rp / 100 / risk, eq / (entry * (1 + fee))), cost = qty * entry * (1 + fee);
-        S.cash -= cost; S.pos = { t: k.t, entry, stop, stop0: stop, risk, qty, cost, rp };
+        S.cash -= cost; S.pos = { t: k.t, entry, stop, stop0: stop, risk, qty, cost, rp, gap: P.gap };
         log(k.t, `BOUGHT ${qty.toFixed(6)} BTC at ${peso(entry)} (${peso(cost)}, ${Math.round(cost / eq * 100)}% of the account). Stop ${peso(stop)}: risking ${peso(qty * risk)} (${rp}% of the account${st ? ` after ${st} win${st > 1 ? "s" : ""} in a row` : ""}).`);
       } else if (P.act === "sell" && S.pos) close(k.o * (1 - slip), P.why, k.t);
     }
@@ -62,7 +62,7 @@ try {
     }
     if (!S.pos && !S.pending && s200[i] && atr[i]) {
       const lvl = hh(i);
-      if (k.c > s200[i] && k.c > lvl) { S.pending = { act: "buy", at: k.t, atr: atr[i] }; log(k.t, `Breakout: closed at ${peso(k.c)}, above the 20-day high (${peso(lvl)}) and the 200-day average: buying at the next open.`); }
+      if (k.c > s200[i] && k.c > lvl) { S.pending = { act: "buy", at: k.t, atr: atr[i], gap: +((k.c / lvl - 1) * 100).toFixed(2) }; log(k.t, `Breakout: closed at ${peso(k.c)}, above the 20-day high (${peso(lvl)}, a ${((k.c / lvl - 1) * 100).toFixed(1)}% breakout${k.c / lvl - 1 >= 0.02 ? ", clear" : ""}) and the 200-day average: buying at the next open.`); }
     }
     S.lastT = k.t;
     const v = S.cash + (S.pos ? S.pos.qty * k.c : 0); S.equity.push({ t: k.t, v: r2(v) });
