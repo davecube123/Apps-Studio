@@ -2,11 +2,12 @@
 // Runs once a day just after the 00:00 UTC daily close (8 AM Philippine time) from .github/workflows/steady-bot.yml.
 // Same rules as the Backtest Lab's "20-day breakout" preset: buy at the next open after a close above the prior
 // 20-day high while above the 200-day average; stop = entry - 2 x ATR(14); sell at the next open after a close
-// below the 50-day average. Risk 1% of the account per trade, 0.25% fee and 0.1% slippage per side.
+// below the 50-day average. Anti-martingale sizing: risk 1% of the account, +0.5% after each win in a row (max 2%),
+// back to 1% after a loss; 0.25% fee and 0.1% slippage per side.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 const FILE = process.argv[2] || "botdata/state.json", API = "https://api.pro.coins.ph";
-const RULES = { sym: "BTCPHP", name: "20-day breakout", trend: 200, bo: 20, atr: 2, trail: 50, risk: 1, fee: 0.25, slip: 0.1 };
+const RULES = { sym: "BTCPHP", name: "20-day breakout", trend: 200, bo: 20, atr: 2, trail: 50, risk: 1, sizing: "anti", step: 0.5, riskMax: 2, fee: 0.25, slip: 0.1 };
 const START_CASH = 10000, now = Date.now(), r2 = v => Math.round(v * 100) / 100;
 let S = existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : null;
 const log = (t, msg) => { S.log.push({ t, msg }); S.log = S.log.slice(-300); console.log(new Date(t).toISOString().slice(0, 10), msg); };
@@ -47,9 +48,10 @@ try {
       const P = S.pending; S.pending = null;
       if (P.act === "buy" && !S.pos) {
         const entry = k.o * (1 + slip), stop = entry - RULES.atr * P.atr, risk = entry - stop, eq = S.cash;
-        const qty = Math.min(eq * RULES.risk / 100 / risk, eq / (entry * (1 + fee))), cost = qty * entry * (1 + fee);
-        S.cash -= cost; S.pos = { t: k.t, entry, stop, stop0: stop, risk, qty, cost };
-        log(k.t, `BOUGHT ${qty.toFixed(6)} BTC at ${peso(entry)} (${peso(cost)}, ${Math.round(cost / eq * 100)}% of the account). Stop ${peso(stop)}: risking ${peso(qty * risk)}.`);
+        let st = 0; for (let j = S.trades.length - 1; j >= 0 && S.trades[j].r > 0; j--) st++; const rp = Math.min(RULES.risk + st * RULES.step, RULES.riskMax);
+        const qty = Math.min(eq * rp / 100 / risk, eq / (entry * (1 + fee))), cost = qty * entry * (1 + fee);
+        S.cash -= cost; S.pos = { t: k.t, entry, stop, stop0: stop, risk, qty, cost, rp };
+        log(k.t, `BOUGHT ${qty.toFixed(6)} BTC at ${peso(entry)} (${peso(cost)}, ${Math.round(cost / eq * 100)}% of the account). Stop ${peso(stop)}: risking ${peso(qty * risk)} (${rp}% of the account${st ? ` after ${st} win${st > 1 ? "s" : ""} in a row` : ""}).`);
       } else if (P.act === "sell" && S.pos) close(k.o * (1 - slip), P.why, k.t);
     }
     if (!k.closed) break;
@@ -67,7 +69,7 @@ try {
   }
   const k = K[li];
   S.status = { t: k.t, close: k.c, price: K[n - 1].c, sma50: r2(s50[li]), sma200: r2(s200[li]), trigger: Math.max(...K.slice(li - RULES.bo + 1, li + 1).map(x => x.h)), atr: r2(atr[li]), trendUp: k.c > s200[li] };
-  S.lastRun = now; S.lastError = null; S.runs = (S.runs || 0) + 1;
+  S.rules = RULES; S.lastRun = now; S.lastError = null; S.runs = (S.runs || 0) + 1;
 } catch (e) {
   console.error(e);
   if (!S) S = { v: 1, mode: "paper", rules: RULES, startedAt: now, startCash: START_CASH, cash: START_CASH, pos: null, pending: null, lastT: 0, trades: [], equity: [], log: [] };
