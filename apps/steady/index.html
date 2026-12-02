@@ -71,7 +71,7 @@
 <script>
 (() => {
   "use strict";
-  const VER = "5", KEY = "steady", DAY = 864e5;
+  const VER = "6", KEY = "steady", DAY = 864e5;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   let S; try { S = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { S = {}; }
@@ -258,7 +258,7 @@
   }
 
   /* ---------- Backtest Lab: test rules on years of history before risking money ---------- */
-  const LAB_DEF = { trend: 200, entry: "pullback", bo: 20, atr: 2, exit: "target", tr: 2, trail: 50, risk: 1, fee: 0.25, slip: 0.1, split: "2023-01-01", sym: "BTCUSDT" };
+  const LAB_DEF = { trend: 200, entry: "pullback", bo: 20, atr: 2, exit: "target", tr: 2, trail: 50, risk: 1, fee: 0.25, slip: 0.1, split: "2023-01-01", sym: "BTCUSDT", sizing: "fixed", step: 0.5, riskMax: 2 };
   S.lab = Object.assign({}, LAB_DEF, S.lab || {}); if (!S.lab.cph) { S.lab.fee = Math.max(S.lab.fee, 0.25); S.lab.slip = Math.max(S.lab.slip, 0.1); S.lab.cph = 1; }
   const PRESETS = {
     pullback: ["Trend pullback", { trend: 200, entry: "pullback", atr: 2, exit: "target", tr: 2 }],
@@ -309,7 +309,8 @@
         else if (R.entry === "cross") sig = s50[i] && s200[i] && s50[i - 1] && s50[i] > s200[i] && s50[i - 1] <= s200[i - 1] && up;
         if (sig && atr[i]) {
           const nx = D[i + 1], entry = nx.o * (1 + slip), stop = entry - R.atr * atr[i], risk = entry - stop;
-          if (risk > 0) { const qty = Math.min(eq * R.risk / 100 / risk, eq / (entry * (1 + fee))), cost = qty * entry * (1 + fee); pos = { t: nx.t, entry, stop, risk, qty, cash: eq - cost, target: R.exit === "target" ? entry + R.tr * risk : null }; i++; const d2 = D[i];
+          if (risk > 0) { let st = 0; for (let j = trades.length - 1; j >= 0 && trades[j].r > 0; j--) st++; const rp = R.sizing === "anti" ? Math.min(R.risk + st * (R.step || .5), R.riskMax || 2) : R.risk;
+            const qty = Math.min(eq * rp / 100 / risk, eq / (entry * (1 + fee))), cost = qty * entry * (1 + fee); pos = { t: nx.t, entry, stop, risk, qty, cash: eq - cost, target: R.exit === "target" ? entry + R.tr * risk : null }; i++; const d2 = D[i];
             // the entry day itself can hit the stop or target
             let exit = null, why = ""; if (d2.l <= pos.stop) { exit = pos.stop; why = "stop"; } else if (pos.target && d2.h >= pos.target) { exit = pos.target; why = "target"; }
             if (exit != null) { const px = exit * (1 - slip), proceeds = pos.qty * px * (1 - fee); eq = pos.cash + proceeds; trades.push({ in: pos.t, out: d2.t, entry: pos.entry, exit: px, r: (px - pos.entry) / pos.risk, why, ret: proceeds / (pos.qty * pos.entry) - 1 }); pos = null; }
@@ -360,14 +361,14 @@
           <label class="f">Entry${sel("l-entry", [["pullback", "Pullback to 20 EMA, bullish close"], ["breakout", "Close above N-day high"], ["cross", "50 crosses above 200"]], R.entry)}</label><label class="f">Breakout days (N)<input id="l-bo" inputmode="numeric" value="${R.bo}"></label>
           <label class="f">Stop (× ATR)<input id="l-atr" inputmode="decimal" value="${R.atr}"></label><label class="f">Exit${sel("l-exit", [["target", "Target in R"], ["trail", "Close below N-day average"], ["cross", "50 crosses below 200"]], R.exit)}</label>
           <label class="f">Target (R)<input id="l-tr" inputmode="decimal" value="${R.tr}"></label><label class="f">Trail average (days)<input id="l-trail" inputmode="numeric" value="${R.trail}"></label>
-          <label class="f">Risk per trade (%)<input id="l-risk" inputmode="decimal" value="${R.risk}"></label><label class="f">Fee per side (%) · Coins.ph ≈ 0.25<input id="l-fee" inputmode="decimal" value="${R.fee}"></label>
+          <label class="f">Risk per trade (%)<input id="l-risk" inputmode="decimal" value="${R.risk}"></label><label class="f">Sizing${sel("l-sizing", [["fixed", "Fixed risk"], ["anti", "Anti-martingale: +" + R.step + "% per win, max " + R.riskMax + "%"]], R.sizing)}</label><label class="f">Fee per side (%) · Coins.ph ≈ 0.25<input id="l-fee" inputmode="decimal" value="${R.fee}"></label>
           <label class="f">Slippage (%)<input id="l-slip" inputmode="decimal" value="${R.slip}"></label><label class="f">Out-of-sample from<input id="l-split" type="date" value="${esc(R.split)}"></label></div>
         <button class="btn pri block" data-act="runlab" style="margin-top:14px;padding:14px">Run the backtest</button>
         <p class="tiny muted" id="labmsg" style="margin:8px 0 0">${labData ? `${labData.length} daily candles loaded, ${new Date(labData[0].t).getFullYear()} to now.` : `Loads the full daily history since 2017 on the first run (needs a connection once).`}</p></div>
       ${res}
       <p class="tiny muted" style="margin-top:14px">A backtest is a test, not a promise. Keep rules few, judge them on the out-of-sample years, and paper trade them before real money.</p>`;
   }
-  function readLab() { if (!$("#l-sym")) return; const n = id => +$(id).value; Object.assign(S.lab, { sym: $("#l-sym").value, trend: n("#l-trend"), entry: $("#l-entry").value, bo: Math.max(5, Math.round(n("#l-bo") || 20)), atr: Math.max(.5, n("#l-atr") || 2), exit: $("#l-exit").value, tr: Math.max(.5, n("#l-tr") || 2), trail: Math.max(5, Math.round(n("#l-trail") || 50)), risk: Math.min(100, Math.max(.1, n("#l-risk") || 1)), fee: Math.max(0, n("#l-fee")), slip: Math.max(0, n("#l-slip")), split: $("#l-split").value || "2023-01-01" }); save(); }
+  function readLab() { if (!$("#l-sym")) return; const n = id => +$(id).value; Object.assign(S.lab, { sym: $("#l-sym").value, trend: n("#l-trend"), entry: $("#l-entry").value, bo: Math.max(5, Math.round(n("#l-bo") || 20)), atr: Math.max(.5, n("#l-atr") || 2), exit: $("#l-exit").value, tr: Math.max(.5, n("#l-tr") || 2), trail: Math.max(5, Math.round(n("#l-trail") || 50)), risk: Math.min(100, Math.max(.1, n("#l-risk") || 1)), fee: Math.max(0, n("#l-fee")), slip: Math.max(0, n("#l-slip")), split: $("#l-split").value || "2023-01-01", sizing: $("#l-sizing").value }); save(); }
   async function runLab() {
     readLab(); const m = $("#labmsg"); if (m) m.textContent = "Loading history and testing…";
     try { if (!labData || labData.sym !== S.lab.sym) { labData = await fullHistory(S.lab.sym); labData.sym = S.lab.sym; } }
