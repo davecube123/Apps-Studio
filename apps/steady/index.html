@@ -71,17 +71,19 @@
 <script>
 (() => {
   "use strict";
-  const VER = "1", KEY = "steady", DAY = 864e5;
+  const VER = "2", KEY = "steady", DAY = 864e5;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   let S; try { S = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { S = {}; }
   S.trades ||= []; S.dca ||= []; S.levels ||= {};
-  S.set = Object.assign({ account: 1000, cur: "USD", risk: 1, maxLossesDay: 2, maxWeekDD: 5, minRR: 1.5, sym: "BTCUSDT", tf: "1d", ma50: true, ma200: true }, S.set || {});
-  S.rules ||= ["Trade only with the trend: long above the 200-day average.", "Write the plan before entering: entry, stop, target, reason.", "Place the stop the moment I enter. Never widen it.", "Risk at most 1% of my trading money per trade.", "Two losses in a day: done for the day.", "No trades when I feel angry, rushed or desperate to win back a loss.", "Check charts at most twice a day."];
+  S.set = Object.assign({ account: 1000, cur: "USD", risk: 1, maxLossesDay: 2, maxWeekDD: 5, minRR: 1.5, sym: "BTCUSDT", tf: "1d", ma50: true, ma200: true, ema20: false, maxTradesWeek: 2, coolHrs: 24, shortTF: false }, S.set || {});
+  if (!S.set.shortTF && (S.set.tf === "1h" || S.set.tf === "4h")) S.set.tf = "1d";
+  S.rules ||= ["Trade only with the trend: long above the 200-day average.", "Write the plan before entering: entry, stop, target, reason.", "Place the stop the moment I enter. Never widen it.", "Risk at most 1% of my trading money per trade.", "Two losses in a day: done for the day.", "No trades when I feel angry, rushed or desperate to win back a loss.", "Check charts at most twice a day.", "At most 2 new trades a week.", "After any loss, wait 24 hours before the next trade."];
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   const SYMS = { BTCUSDT: { n: "Bitcoin", s: "BTC/USDT", src: "binance", dp: 0 }, ETHUSDT: { n: "Ether", s: "ETH/USDT", src: "binance", dp: 2 }, EURUSD: { n: "Euro / Dollar", s: "EUR/USD", src: "fx", dp: 5 } };
   const TFS = [["1h", "1H"], ["4h", "4H"], ["1d", "1D"], ["1w", "1W"]];
+  const SETUPS = [["h2", "Pullback in a trend (H2 / L2)"], ["bopb", "Breakout pullback"], ["fbo", "Failed breakout of a range"], ["wedge", "Wedge / three pushes"], ["dbl", "Double bottom or top"], ["mm", "Measured move target"], ["other", "Other"]];
   const EMO = [["calm", "😌 Calm"], ["confident", "🙂 Confident"], ["unsure", "😐 Unsure"], ["fomo", "😬 FOMO"], ["revenge", "😠 Win it back"], ["tired", "😩 Tired"]];
   const IC = { chart: '<svg class="i" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15v-4M12 15V8M16 15v-6"/></svg>', plan: '<svg class="i" viewBox="0 0 24 24"><path d="M9 4h6a2 2 0 0 1 2 2v14H7V6a2 2 0 0 1 2-2z"/><path d="M10 9h4M10 13h4"/></svg>', journal: '<svg class="i" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h4"/></svg>', review: '<svg class="i" viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/></svg>', core: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M10 8h3.5a2 2 0 0 1 0 4H10h4a2 2 0 0 1 0 4h-4zM11 6v2M11 16v2"/></svg>', gear: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>' };
   const money = v => (S.set.cur === "PHP" ? "₱" : "$") + (Math.abs(v) >= 100 ? Math.round(v).toLocaleString() : (+v).toFixed(2));
@@ -111,6 +113,7 @@
   const cachedOffline = k => { try { return JSON.parse(localStorage.getItem("steady-c-" + k) || "null"); } catch { return null; } };
   const closes = d => d.map(c => c.close ?? c.value);
   const sma = (d, n) => { const out = [], cl = closes(d); let s = 0; for (let i = 0; i < cl.length; i++) { s += cl[i]; if (i >= n) s -= cl[i - n]; if (i >= n - 1) out.push({ time: d[i].time, value: s / n }); } return out; };
+  const ema = (d, n) => { const out = [], cl = closes(d), k = 2 / (n + 1); let e = null; cl.forEach((v, i) => { e = e == null ? v : v * k + e * (1 - k); if (i >= n - 1) out.push({ time: d[i].time, value: e }); }); return out; };
   let livePrice = {}, dailyTrend = {};
   async function trendOf(sym) {
     try { const d = await candles(sym, "1d"); const m = sma(d, 200), last = closes(d).slice(-1)[0], ma = m.length ? m[m.length - 1].value : null; livePrice[sym] = last; dailyTrend[sym] = ma ? { above: last > ma, ma } : null; } catch { dailyTrend[sym] = undefined; }
@@ -124,6 +127,10 @@
     if (lossesToday >= S.set.maxLossesDay) return { locked: true, why: `${lossesToday} losses today. Your rule: ${S.set.maxLossesDay} losses and you're done for the day.`, until: startOfDay(now) + DAY };
     const week = closed().filter(t => t.closedAt >= startOfWeek(now)), weekPnl = week.reduce((s, t) => s + (t.pnl || 0), 0), dd = -weekPnl / Math.max(1, S.set.account) * 100;
     if (dd >= S.set.maxWeekDD) return { locked: true, why: `Down ${dd.toFixed(1)}% this week. Your rule: ${S.set.maxWeekDD}% and you stop for the week.`, until: startOfWeek(now) + 7 * DAY };
+    const opened = S.trades.filter(t => t.at >= startOfWeek(now)).length;
+    if (opened >= S.set.maxTradesWeek) return { locked: true, why: `${opened} trade${opened === 1 ? "" : "s"} opened this week. Your rule: at most ${S.set.maxTradesWeek}. The best setups are rare; waiting is the job.`, until: startOfWeek(now) + 7 * DAY };
+    const lastLoss = closed().filter(t => t.r < 0).sort((a, b) => b.closedAt - a.closedAt)[0], coolUntil = lastLoss ? lastLoss.closedAt + S.set.coolHrs * 36e5 : 0;
+    if (coolUntil > now) return { locked: true, why: `Cooling off after a loss. Your rule: ${S.set.coolHrs} hours before the next trade, so a loss never pulls you into another.`, until: coolUntil };
     return { locked: false };
   }
 
@@ -135,10 +142,10 @@
       <div class="chips" style="margin-top:12px">${Object.entries(SYMS).map(([k, v]) => `<button data-act="sym" data-v="${k}" class="${k === sym ? "on" : ""}">${v.s}</button>`).join("")}</div>
       <div class="row between" style="margin-top:12px;align-items:flex-end"><div><div class="tiny muted">${m.n}</div><div class="price num" id="px">${fmtP(livePrice[sym], sym)}</div><div class="chg num" id="chg"></div></div>
         <span class="badge ${tr === undefined ? "off" : tr && tr.above ? "go" : tr ? "wait" : "off"}" id="trend">${tr === undefined ? "No data" : tr ? (tr.above ? "▲ Above 200-day · longs allowed" : "▼ Below 200-day · wait") : "…"}</span></div>
-      <div class="seg" style="margin-top:12px">${TFS.map(([k, n]) => `<button data-act="tf" data-v="${k}" class="${S.set.tf === k ? "on" : ""}">${n}</button>`).join("")}</div>
+      <div class="seg" style="margin-top:12px">${TFS.filter(([k]) => S.set.shortTF || k === "1d" || k === "1w").map(([k, n]) => `<button data-act="tf" data-v="${k}" class="${S.set.tf === k ? "on" : ""}">${n}</button>`).join("")}</div>
       <div id="chart"><div class="muted small" style="padding:40px 16px;text-align:center" id="chartmsg">Loading chart…</div></div>
-      <div class="legend"><span><i style="background:#f2c26b"></i>50</span><span><i style="background:#b48cf2"></i>200</span><span><i style="background:#5fd0b8"></i>your levels</span>${open.length ? `<span><i style="background:#ff7a6b"></i>stop</span>` : ""}</div>
-      <div class="row wrap" style="margin-top:12px;gap:8px"><button class="btn sm${drawMode ? " pri" : ""}" data-act="draw">${drawMode ? "Tap the chart to place a level" : "＋ Draw a level"}</button><button class="btn sm" data-act="ma" data-v="ma50">${S.set.ma50 ? "Hide" : "Show"} 50</button><button class="btn sm" data-act="ma" data-v="ma200">${S.set.ma200 ? "Hide" : "Show"} 200</button>${(S.levels[sym] || []).length ? `<button class="btn sm" data-act="clearlv">Clear levels</button>` : ""}</div>
+      <div class="legend"><span><i style="background:#f2c26b"></i>50</span><span><i style="background:#b48cf2"></i>200</span>${S.set.ema20 ? `<span><i style="background:#6fb7ff"></i>20 EMA</span>` : ""}<span><i style="background:#5fd0b8"></i>your levels</span>${open.length ? `<span><i style="background:#ff7a6b"></i>stop</span>` : ""}</div>
+      <div class="row wrap" style="margin-top:12px;gap:8px"><button class="btn sm${drawMode ? " pri" : ""}" data-act="draw">${drawMode ? "Tap the chart to place a level" : "＋ Draw a level"}</button><button class="btn sm" data-act="ma" data-v="ma50">${S.set.ma50 ? "Hide" : "Show"} 50</button><button class="btn sm" data-act="ma" data-v="ma200">${S.set.ma200 ? "Hide" : "Show"} 200</button><button class="btn sm" data-act="ma" data-v="ema20">${S.set.ema20 ? "Hide" : "Show"} 20 EMA</button>${(S.levels[sym] || []).length ? `<button class="btn sm" data-act="clearlv">Clear levels</button>` : ""}</div>
       ${open.length ? `<h3>Open on ${esc(m.s)}</h3>${open.map(tradeRow).join("")}` : ""}
       <a class="btn pri block" href="#/plan" style="margin-top:18px;padding:15px">Plan a trade</a>
       <p class="tiny muted" style="margin-top:10px">Prices from Binance's public market data${sym === "EURUSD" ? " (EUR/USD: daily reference rates from the ECB via Frankfurter)" : ""}. Charts by TradingView Lightweight Charts.</p>`;
@@ -154,6 +161,7 @@
     else { series = chart.addLineSeries({ color: "#5fd0b8", lineWidth: 2 }); series.setData(d); }
     if (S.set.ma50) chart.addLineSeries({ color: "#f2c26b", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }).setData(sma(d, 50));
     if (S.set.ma200) chart.addLineSeries({ color: "#b48cf2", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }).setData(sma(d, 200));
+    if (S.set.ema20) chart.addLineSeries({ color: "#6fb7ff", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }).setData(ema(d, 20));
     chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, d.length - 120), to: d.length + 3 });
     drawLines();
     chart.subscribeClick(p => { if (!drawMode || !p.point) return; const price = series.coordinateToPrice(p.point.y); if (price == null) return; (S.levels[sym] ||= []).push(+price.toPrecision(6)); save(); drawMode = false; drawLines(); const b = $('[data-act="draw"]'); if (b) { b.classList.remove("pri"); b.textContent = "＋ Draw a level"; } toast("Level saved"); });
@@ -169,7 +177,7 @@
 
   /* ---------- plan a trade ---------- */
   let P = null;
-  const newPlan = () => ({ sym: S.set.sym, side: "long", entry: livePrice[S.set.sym] ? +(+livePrice[S.set.sym]).toPrecision(6) : "", stop: "", target: "", reason: "", emo: "", checks: {} });
+  const newPlan = () => ({ setup: "", sym: S.set.sym, side: "long", entry: livePrice[S.set.sym] ? +(+livePrice[S.set.sym]).toPrecision(6) : "", stop: "", target: "", reason: "", emo: "", checks: {} });
   const CHECKS = [["trend", "It's with the daily trend (above the 200-day for a long)."], ["level", "Entry is at a clear level, not in the middle of nowhere."], ["stopset", "I will place the stop order right now, with the entry."], ["size", "I accept losing this amount without moving my stop."], ["calm", "I'm not trying to win back a loss."]];
   function calc(p) {
     const e = +p.entry, s = +p.stop, t = +p.target, long = p.side === "long", riskAmt = S.set.account * S.set.risk / 100, per = long ? e - s : s - e;
@@ -178,7 +186,7 @@
   }
   function viewPlan() {
     const L = lockState(); if (!P) P = newPlan(); const c = calc(P), tr = dailyTrend[P.sym], allChecked = CHECKS.every(([k]) => P.checks[k]);
-    const blockers = []; if (!c.ok) blockers.push(P.stop ? (P.side === "long" ? "For a long, the stop must be below the entry." : "For a short, the stop must be above the entry.") : "A trade needs a stop."); if (!P.reason.trim()) blockers.push("Write the reason in a line."); if (!P.emo) blockers.push("Say how you feel."); if (!allChecked) blockers.push("Tick every line of the checklist."); if (["revenge", "fomo"].includes(P.emo)) blockers.push("Not now: that feeling is the one that costs money. Come back later.");
+    const blockers = []; if (!c.ok) blockers.push(P.stop ? (P.side === "long" ? "For a long, the stop must be below the entry." : "For a short, the stop must be above the entry.") : "A trade needs a stop."); if (!P.reason.trim()) blockers.push("Write the reason in a line."); if (!P.setup) blockers.push("Name the setup."); if (!P.emo) blockers.push("Say how you feel."); if (!allChecked) blockers.push("Tick every line of the checklist."); if (["revenge", "fomo"].includes(P.emo)) blockers.push("Not now: that feeling is the one that costs money. Come back later.");
     return `<div class="top"><span class="brand">Steady</span><button class="iconb" data-act="rules" aria-label="My rules">${IC.plan}</button></div><h1>Plan a trade</h1>
       ${L.locked ? `<div class="lock"><b style="color:var(--red)">Locked for now</b><p class="small" style="margin:6px 0 0">${esc(L.why)}</p><p class="tiny muted" style="margin:6px 0 0">Unlocks ${new Date(L.until).toLocaleString(undefined, { weekday: "long", hour: "numeric", minute: "2-digit" })}. Close the app. Walk. This rule is you protecting you.</p></div>` : ""}
       <div class="chips" style="margin-top:12px">${Object.entries(SYMS).map(([k, v]) => `<button data-act="psym" data-v="${k}" class="${k === P.sym ? "on" : ""}">${v.s}</button>`).join("")}</div>
@@ -187,6 +195,7 @@
       ${tr && P.side === "long" && !tr.above ? `<p class="warn">Bitcoin is below its 200-day average. Your trend rule says wait.</p>` : ""}
       <div class="grid3"><label class="f">Entry<input id="p-entry" inputmode="decimal" value="${esc(P.entry)}"></label><label class="f">Stop<input id="p-stop" inputmode="decimal" value="${esc(P.stop)}"></label><label class="f">Target<input id="p-target" inputmode="decimal" value="${esc(P.target)}"></label></div>
       <div class="calc" id="calc">${calcBox(c)}</div>
+      <div class="f" style="margin-top:12px;font-size:13px;color:var(--ink2);font-weight:550">Setup</div><div class="chips" style="margin-top:6px">${SETUPS.map(([k, n]) => `<button data-act="setup" data-v="${k}" class="${P.setup === k ? "on" : ""}">${n}</button>`).join("")}</div>
       <label class="f">Why this trade, in a line<input id="p-reason" maxlength="160" value="${esc(P.reason)}" placeholder="e.g. Pullback to support at 92k in an uptrend"></label>
       <div class="f" style="margin-top:12px;font-size:13px;color:var(--ink2);font-weight:550">How do you feel right now?</div><div class="chips" style="margin-top:6px">${EMO.map(([k, n]) => `<button data-act="emo" data-v="${k}" class="${P.emo === k ? "on" : ""}">${n}</button>`).join("")}</div>
       <h3>Checklist</h3><div class="card" style="padding:4px 14px">${CHECKS.map(([k, n]) => `<label class="check"><input type="checkbox" data-chk="${k}" ${P.checks[k] ? "checked" : ""}><span>${n}</span></label>`).join("")}</div>
@@ -213,7 +222,7 @@
     const t = S.trades.find(x => x.id === id); if (!t) return;
     sheet(`<h2>${esc(SYMS[t.sym]?.s || t.sym)} · ${t.side === "long" ? "Long" : "Short"}</h2><div class="tiny muted">${new Date(t.at).toLocaleString()} · felt ${esc((EMO.find(e => e[0] === t.emo) || [, ""])[1])}</div>
       <div class="grid3 num" style="margin-top:12px"><div class="stat"><span>Entry</span><b>${fmtP(t.entry, t.sym)}</b></div><div class="stat"><span>Stop</span><b style="color:var(--red)">${fmtP(t.stop, t.sym)}</b></div><div class="stat"><span>Target</span><b>${t.target ? fmtP(t.target, t.sym) : "–"}</b></div></div>
-      <p class="small" style="margin:12px 0 0"><b>Why:</b> ${esc(t.reason)}</p><p class="tiny muted" style="margin:4px 0 0">Size ${t.qty.toPrecision(4)} · risk ${money(t.riskAmt)}</p>
+      <p class="small" style="margin:12px 0 0">${t.setup ? `<b>${esc((SETUPS.find(x => x[0] === t.setup) || [, ""])[1])}.</b> ` : ""}<b>Why:</b> ${esc(t.reason)}</p><p class="tiny muted" style="margin:4px 0 0">Size ${t.qty.toPrecision(4)} · risk ${money(t.riskAmt)}</p>
       ${t.status === "open" ? `<h3>Close the trade</h3><div class="grid2"><label class="f">Exit price<input id="x-exit" inputmode="decimal" value="${livePrice[t.sym] ? +(+livePrice[t.sym]).toPrecision(6) : ""}"></label><label class="f">Why you exited<select id="x-why"><option value="target">Hit target</option><option value="stop">Hit stop</option><option value="plan">Exited by plan</option><option value="early">Exited early (nerves)</option><option value="moved">I moved my stop</option></select></label></div>
         <div class="f" style="margin-top:12px;font-size:13px;color:var(--ink2);font-weight:550">How do you feel now?</div><div class="chips" style="margin-top:6px" id="x-emo">${[["calm", "😌 Calm"], ["proud", "😊 Proud"], ["relieved", "😮‍💨 Relieved"], ["frustrated", "😤 Frustrated"], ["anxious", "😟 Anxious"]].map(([k, n]) => `<button data-act="xemo" data-v="${k}">${n}</button>`).join("")}</div>
         <label class="f">Lesson, in a line<input id="x-lesson" maxlength="200" placeholder="What did this trade teach you?"></label><button class="btn pri block" data-act="closetrade" data-v="${t.id}" style="margin-top:14px">Close and log it</button>`
@@ -231,6 +240,7 @@
       <h3>All time</h3><div class="grid2 num"><div class="stat"><span>Trades · win rate</span><b>${a.n} · ${a.n ? a.wr.toFixed(0) + "%" : "–"}</b></div><div class="stat"><span>Average per trade</span><b class="${exp >= 0 ? "up" : "dn"}">${a.n ? fmtR(exp) : "–"}</b></div><div class="stat"><span>Average win</span><b class="up">${a.aw ? fmtR(a.aw) : "–"}</b></div><div class="stat"><span>Average loss</span><b class="dn">${a.al ? fmtR(a.al) : "–"}</b></div></div>
       ${a.n >= 2 ? `<div class="card"><div class="tiny muted">Your equity in R, trade by trade</div><canvas class="eq" id="eq"></canvas></div>` : ""}
       <h3>Feelings and results</h3>${byEmo.length ? `<div class="card" style="padding:4px 14px">${byEmo.map(e => `<div class="rule row between"><span>${e.n} <span class="tiny muted">${e.c} trade${e.c === 1 ? "" : "s"}</span></span><b class="num ${e.avg >= 0 ? "up" : "dn"}">${fmtR(e.avg)}</b></div>`).join("")}</div><p class="tiny muted">Average result by how you felt before entering. Most traders find their calm trades pay and their rushed ones cost.</p>` : `<p class="muted small">After a few trades you'll see how your feelings and results connect.</p>`}
+      <h3>Setups and results</h3>${(() => { const L = SETUPS.map(([k, n]) => { const T = C.filter(t => t.setup === k); return T.length ? { n, c: T.length, avg: T.reduce((s, t) => s + t.r, 0) / T.length, wr: T.filter(t => t.r > 0).length / T.length * 100 } : null; }).filter(Boolean); return L.length ? `<div class="card" style="padding:4px 14px">${L.map(e => `<div class="rule row between"><span>${esc(e.n)} <span class="tiny muted">${e.c} · ${e.wr.toFixed(0)}% wins</span></span><b class="num ${e.avg >= 0 ? "up" : "dn"}">${fmtR(e.avg)}</b></div>`).join("")}</div><p class="tiny muted">Keep the setups that pay. Drop the ones that don't.</p>` : `<p class="muted small">Name the setup of each trade, and you'll see which ones actually pay you.</p>`; })()}
       <h3>Discipline</h3><div class="card small">${breaks ? `<b style="color:var(--amber)">${breaks}</b> trade${breaks === 1 ? "" : "s"} where you moved the stop or exited on nerves.` : `No broken stops or nervous exits logged. Keep it that way.`}</div>
       <p class="tiny muted" style="margin-top:12px">R is the amount you risked. +2R means you made twice what you risked. A positive average per trade over 20 or more trades is the real sign of an edge.</p>`;
   }
@@ -256,7 +266,9 @@
     sheet(`<h2>Settings</h2>
       <div class="grid2"><label class="f">Trading money<input id="s-acc" inputmode="decimal" value="${S.set.account}"></label><label class="f">Currency<select id="s-cur"><option ${S.set.cur === "USD" ? "selected" : ""}>USD</option><option ${S.set.cur === "PHP" ? "selected" : ""}>PHP</option></select></label>
         <label class="f">Risk per trade (%)<input id="s-risk" inputmode="decimal" value="${S.set.risk}"></label><label class="f">Minimum reward : risk<input id="s-rr" inputmode="decimal" value="${S.set.minRR}"></label>
-        <label class="f">Losses before day lock<input id="s-ld" inputmode="numeric" value="${S.set.maxLossesDay}"></label><label class="f">Weekly loss lock (%)<input id="s-wd" inputmode="decimal" value="${S.set.maxWeekDD}"></label></div>
+        <label class="f">Losses before day lock<input id="s-ld" inputmode="numeric" value="${S.set.maxLossesDay}"></label><label class="f">Weekly loss lock (%)<input id="s-wd" inputmode="decimal" value="${S.set.maxWeekDD}"></label>
+        <label class="f">New trades a week (max)<input id="s-tw" inputmode="numeric" value="${S.set.maxTradesWeek}"></label><label class="f">Cooling-off after a loss (hours)<input id="s-cool" inputmode="numeric" value="${S.set.coolHrs}"></label></div>
+      <label class="check" style="margin-top:10px"><input type="checkbox" id="s-short" ${S.set.shortTF ? "checked" : ""}><span>Show shorter timeframes (1H, 4H). Off keeps you on the daily chart, where your style lives.</span></label>
       <button class="btn pri block" data-act="saveset" style="margin-top:14px">Save</button>
       <p class="tiny muted" style="margin-top:8px">Trading money is only what you set aside for trading, kept apart from savings. Risk is capped at 2%.</p>
       <button class="btn block" data-act="export" style="margin-top:12px">Back up my journal</button>
@@ -296,7 +308,8 @@
     else if (a === "psym") { readPlan(); P.sym = v; P.entry = livePrice[v] ? +(+livePrice[v]).toPrecision(6) : ""; render(true); trendOf(v).then(() => view === "plan" && render(true)); }
     else if (a === "side") { readPlan(); P.side = v; render(true); }
     else if (a === "emo") { readPlan(); P.emo = v; render(true); }
-    else if (a === "enter") { readPlan(); const c = calc(P); if (!c.ok || lockState().locked) return; S.trades.push({ id: uid(), at: Date.now(), status: "open", sym: P.sym, side: P.side, entry: +P.entry, stop: +P.stop, target: +P.target || null, reason: P.reason.trim(), emo: P.emo, qty: c.qty, riskAmt: c.riskAmt }); save(); P = null; toast("Logged. Stop placed. Now leave it alone."); location.hash = "#/journal"; }
+    else if (a === "setup") { readPlan(); P.setup = v; render(true); }
+    else if (a === "enter") { readPlan(); const c = calc(P); if (!c.ok || lockState().locked) return; S.trades.push({ id: uid(), at: Date.now(), status: "open", sym: P.sym, side: P.side, entry: +P.entry, stop: +P.stop, target: +P.target || null, reason: P.reason.trim(), emo: P.emo, setup: P.setup, qty: c.qty, riskAmt: c.riskAmt }); save(); P = null; toast("Logged. Stop placed. Now leave it alone."); location.hash = "#/journal"; }
     else if (a === "trade") tradeSheet(v);
     else if (a === "xemo") { xemo = v; $$("#x-emo button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); }
     else if (a === "closetrade") { const t = S.trades.find(x => x.id === v), ex = +$("#x-exit").value.replace(/,/g, ""); if (!(ex > 0)) { toast("Enter the exit price"); return; } const per = t.side === "long" ? ex - t.entry : t.entry - ex; Object.assign(t, { status: "closed", exit: ex, closedAt: Date.now(), pnl: per * t.qty, r: per / Math.abs(t.entry - t.stop), why: $("#x-why").value, after: xemo, lesson: $("#x-lesson").value.trim() }); xemo = ""; save(); close(); render(); toast(t.r >= 0 ? `Logged ${fmtR(t.r)}. Well done for following the plan.` : `Logged ${fmtR(t.r)}. A planned loss is part of the job.`); }
@@ -305,7 +318,7 @@
     else if (a === "dcadel") { S.dca = S.dca.filter(b => b.id !== v); save(); render(); }
     else if (a === "addrule") { const r = $("#newrule").value.trim(); if (r) { S.rules.push(r); save(); rulesSheet(); } }
     else if (a === "delrule") { S.rules.splice(+v, 1); save(); rulesSheet(); }
-    else if (a === "saveset") { const n = id => +$(id).value.replace(/,/g, ""); S.set.account = Math.max(1, n("#s-acc") || S.set.account); S.set.cur = $("#s-cur").value; S.set.risk = Math.min(2, Math.max(.1, n("#s-risk") || 1)); S.set.minRR = Math.max(.5, n("#s-rr") || 1.5); S.set.maxLossesDay = Math.max(1, Math.round(n("#s-ld") || 2)); S.set.maxWeekDD = Math.max(1, n("#s-wd") || 5); save(); close(); render(); toast("Saved"); }
+    else if (a === "saveset") { const n = id => +$(id).value.replace(/,/g, ""); S.set.account = Math.max(1, n("#s-acc") || S.set.account); S.set.cur = $("#s-cur").value; S.set.risk = Math.min(2, Math.max(.1, n("#s-risk") || 1)); S.set.minRR = Math.max(.5, n("#s-rr") || 1.5); S.set.maxLossesDay = Math.max(1, Math.round(n("#s-ld") || 2)); S.set.maxWeekDD = Math.max(1, n("#s-wd") || 5); S.set.maxTradesWeek = Math.max(1, Math.round(n("#s-tw") || 2)); S.set.coolHrs = Math.max(0, Math.round(n("#s-cool"))); S.set.shortTF = $("#s-short").checked; if (!S.set.shortTF && (S.set.tf === "1h" || S.set.tf === "4h")) S.set.tf = "1d"; save(); close(); render(); toast("Saved"); }
     else if (a === "export") { const blob = new Blob([JSON.stringify({ app: "steady", trades: S.trades, dca: S.dca, rules: S.rules, set: S.set })], { type: "application/json" }), u = URL.createObjectURL(blob), l = document.createElement("a"); l.href = u; l.download = `steady-journal-${new Date().toISOString().slice(0, 10)}.json`; l.click(); }
     else if (a === "install") showInstall(true);
     else if (a === "doinstall") { if (deferred) { deferred.prompt(); deferred = null; } close(); }
