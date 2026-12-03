@@ -11,5 +11,6 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: node tools/steady/backtest.mjs
+      - run: node tools/steady/study2.mjs
       - uses: actions/upload-artifact@v4
         with: { name: backtest-report, path: backtest-report.txt }
