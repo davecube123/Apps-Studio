@@ -1,72 +1,117 @@
 [
  {
-  "id": "demain-des-l-aube",
-  "wiki": "fr",
-  "page": "Les Contemplations/« Demain, dès l’aube, à l’heure où blanchit la campagne »"
+  "id": "annabel-lee",
+  "wiki": "en",
+  "search": "Annabel Lee Poe"
  },
  {
-  "id": "chanson-d-automne",
-  "wiki": "fr",
-  "page": "Poèmes saturniens (1866)/Chanson d’automne"
+  "id": "the-voice",
+  "wiki": "en",
+  "search": "The Voice Hardy Satires of Circumstance"
  },
  {
-  "id": "il-pleure-dans-mon-coeur",
-  "wiki": "fr",
-  "page": "Romances sans paroles (1891)/Il pleure dans mon cœur"
+  "id": "she-dwelt-among",
+  "wiki": "en",
+  "search": "She dwelt among the untrodden ways Wordsworth"
  },
  {
-  "id": "mon-reve-familier",
-  "wiki": "fr",
-  "page": "Poèmes saturniens (1866)/Mon rêve familier"
+  "id": "echo-rossetti",
+  "wiki": "en",
+  "search": "Echo Christina Rossetti Goblin Market"
  },
  {
-  "id": "invitation-au-voyage",
-  "wiki": "fr",
-  "page": "Les Fleurs du mal (éd. 1857)/L’Invitation au voyage"
+  "id": "tears-idle-tears",
+  "wiki": "en",
+  "search": "Tears, Idle Tears Tennyson The Princess"
  },
  {
-  "id": "harmonie-du-soir",
-  "wiki": "fr",
-  "search": "Harmonie du soir Baudelaire Fleurs du mal 1857"
+  "id": "when-we-two-parted",
+  "wiki": "en",
+  "search": "When We Two Parted Byron"
  },
  {
-  "id": "a-une-passante",
-  "wiki": "fr",
-  "search": "À une passante Baudelaire Fleurs du mal 1861"
+  "id": "since-theres-no-help",
+  "wiki": "en",
+  "search": "Since there's no help, come let us kiss and part Drayton"
  },
  {
-  "id": "le-pont-mirabeau",
-  "wiki": "fr",
-  "search": "Le Pont Mirabeau Apollinaire Alcools"
+  "id": "valediction-forbidding-mourning",
+  "wiki": "en",
+  "search": "A Valediction: Forbidding Mourning Donne"
  },
  {
-  "id": "mignonne-allons-voir",
-  "wiki": "fr",
-  "search": "Mignonne, allons voir si la rose Ronsard Odes"
+  "id": "sonnet-87",
+  "wiki": "en",
+  "search": "Sonnet 87 Shakespeare Farewell thou art too dear"
  },
  {
-  "id": "le-lac",
-  "wiki": "fr",
-  "search": "Le Lac Lamartine Méditations poétiques"
+  "id": "i-wandered-lonely",
+  "wiki": "en",
+  "search": "I Wandered Lonely as a Cloud Wordsworth"
  },
  {
-  "id": "sensation",
-  "wiki": "fr",
-  "search": "Sensation Rimbaud Par les soirs bleus d’été"
+  "id": "pied-beauty",
+  "wiki": "en",
+  "search": "Pied Beauty Hopkins"
  },
  {
-  "id": "le-dormeur-du-val",
-  "wiki": "fr",
-  "search": "Le Dormeur du val Rimbaud"
+  "id": "to-autumn",
+  "wiki": "en",
+  "search": "To Autumn Keats 1820"
  },
  {
-  "id": "el-desdichado",
-  "wiki": "fr",
-  "search": "El Desdichado Nerval Les Chimères"
+  "id": "lake-isle-of-innisfree",
+  "wiki": "en",
+  "search": "The Lake Isle of Innisfree Yeats"
  },
  {
-  "id": "les-roses-de-saadi",
-  "wiki": "fr",
-  "search": "Les Roses de Saadi Desbordes-Valmore"
+  "id": "loveliest-of-trees",
+  "wiki": "en",
+  "search": "Loveliest of trees, the cherry now Housman Shropshire Lad"
+ },
+ {
+  "id": "my-heart-leaps-up",
+  "wiki": "en",
+  "search": "My Heart Leaps Up Wordsworth rainbow"
+ },
+ {
+  "id": "pippas-song",
+  "wiki": "en",
+  "search": "The year's at the spring Pippa Passes Browning"
+ },
+ {
+  "id": "miracles-whitman",
+  "wiki": "en",
+  "search": "Miracles Whitman Leaves of Grass"
+ },
+ {
+  "id": "spring-hopkins",
+  "wiki": "en",
+  "search": "Spring Hopkins Nothing is so beautiful as Spring"
+ },
+ {
+  "id": "laughing-song",
+  "wiki": "en",
+  "search": "Laughing Song Blake Songs of Innocence"
+ },
+ {
+  "id": "gods-grandeur",
+  "wiki": "en",
+  "search": "God's Grandeur Hopkins"
+ },
+ {
+  "id": "love-iii",
+  "wiki": "en",
+  "search": "Love (III) Herbert Love bade me welcome"
+ },
+ {
+  "id": "death-be-not-proud",
+  "wiki": "en",
+  "search": "Death be not proud Donne Holy Sonnet"
+ },
+ {
+  "id": "psalm-23",
+  "wiki": "en",
+  "search": "Psalms 23 King James The Lord is my shepherd"
  }
 ]
