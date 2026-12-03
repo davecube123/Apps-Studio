@@ -1,0 +1,71 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Inter;src:url(../../../apps/steady/fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900}
+:root{--bg:#0e1214;--card:#161c1f;--ink:#eef3f2;--ink2:#c9d4d2;--muted:#8b9a98;--line:rgba(210,240,235,.08);--teal:#5fd0b8;--red:#ff7a6b;--amber:#f2c26b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui;font-feature-settings:"tnum"}
+main{max-width:480px;margin:0 auto;padding:18px 20px 40px}
+.sample{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--amber);text-align:center;margin-bottom:14px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.brand{font:750 13px Inter;letter-spacing:.26em;color:var(--teal)}
+.tabs{display:flex;gap:18px;font-size:14px;color:var(--muted)}.tabs b{color:var(--ink);font-weight:650;border-bottom:2px solid var(--teal);padding-bottom:3px}
+.hero{margin:38px 0 4px;font:750 52px/1 Inter;letter-spacing:-.035em}
+.sub{font-size:16px;color:var(--ink2)}.up{color:var(--teal)}.dn{color:var(--red)}
+.status{display:flex;gap:10px;align-items:flex-start;margin:22px 0 6px;padding:14px 16px;border-radius:16px;background:rgba(95,208,184,.07)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);margin-top:7px;flex:none;box-shadow:0 0 0 4px rgba(95,208,184,.15)}
+.status b{font-weight:650}.status span{color:var(--ink2);font-size:14px}
+#ch{height:180px;margin:18px -20px 4px}
+.range{display:flex;gap:6px;justify-content:center;font-size:13px;color:var(--muted)}.range span{padding:4px 12px;border-radius:99px}.range .on{background:var(--card);color:var(--ink)}
+h3{font:600 13px Inter;color:var(--muted);margin:34px 0 10px}
+.vs{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}.vs:last-child{border:0}
+.months{display:flex;gap:10px;align-items:flex-end;height:110px}
+.m{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;color:var(--muted);gap:6px}
+.bar{width:100%;border-radius:8px}.m b{font-size:13px;font-weight:650}
+.row{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.coin{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 11px Inter;background:var(--card);color:var(--ink2);flex:none}
+.grow{flex:1}.t{font-weight:600}.d{font-size:13px;color:var(--muted)}.amt{font-weight:650;text-align:right}
+.live{font-size:11px;font-weight:700;color:var(--teal);background:rgba(95,208,184,.12);padding:2px 7px;border-radius:99px;margin-left:6px}
+.months2{display:flex;gap:10px}.m2{flex:1;display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--muted)}
+.m2 .pos{height:78px;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;border-bottom:1px solid rgba(139,154,152,.35)}
+.m2 .neg{height:44px;width:100%;display:flex;flex-direction:column;align-items:center;gap:5px}.m2 .bar{border-radius:0 0 7px 7px}.m2 .pos .bar{border-radius:7px 7px 0 0}.m2 b{font-size:13px;font-weight:650}
+.foot{margin-top:30px;text-align:center;font-size:13px;color:var(--muted)}.foot a{color:var(--teal);font-weight:600}
+</style></head><body><main>
+<div class="sample">SAMPLE · MADE-UP NUMBERS</div>
+<div class="top"><span class="brand">STEADY</span><div class="tabs"><span>Backtest</span><span>Paper</span><b>Live</b></div></div>
+<div class="hero">₱1,086</div>
+<div class="sub"><span class="up">+₱86 · +8.6%</span> on your ₱1,000</div>
+<div class="status"><div class="dot"></div><div><b>On track</b><br><span>Playing out like the backtest: wins are about 3× the size of losses.</span></div></div>
+<div id="ch"></div>
+<div class="range"><span>1M</span><span>3M</span><span class="on">All</span></div>
+
+<h3>Holding now</h3>
+<div class="row"><div class="coin">BTC</div><div class="grow"><div class="t">Bitcoin<span class="live">OPEN</span></div><div class="d">Since 3 Mar · safety stop ₱4.62M</div></div><div class="amt up">+₱7</div></div>
+
+<h3>By month</h3>
+<div class="months2">
+<div class="m2"><div class="pos"></div><div class="neg"><div class="bar" style="height:18px;background:rgba(255,122,107,.6)"></div><b class="dn">−₱21</b></div><span>Jan</span></div>
+<div class="m2"><div class="pos"><b class="up">+₱46</b><div class="bar" style="height:40px;background:rgba(95,208,184,.6)"></div></div><div class="neg"></div><span>Feb</span></div>
+<div class="m2"><div class="pos"><b class="up">+₱61</b><div class="bar" style="height:54px;background:var(--teal)"></div></div><div class="neg"></div><span>Mar</span></div>
+</div>
+
+<h3>Compared with</h3>
+<div class="vs"><span>This bot</span><b class="up">+8.6%</b></div>
+<div class="vs"><span style="color:var(--ink2)">Just holding Bitcoin</span><span>+5.2%</span></div>
+<div class="vs"><span style="color:var(--ink2)">Paper bot (same period)</span><span>+9.1%</span></div>
+
+<h3>Trades</h3>
+<div class="row"><div class="coin">XRP</div><div class="grow"><div class="t">XRP</div><div class="d">3 Feb – 1 Mar · trend ended</div></div><div class="amt up">+₱54</div></div>
+<div class="row"><div class="coin">SOL</div><div class="grow"><div class="t">Solana</div><div class="d">2 – 6 Feb · stopped out</div></div><div class="amt dn">−₱22</div></div>
+<div class="row"><div class="coin">BTC</div><div class="grow"><div class="t">Bitcoin</div><div class="d">9 Jan – 20 Feb · trend ended</div></div><div class="amt up">+₱68</div></div>
+<div class="row"><div class="coin">ETH</div><div class="grow"><div class="t">Ether</div><div class="d">5 – 12 Jan · stopped out</div></div><div class="amt dn">−₱21</div></div>
+<div class="foot">Tap a trade for prices and fees · <a>Download all</a></div>
+<div class="foot" style="margin-top:10px">🔒 Synced with Coins.ph today, 8:19 AM</div>
+</main>
+<script src="../../../apps/steady/lib/lightweight-charts.standalone.production.js"></script>
+<script>
+const c=LightweightCharts.createChart(document.getElementById('ch'),{autoSize:true,layout:{attributionLogo:false,background:{color:'transparent'},textColor:'#8b9a98',fontFamily:'Inter'},grid:{vertLines:{visible:false},horzLines:{visible:false}},rightPriceScale:{visible:false},timeScale:{visible:false},crosshair:{horzLine:{visible:false}},handleScroll:false,handleScale:false});
+const pts=[];let t=Date.UTC(2027,0,1)/1000;const path=[[4,0],[11,-21],[20,8],[32,30],[34,8],[36,-14],[45,20],[50,47],[58,79],[62,79],[70,86]];let k=0;
+for(let i=0;i<=70;i++){while(path[k+1]&&path[k+1][0]<i)k++;const a=path[k],b=path[k+1]||a;const f=b[0]===a[0]?0:(i-a[0])/(b[0]-a[0]);pts.push({time:t+i*86400,value:Math.round(1000+a[1]+(b[1]-a[1])*f+Math.sin(i*1.7)*3)});}
+const s=c.addAreaSeries({lineColor:'#5fd0b8',topColor:'rgba(95,208,184,.22)',bottomColor:'rgba(95,208,184,0)',lineWidth:2.5,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});s.setData(pts);
+s.createPriceLine({price:1000,color:'rgba(139,154,152,.5)',lineWidth:1,lineStyle:2,axisLabelVisible:false,title:'₱1,000 in'});
+c.timeScale().fitContent();
+</script></body></html>
