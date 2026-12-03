@@ -21,6 +21,20 @@ function prep(D) {
   const idx = new Map(D.map((d, i) => [d.t, i]));
   return { D, s200, s50, atr, vol, idx };
 }
+
+// ---- entry signals: each looks only at candles up to day i ----
+const pivots = (a, k) => a["piv" + k] ||= a.D.map((d, j) => { if (j < k || j + k >= a.D.length) return false; for (let x = j - k; x <= j + k; x++) if (a.D[x].h > d.h) return false; return true; }).flatMap((v, j) => v ? [j] : []);
+const ENTRY = {
+  donch: (a, i, n = 20) => { let hh = -Infinity; for (let j = i - n; j < i; j++) hh = Math.max(hh, a.D[j].h); return a.D[i].c > hh ? { gap: a.D[i].c / hh - 1 } : null; },
+  // horizontal resistance: the most recent confirmed swing high (k days each side) within `look` days; buy on the close that crosses it
+  swing: (k, look = 120) => (a, i) => { const P = pivots(a, k).filter(j => j + k <= i - 1 && j >= i - look); if (!P.length) return null; const lvl = a.D[P.at(-1)].h; return a.D[i].c > lvl && a.D[i - 1].c <= lvl ? { gap: a.D[i].c / lvl - 1 } : null; },
+  // strongest resistance: the highest swing high in `look` days that price has touched at least twice (within `tol` %)
+  zone: (k, look = 180, tol = 0.02) => (a, i) => { const P = pivots(a, k).filter(j => j + k <= i - 1 && j >= i - look).map(j => a.D[j].h); let best = null; for (const h of P) { const n = P.filter(x => Math.abs(x / h - 1) <= tol).length; if (n >= 2 && (best == null || h > best)) best = h; } if (best == null) return null; return a.D[i].c > best && a.D[i - 1].c <= best ? { gap: a.D[i].c / best - 1 } : null; },
+  // falling trend line through the last two swing highs (the newer one lower); buy on the close that crosses above it
+  tline: (k, look = 250) => (a, i) => { const P = pivots(a, k).filter(j => j + k <= i - 1 && j >= i - look); if (P.length < 2) return null; const j1 = P.at(-2), j2 = P.at(-1), h1 = a.D[j1].h, h2 = a.D[j2].h; if (h2 >= h1) return null; const sl = (h2 - h1) / (j2 - j1), L = x => h2 + sl * (x - j2); return a.D[i].c > L(i) && a.D[i - 1].c <= L(i - 1) ? { gap: a.D[i].c / L(i) - 1 } : null; },
+  // regression channel of the last n closes; buy on a close above the upper band (m standard deviations)
+  chan: (n, m) => (a, i) => { if (i < n) return null; let sx = 0, sy = 0, sxy = 0, sxx = 0; for (let x = 0; x < n; x++) { const y = Math.log(a.D[i - n + x].c); sx += x; sy += y; sxy += x * y; sxx += x * x; } const b = (n * sxy - sx * sy) / (n * sxx - sx * sx), c0 = (sy - b * sx) / n; let r2 = 0; for (let x = 0; x < n; x++) r2 += (Math.log(a.D[i - n + x].c) - c0 - b * x) ** 2; const up = Math.exp(c0 + b * n + m * Math.sqrt(r2 / n)); return a.D[i].c > up ? { gap: a.D[i].c / up - 1 } : null; },
+};
 // One shared account trading the bot's rules on several markets, plus an optional vol-targeted trend sleeve on BTC.
 function port(A, o) {
   const fee = .0025, slip = .001, days = [...new Set(A.flatMap(a => a.D.map(d => d.t)))].sort((x, y) => x - y);
@@ -47,7 +61,7 @@ function port(A, o) {
         if (X.donch) { let ll = Infinity; for (let j = i - X.donch; j < i; j++) ll = Math.min(ll, a.D[j].l); out = X.only ? d.c < ll : out || d.c < ll; }
         if (X.sma) out = X.only ? d.c < X.smaArr(a)[i] : out;
         if (out) pend[a.sym] = { t: "sell" }; }
-      if (!pos[a.sym] && !pend[a.sym]) { let hh = -Infinity; for (let j = i - 20; j < i; j++) hh = Math.max(hh, a.D[j].h); if (d.c > a.s200[i] && d.c > hh) pend[a.sym] = { t: "buy", atr: a.atr[i], gap: d.c / hh - 1 }; }
+      if (!pos[a.sym] && !pend[a.sym]) { const sig = (o.entry || ENTRY.donch)(a, i); if (sig && d.c > a.s200[i]) pend[a.sym] = { t: "buy", atr: a.atr[i], gap: sig.gap }; }
     }
     if (o.sleeve) { // weekly rebalance of a BTC trend sleeve: hold when above the 200-day, sized to a volatility target
       const a = A[0], i = a.idx.get(t);
@@ -83,20 +97,23 @@ const V = [
   ["BTC+ETH bot + BTC trend sleeve (15%, 40%)", [B, E], { anti: ["BTCUSDT"], sleeve: { vt: .15, cap: .4 } }],
 ];
 V.length = 0; V.push(
-  ["no take-profit (current)", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2 }],
-  ["sell ALL at 3R", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, tp: { r: 3, f: 1 } }],
-  ["sell ALL at 5R", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, tp: { r: 5, f: 1 } }],
-  ["sell ALL at 10R", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, tp: { r: 10, f: 1 } }],
-  ["sell 50% at 2R, trail rest", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, tp: { r: 2, f: 0.5 } }],
-  ["sell 50% at 3R, trail rest", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, tp: { r: 3, f: 0.5 } }],
-  ["sell 50% at 5R, trail rest", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, tp: { r: 5, f: 0.5 } }],
-  ["sell 33% at 3R, trail rest", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, tp: { r: 3, f: 0.33 } }],
-  ["sell 33% at 5R, trail rest", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, tp: { r: 5, f: 0.33 } }],
-  ["sell 50% at 10R, trail rest", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, tp: { r: 10, f: 0.5 } }],
-  ["sell 50% at 3R, stop to entry", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, tp: { r: 3, f: .5, be: true } }]);
+  ["20-day high breakout (current)", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, entry: ENTRY.donch }],
+  ["swing-high resistance, swings 3d", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, entry: ENTRY.swing(3) }],
+  ["swing-high resistance, swings 5d", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, entry: ENTRY.swing(5) }],
+  ["swing-high resistance, swings 10d", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, entry: ENTRY.swing(10) }],
+  ["resistance touched 2+ times, swings 5d", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, entry: ENTRY.zone(5) }],
+  ["resistance touched 2+ times, swings 10d", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, entry: ENTRY.zone(10) }],
+  ["falling trend line break, swings 3d", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, entry: ENTRY.tline(3) }],
+  ["falling trend line break, swings 5d", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, entry: ENTRY.tline(5) }],
+  ["falling trend line break, swings 10d", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, entry: ENTRY.tline(10) }],
+  ["regression channel 20d, 1.5 sd", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, entry: ENTRY.chan(20, 1.5) }],
+  ["regression channel 20d, 2 sd", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, entry: ENTRY.chan(20, 2) }],
+  ["regression channel 50d, 1.5 sd", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, entry: ENTRY.chan(50, 1.5) }],
+  ["regression channel 50d, 2 sd", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, entry: ENTRY.chan(50, 2) }],
+  ["regression channel 100d, 2 sd", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, entry: ENTRY.chan(100, 2) }]);
 const R = V.map(([n, a, o]) => [n, port(a, o)]);
 for (const [lbl, a, b] of [["WHOLE (from 2018-03)", Date.parse("2018-03-06"), Infinity], ["2018-03 to 2022", Date.parse("2018-03-06"), Date.parse("2023-01-01")], ["OUT OF SAMPLE (2023 on)", Date.parse("2023-01-01"), Infinity]]) {
-  console.log(`\n-- TAKE-PROFIT, 4 markets, 2-4% risk · ${lbl} --`); R.forEach(([n, r]) => console.log(row(n, stats(r.curve, r.trades, a, b))));
+  console.log(`\n-- ENTRIES, 4 markets, 2-4% risk · ${lbl} --`); R.forEach(([n, r]) => console.log(row(n, stats(r.curve, r.trades, a, b))));
 }
 console.log("\nNote: SOL starts trading Aug 2020, so it only joins from 2021.");
 for (const s of ["BTCPHP", "ETHPHP", "SOLPHP", "XRPPHP"]) { try { const r = await fetch(`https://api.pro.coins.ph/openapi/v1/exchangeInfo?symbol=${s}`), j = await r.json(), x = (j.symbols || [])[0]; const k = await (await fetch(`https://api.pro.coins.ph/openapi/quote/v1/ticker/24hr?symbol=${s}`)).json(); console.log(`COINS.PH ${s}: ${x ? x.status : "not listed (" + r.status + ")"} · 24h volume ₱${Math.round(+k.quoteVolume || 0).toLocaleString("en-US")}`); } catch (e) { console.log(`COINS.PH ${s}: error ${e.message}`); } }
