@@ -27,7 +27,7 @@ function port(A, o) {
   let cash = 1; const pos = {}, pend = {}, trades = [], curve = []; let sleeve = 0; // sleeve = BTC qty held by the sleeve
   const val = t => cash + sleeve * px(A[0], t) + Object.entries(pos).reduce((s, [k, p]) => s + p.qty * px(A.find(a => a.sym === k), t), 0);
   const px = (a, t) => { const i = a.idx.get(t); if (i != null) return a.D[i].c; let lo = 0, hi = a.D.length - 1, b = 0; while (lo <= hi) { const m = (lo + hi) >> 1; if (a.D[m].t <= t) { b = m; lo = m + 1; } else hi = m - 1; } return a.D[b].c; };
-  const close = (a, x, t) => { const p = pos[a.sym], pr = p.qty * x * (1 - fee) + (p.part || 0); cash += pr; trades.push({ sym: a.sym, in: p.t, out: t, r: (pr - p.cost) / p.riskAmt }); delete pos[a.sym]; };
+  const close = (a, x, t) => { const p = pos[a.sym], rest = p.qty * x * (1 - fee), pr = rest + (p.part || 0); cash += rest; trades.push({ sym: a.sym, in: p.t, out: t, r: (pr - p.cost) / p.riskAmt }); delete pos[a.sym]; };
   const riskPct = (a, gap) => { if (!o.anti?.includes(a.sym)) return Math.min((o.fixed || 1) + (gap >= .02 ? .5 : 0), Math.max(2, (o.fixed || 1) + .5)); const T = trades.filter(x => x.sym === a.sym); let st = 0; for (let j = T.length - 1; j >= 0 && T[j].r > 0; j--) st++; const k = o.scale || 1; return Math.min((1 + st * .5 + (gap >= .02 ? .5 : 0)) * k, 2 * k); };
   for (const t of days) {
     for (const a of A) {
