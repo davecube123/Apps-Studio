@@ -1,8 +1,72 @@
 [
  {
+  "id": "demain-des-l-aube",
+  "wiki": "fr",
+  "page": "Les Contemplations/« Demain, dès l’aube, à l’heure où blanchit la campagne »"
+ },
+ {
   "id": "chanson-d-automne",
   "wiki": "fr",
-  "page": "Poèmes saturniens (1866)/Chanson d’automne",
-  "debug": "sanglots"
+  "page": "Poèmes saturniens (1866)/Chanson d’automne"
+ },
+ {
+  "id": "il-pleure-dans-mon-coeur",
+  "wiki": "fr",
+  "page": "Romances sans paroles (1891)/Il pleure dans mon cœur"
+ },
+ {
+  "id": "mon-reve-familier",
+  "wiki": "fr",
+  "page": "Poèmes saturniens (1866)/Mon rêve familier"
+ },
+ {
+  "id": "invitation-au-voyage",
+  "wiki": "fr",
+  "page": "Les Fleurs du mal (éd. 1857)/L’Invitation au voyage"
+ },
+ {
+  "id": "harmonie-du-soir",
+  "wiki": "fr",
+  "search": "Harmonie du soir Baudelaire Fleurs du mal 1857"
+ },
+ {
+  "id": "a-une-passante",
+  "wiki": "fr",
+  "search": "À une passante Baudelaire Fleurs du mal 1861"
+ },
+ {
+  "id": "le-pont-mirabeau",
+  "wiki": "fr",
+  "search": "Le Pont Mirabeau Apollinaire Alcools"
+ },
+ {
+  "id": "mignonne-allons-voir",
+  "wiki": "fr",
+  "search": "Mignonne, allons voir si la rose Ronsard Odes"
+ },
+ {
+  "id": "le-lac",
+  "wiki": "fr",
+  "search": "Le Lac Lamartine Méditations poétiques"
+ },
+ {
+  "id": "sensation",
+  "wiki": "fr",
+  "search": "Sensation Rimbaud Par les soirs bleus d’été"
+ },
+ {
+  "id": "le-dormeur-du-val",
+  "wiki": "fr",
+  "search": "Le Dormeur du val Rimbaud"
+ },
+ {
+  "id": "el-desdichado",
+  "wiki": "fr",
+  "search": "El Desdichado Nerval Les Chimères"
+ },
+ {
+  "id": "les-roses-de-saadi",
+  "wiki": "fr",
+  "search": "Les Roses de Saadi Desbordes-Valmore"
  }
 ]

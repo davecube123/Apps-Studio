@@ -9,11 +9,12 @@ const api = async (wiki, p) => { const u = `https://${wiki}.wikisource.org/w/api
   throw new Error("gave up " + u); };
 const ent = s => s.replace(/&nbsp;|&#160;/g, " ").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16))).replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#039;|&apos;/g, "'");
 function toText(html) {
-  let h = html.replace(/<style[\s\S]*?<\/style>/g, "").replace(/<span[^>]*class="[^"]*(pagenum|ws-pagenum|mw-editsection|reference)[^"]*"[^>]*>[\s\S]*?<\/span>/g, "").replace(/<sup[\s\S]*?<\/sup>/g, "");
-  const poems = [...h.matchAll(/<div class="poem"[^>]*>([\s\S]*?)<\/div>/g)].map(m => m[1]);
-  if (poems.length) h = poems.join("<p></p>");
+  let h = html.replace(/<!--[\s\S]*?-->/g, "").replace(/<style[\s\S]*?<\/style>/g, "").replace(/\r?\n/g, "").replace(/<span[^>]*class="[^"]*(pagenum|mw-editsection|reference)[^"]*"[^>]*>(<\/span>)?[\s\S]*?<\/span>/g, "").replace(/<sup[\s\S]*?<\/sup>/g, "");
+  const poems = [...h.matchAll(/<div class="poem[^"]*"[^>]*>([\s\S]*?)<\/div>/g)].map(m => m[1]);
+  // pages split a poem into several blocks; a block that starts a new stanza begins with <br>, so join with a single line break
+  if (poems.length) h = poems.map(x => x.replace(/^\s*<p>/, "").replace(/<\/p>\s*$/, "")).join("<br>");
   h = h.replace(/<br\s*\/?>/g, "\n").replace(/<\/p>\s*<p[^>]*>/g, "\n\n").replace(/<\/(p|div|h\d|li|tr)>/g, "\n").replace(/<[^>]+>/g, "");
-  return ent(h).split("\n").map(l => l.replace(/\s+$/, "").replace(/^\s+/, "")).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  return ent(h).split("\n").map(l => l.replace(/[\s\u00a0]+$/, "").replace(/^[\s\u00a0]+/, "")).join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 const out = [];
 for (const q of Q) {
