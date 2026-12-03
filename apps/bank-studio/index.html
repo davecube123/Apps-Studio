@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2f5bea">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Bank Studio">
+  <meta name="description" content="A banking app template to study mobile UI design. Demo only, sample data.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <title>Bank Studio</title>
+  <style>
+    :root { --brand: #2f5bea; --brand2: #6d8cff; --bg: #f4f6fa; --card: #ffffff; --card2: #eef1f7; --ink: #121826; --ink2: #3b4456; --muted: #6b7385;
+      --line: rgba(18, 24, 38, .08); --up: #12a36b; --dn: #e0484e; --shadow: 0 6px 24px rgba(18, 24, 38, .07); --pill: #3a4a52; --pillink: #ffffff; --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    :root[data-theme="dark"] { --bg: #0d1117; --card: #161b23; --card2: #1f2530; --ink: #eef1f6; --ink2: #c3c9d4; --muted: #8b93a3; --line: rgba(230, 236, 246, .08); --shadow: none; --pill: #dfe5ea; --pillink: #0d1117; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 var(--ui); }
+    button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+    input, select, textarea { font: inherit; color: var(--ink); }
+    main { max-width: 520px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 12px) 18px calc(env(safe-area-inset-bottom) + 120px); }
+    .num { font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); } .small { font-size: 13.5px; } .tiny { font-size: 12px; }
+    .up { color: var(--up); } .dn { color: var(--dn); }
+    svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .row { display: flex; align-items: center; gap: 12px; } .between { justify-content: space-between; } .grow { flex: 1; min-width: 0; }
+    /* header */
+    .top { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+    .logo { width: 36px; height: 36px; border-radius: 10px; overflow: hidden; flex: none; display: grid; place-items: center; background: var(--card2); }
+    .logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .logo.empty { border: 1.5px dashed var(--muted); background: transparent; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .02em; }
+    .bname { font-weight: 750; font-size: 17px; letter-spacing: -.01em; }
+    .demo { font-size: 10px; font-weight: 800; letter-spacing: .08em; color: var(--muted); border: 1px solid var(--line); padding: 2px 6px; border-radius: 99px; }
+    .iconb { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--card); box-shadow: var(--shadow); }
+    h1 { font-size: 24px; letter-spacing: -.02em; margin: 14px 0 4px; } h2 { font-size: 19px; margin: 0 0 10px; letter-spacing: -.01em; }
+    h3 { font-size: 13px; font-weight: 650; color: var(--muted); margin: 26px 2px 10px; display: flex; justify-content: space-between; }
+    h3 button { color: var(--brand); font-weight: 650; }
+    /* balance hero */
+    .hero { margin-top: 14px; border-radius: 24px; padding: 20px; color: #fff; background: linear-gradient(135deg, var(--brand), var(--brand2)); position: relative; overflow: hidden; }
+    .hero::after { content: ""; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: rgba(255, 255, 255, .1); }
+    .hero .lbl { font-size: 13px; opacity: .85; display: flex; align-items: center; gap: 8px; }
+    .hero .big { font-size: 34px; font-weight: 750; letter-spacing: -.02em; margin-top: 4px; }
+    .eye { color: #fff; opacity: .9; display: grid; place-items: center; }
+    /* accounts carousel */
+    .scroller { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -18px; padding: 2px 18px 6px; scrollbar-width: none; }
+    .scroller::-webkit-scrollbar { display: none; }
+    .acard { scroll-snap-align: start; flex: 0 0 78%; background: var(--card); border-radius: 20px; padding: 16px; box-shadow: var(--shadow); text-align: left; }
+    .acard .t { font-size: 13px; color: var(--muted); } .acard .b { font-size: 22px; font-weight: 750; margin-top: 8px; letter-spacing: -.01em; } .acard .n { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .acard.add { display: grid; place-items: center; color: var(--brand); font-weight: 650; flex-basis: 40%; border: 1.5px dashed var(--line); box-shadow: none; background: transparent; }
+    /* quick actions */
+    .qa { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
+    .qa button { display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink2); font-weight: 550; }
+    .qa .ic { width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; background: var(--card); color: var(--brand); box-shadow: var(--shadow); }
+    /* lists */
+    .list { background: var(--card); border-radius: 20px; padding: 2px 14px; box-shadow: var(--shadow); }
+    .tx { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); width: 100%; text-align: left; }
+    .tx:last-child { border-bottom: 0; }
+    .av { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: var(--card2); color: var(--ink2); flex: none; font-weight: 700; font-size: 14px; }
+    .tx .t1 { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tx .t2 { font-size: 12.5px; color: var(--muted); }
+    .amt { font-weight: 650; text-align: right; white-space: nowrap; }
+    .day { font-size: 12.5px; font-weight: 650; color: var(--muted); margin: 18px 4px 8px; }
+    .empty { text-align: center; color: var(--muted); padding: 26px 10px; font-size: 14px; }
+    /* buttons & fields */
+    .btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border-radius: 15px; font-weight: 650; background: var(--card2); width: 100%; }
+    .btn.pri { background: var(--brand); color: #fff; } .btn.ghost { background: transparent; color: var(--brand); } .btn.danger { color: var(--dn); }
+    .btn:disabled { opacity: .45; }
+    label.f { display: block; font-size: 13px; color: var(--muted); font-weight: 550; margin-top: 12px; }
+    label.f input, label.f select, label.f textarea { display: block; width: 100%; margin-top: 6px; height: 48px; padding: 0 14px; border-radius: 13px; border: 1px solid var(--line); background: var(--card); outline: none; }
+    label.f input:focus, label.f select:focus { border-color: var(--brand); }
+    .seg { display: flex; background: var(--card2); border-radius: 13px; padding: 4px; gap: 4px; }
+    .seg button { flex: 1; height: 38px; border-radius: 10px; font-weight: 600; font-size: 14px; color: var(--muted); }
+    .seg button.on { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+    .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 12px -18px 0; padding: 0 18px; }
+    .chips button { flex: none; height: 36px; padding: 0 14px; border-radius: 99px; background: var(--card); font-size: 13.5px; font-weight: 600; color: var(--ink2); box-shadow: var(--shadow); }
+    .chips button.on { background: var(--ink); color: var(--bg); }
+    .search { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 14px; padding: 0 14px; height: 48px; margin-top: 12px; box-shadow: var(--shadow); color: var(--muted); }
+    .search input { border: 0; outline: 0; background: none; flex: 1; height: 100%; }
+    /* home (signed-in) */
+    .greet { display: flex; align-items: flex-start; gap: 10px; padding-top: 18px; }
+    .greet .hi { font-size: 17px; color: var(--ink2); } .greet .who { font-size: 21px; font-weight: 700; letter-spacing: -.01em; }
+    .greet .mail { width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink2); position: relative; }
+    .greet .mail svg.i { width: 28px; height: 28px; stroke-width: 1.6; }
+    .greet .mail.dot::after { content: ""; position: absolute; top: 9px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--dn); }
+    .upd { display: flex; align-items: stretch; gap: 14px; margin: 34px -18px 0; padding: 0 18px 6px; scroll-padding-left: 18px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; }
+    .upd::-webkit-scrollbar { display: none; }
+    .upd .lead { scroll-snap-align: start; flex: 0 0 30%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; font-weight: 650; font-size: 18px; line-height: 1.25; }
+    .upd .lead button { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; font-size: 16px; margin-top: 6px; }
+    .ucard { flex: 0 0 72%; scroll-snap-align: start; background: var(--card); border-radius: 14px; padding: 18px; text-align: left; min-height: 128px; box-shadow: var(--shadow); }
+    .ucard b { display: block; font-size: 15.5px; line-height: 1.3; font-weight: 650; } .ucard span.s { display: block; font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+    .tag { display: inline-block; font-size: 12px; font-weight: 550; color: var(--dn); background: color-mix(in srgb, var(--dn) 10%, transparent); padding: 2px 9px; border-radius: 6px; margin-bottom: 8px; }
+    .pills { display: flex; align-items: center; gap: 10px; margin: 26px -18px 0; padding: 0 18px; overflow-x: auto; scrollbar-width: none; }
+    .pills::-webkit-scrollbar { display: none; }
+    .pills .eyeb { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--card2); display: grid; place-items: center; color: var(--ink2); }
+    .pills .sep { flex: none; width: 1px; height: 30px; background: var(--line); }
+    .pills .p { flex: none; height: 44px; padding: 0 22px; border-radius: 99px; background: var(--card2); font-weight: 600; font-size: 16px; color: var(--ink2); }
+    .pills .p.on { background: var(--pill); color: var(--pillink); }
+    .sect { font-size: 21px; font-weight: 650; margin: 26px 2px 0; letter-spacing: -.01em; }
+    .dcard { display: block; width: 100%; text-align: left; background: var(--card); border-radius: 14px; padding: 20px 20px 18px; box-shadow: var(--shadow); margin-top: 16px; }
+    .dcard .nm { font-weight: 700; font-size: 17px; text-transform: uppercase; letter-spacing: .01em; } .dcard .no { color: var(--ink2); margin-top: 6px; font-size: 16px; }
+    .dcard .bal { text-align: right; margin-top: 24px; color: var(--ink2); font-size: 15.5px; } .dcard .lb { text-align: right; font-size: 14px; color: var(--muted); margin-top: 6px; }
+    /* bottom nav with a raised centre button */
+    nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; pointer-events: none; }
+    nav.tabs .in { pointer-events: auto; position: relative; z-index: 0; max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr 96px 1fr 1fr; height: 76px; padding-bottom: env(safe-area-inset-bottom); }
+    nav.tabs .barw { position: absolute; inset: 0; z-index: -1; filter: drop-shadow(0 -3px 10px rgba(18, 24, 38, .08)); }
+    nav.tabs .bar { position: absolute; inset: 0; background: var(--card); border-radius: 22px 22px 0 0; -webkit-mask: radial-gradient(circle 50px at 50% -6px, transparent 49px, #000 50px); mask: radial-gradient(circle 50px at 50% -6px, transparent 49px, #000 50px); }
+    nav.tabs a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12.5px; font-weight: 550; color: var(--muted); text-decoration: none; height: 76px; }
+    nav.tabs a svg.i { width: 26px; height: 26px; stroke-width: 1.7; }
+    nav.tabs a.on { color: var(--brand); } nav.tabs a.on::after { content: ""; position: absolute; bottom: 0; left: 12%; right: 12%; height: 3px; border-radius: 3px; background: var(--brand); }
+    nav.tabs a.fab { position: absolute; left: 50%; top: -34px; transform: translateX(-50%); width: 76px; height: 76px; border-radius: 50%; background: var(--brand); color: #fff; justify-content: center; box-shadow: 0 8px 22px color-mix(in srgb, var(--brand) 40%, transparent); }
+    nav.tabs a.fab svg.i { width: 34px; height: 34px; }
+    /* flow screens */
+    .flowtop { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+    .flowtop .t { font-weight: 700; font-size: 17px; flex: 1; text-align: center; margin-right: 40px; }
+    .pick { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--card); border-radius: 16px; padding: 14px; box-shadow: var(--shadow); margin-top: 10px; }
+    .pick.on { outline: 2px solid var(--brand); }
+    .amountbox { text-align: center; padding: 26px 0 8px; } .amountbox .v { font-size: 44px; font-weight: 750; letter-spacing: -.02em; } .amountbox .h { font-size: 13px; color: var(--muted); }
+    .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .keys button { height: 58px; border-radius: 16px; font-size: 23px; font-weight: 600; background: var(--card); box-shadow: var(--shadow); }
+    .review { background: var(--card); border-radius: 20px; padding: 6px 16px; box-shadow: var(--shadow); margin-top: 14px; }
+    .review .r { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+    .review .r:last-child { border-bottom: 0; } .review .r span:first-child { color: var(--muted); } .review .r span:last-child { font-weight: 600; text-align: right; }
+    .ok { width: 76px; height: 76px; border-radius: 50%; background: color-mix(in srgb, var(--up) 15%, transparent); color: var(--up); display: grid; place-items: center; margin: 24px auto 10px; }
+    .ok svg.i { width: 38px; height: 38px; stroke-width: 2.4; }
+    /* cards */
+    .bcard { border-radius: 22px; padding: 20px; color: #fff; aspect-ratio: 1.586; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(140deg, var(--ink) 0%, color-mix(in srgb, var(--brand) 70%, #000) 100%); box-shadow: var(--shadow); }
+    .bcard.credit { background: linear-gradient(140deg, var(--brand), color-mix(in srgb, var(--brand) 50%, #000)); }
+    .bcard .chip { width: 40px; height: 30px; border-radius: 7px; background: linear-gradient(135deg, #e8d7a6, #b99b55); }
+    .bcard .no { font-size: 19px; letter-spacing: .14em; font-weight: 600; }
+    .bcard.locked { filter: grayscale(.9) brightness(.8); }
+    /* lock screen */
+    .lock { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: flex; flex-direction: column; align-items: center; padding: calc(env(safe-area-inset-top) + 60px) 24px calc(env(safe-area-inset-bottom) + 24px); }
+    .lock .logo { width: 72px; height: 72px; border-radius: 20px; } .lock .logo.empty { font-size: 13px; }
+    .dots { display: flex; gap: 16px; margin: 26px 0 6px; } .dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--muted); } .dots i.on { background: var(--brand); border-color: var(--brand); }
+    .lock .keys { width: 100%; max-width: 320px; margin-top: auto; } .lock .keys button { background: transparent; box-shadow: none; font-size: 26px; height: 64px; }
+    /* sheet & toast */
+    .back2 { position: fixed; inset: 0; z-index: 60; background: rgba(8, 12, 20, .45); display: flex; align-items: flex-end; justify-content: center; animation: fade .15s; }
+    .sheet { width: 100%; max-width: 520px; max-height: 92vh; overflow: auto; background: var(--bg); border-radius: 26px 26px 0 0; padding: 10px 18px calc(env(safe-area-inset-bottom) + 18px); animation: up .22s ease-out; }
+    .sheet::before { content: ""; display: block; width: 40px; height: 5px; border-radius: 9px; background: var(--line); margin: 0 auto 14px; }
+    @keyframes up { from { transform: translateY(30px); opacity: 0; } } @keyframes fade { from { opacity: 0; } }
+    .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 84px); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 80; }
+    .isteps { margin: 6px 0 0; padding-left: 20px; } .isteps li { margin: 6px 0; } .ic2 { width: 18px; height: 18px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    /* studio */
+    .iconprev { display: flex; gap: 16px; align-items: center; background: var(--card); border-radius: 20px; padding: 16px; box-shadow: var(--shadow); }
+    .iconprev .big { width: 84px; height: 84px; border-radius: 20px; } .iconprev .big.empty { font-size: 13px; }
+    .sw { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; } .sw button { width: 36px; height: 36px; border-radius: 50%; } .sw button.on { outline: 3px solid var(--ink); outline-offset: 2px; }
+    .sw input[type=color] { width: 36px; height: 36px; border: 0; padding: 0; border-radius: 50%; background: none; }
+    .ed { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); } .ed:last-child { border-bottom: 0; }
+    .toggle { width: 46px; height: 28px; border-radius: 99px; background: var(--card2); position: relative; flex: none; } .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: .15s; }
+    .toggle.on { background: var(--brand); } .toggle.on::after { left: 21px; }
+    .qrbox { margin: 30px auto 0; width: 250px; height: 250px; border-radius: 24px; position: relative; background: #000; overflow: hidden; display: grid; place-items: center; color: rgba(255, 255, 255, .7); font-size: 13px; text-align: center; padding: 30px; }
+    .qrbox::before { content: ""; position: absolute; inset: 24px; border: 3px solid rgba(255, 255, 255, .85); border-radius: 18px; clip-path: polygon(0 0, 30% 0, 30% 3%, 3% 3%, 3% 30%, 0 30%, 0 70%, 3% 70%, 3% 97%, 30% 97%, 30% 100%, 70% 100%, 70% 97%, 97% 97%, 97% 70%, 100% 70%, 100% 30%, 97% 30%, 97% 3%, 70% 3%, 70% 0, 100% 0, 100% 100%, 0 100%); }
+    .qrbox .scan { position: absolute; left: 30px; right: 30px; height: 2px; background: var(--brand2); box-shadow: 0 0 12px var(--brand2); animation: scan 2s ease-in-out infinite alternate; }
+    @keyframes scan { from { top: 34px; } to { top: 214px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main id="app"></main>
+  <nav class="tabs" id="tabs"><div class="in"></div></nav>
+  <script>
+  /* Bank Studio: a banking-app template for studying mobile UI. Every name, number and balance is sample data you
+     enter; it stays in this browser (localStorage) and nothing is ever sent anywhere. The "Demo" label always shows. */
+  const VER = "1", KEY = "bank-studio", DAY = 864e5;
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const uid = () => Math.random().toString(36).slice(2, 10);
+  const CUR = { PHP: "₱", USD: "$", EUR: "€", GBP: "£", JPY: "¥", SGD: "S$", AUD: "A$" };
+
+  /* ---------- sample data ---------- */
+  function sample() {
+    const now = Date.now(), d = n => now - n * DAY, a1 = uid(), a2 = uid();
+    const tx = [];
+    const add = (days, acct, desc, cat, amt) => tx.push({ id: uid(), t: d(days) - Math.floor(Math.random() * 8) * 36e5, acct, desc, cat, amt });
+    add(0, a1, "Coffee shop", "food", -165); add(0, a1, "Transfer from Paolo Cruz", "in", 1500); add(1, a1, "Groceries", "shop", -2384.5);
+    add(2, a1, "Metro Power bill", "bills", -3120.75); add(3, a1, "Rideshare", "travel", -248); add(4, a2, "Salary", "in", 32500);
+    add(4, a2, "Transfer to Everyday Savings", "transfer", -10000); add(4, a1, "Transfer from Payroll", "in", 10000); add(6, a1, "Restaurant", "food", -1240);
+    add(7, a1, "Online shopping", "shop", -899); add(9, a1, "ATM withdrawal", "cash", -3000); add(11, a1, "Mobile load", "bills", -300);
+    add(13, a1, "Transfer to Maria Reyes", "transfer", -2500); add(15, a1, "Interest earned", "in", 18.42); add(18, a2, "Salary", "in", 32500);
+    return {
+      v: 1, brand: { name: "My Bank", color: "#2f5bea", theme: "light", icon: null, iconFit: "cover", iconBg: "#ffffff", cur: "PHP", stamp: 0 },
+      user: { first: "Alex", last: "Santos" }, lockOn: true, hide: false,
+      accounts: [{ id: a1, type: "Savings", name: "Everyday Savings", no: "0123 4567 89", bal: 48250.75 }, { id: a2, type: "Checking", name: "Payroll", no: "0987 6543 21", bal: 12980 }],
+      cards: [{ id: uid(), kind: "Debit", name: "Everyday Debit", last4: "4821", exp: "09/29", locked: false }, { id: uid(), kind: "Credit", name: "Rewards Credit", last4: "7314", exp: "03/28", limit: 80000, used: 14350.2, locked: false }],
+      contacts: [{ id: uid(), name: "Maria Reyes", bank: "My Bank", no: "1122 3344 55" }, { id: uid(), name: "Paolo Cruz", bank: "Other bank", no: "5566 7788 99" }, { id: uid(), name: "Jen Lim", bank: "Other bank", no: "2468 1357 90" }],
+      txns: tx, updates: defUpdates(),
+    };
+  }
+  function defUpdates() { return [{ id: uid(), isNew: true, title: "Advisory: Updated app terms and conditions", sub: "Review the changes here" }, { id: uid(), isNew: false, title: "Tip: hide your balances in public", sub: "Tap the eye to hide or show them" }, { id: uid(), isNew: false, title: "Pay bills in a few taps", sub: "Electricity, water, internet and more" }]; }
+  let S; try { S = JSON.parse(localStorage.getItem(KEY)); } catch {} if (!S || !S.accounts) S = sample(); if (!S.updates) S.updates = defUpdates();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast("Storage is full. Try a smaller icon."); } };
+
+  const BILLERS = [["power", "Electricity", "Metro Power"], ["water", "Water", "City Water"], ["net", "Internet", "FiberNet"], ["mobile", "Mobile load", "Mobile Load"], ["card", "Credit card", "Rewards Credit"], ["gov", "Government", "Tax Office"]];
+  const CAT = { food: "Food and drink", shop: "Shopping", bills: "Bills", travel: "Transport", in: "Money in", transfer: "Transfer", cash: "Cash", other: "Other" };
+
+  /* ---------- icons ---------- */
+  const P = { home: '<path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>', list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>', send: '<path d="M5 12h14M13 6l6 6-6 6"/>', card: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/>', more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+    bill: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>', phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>', qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>', eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', eyeoff: '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.2 6.2C3.6 8 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.8-2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+    bell: '<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/>', back: '<path d="M15 5l-7 7 7 7"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', check: '<path d="M5 12.5 10 17 19 7"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/>', plus: '<path d="M12 5v14M5 12h14"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>', brush: '<path d="M14 4l6 6-8.5 8.5a3 3 0 0 1-4.2 0l-1.8-1.8a3 3 0 0 1 0-4.2z"/><path d="M4 20c1-1 1.5-2.5 1.3-3.3"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', dl: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>', finger: '<path d="M12 11v4M8.5 8.5a5 5 0 0 1 8.5 3.5v2.5M7 12a5 5 0 0 1 .4-2M7 15v-1M17 17.5a12 12 0 0 1-1 3M10 20.5c.8-1.8 1-3.6 1-5.5M14 15a14 14 0 0 1-1 6"/><path d="M5 9.5a8 8 0 0 1 14-2.5"/>' };
+  Object.assign(P, { accts: '<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 10h17M9.5 10v9"/>', move: '<path d="M4 8.5h15l-3.5-3.5M20 15.5H5l3.5 3.5"/>', prod: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V5.5a1.5 1.5 0 0 0-1.5-1.5h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15H9"/>',
+    menu: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>', mail: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6.2L20.5 7"/>', qr2: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM13 13h1.5v1.5H13zM14.5 14.5H16V16h-1.5z"/>' });
+  const I = (k, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24">${P[k]}</svg>`;
+
+  /* ---------- formatting ---------- */
+  const sym = () => CUR[S.brand.cur] || S.brand.cur + " ";
+  const money = (v, sign) => { const s = Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); return (sign && v > 0 ? "+" : v < 0 ? "−" : "") + sym() + s; };
+  const hid = v => S.hide ? sym() + "••••••" : money(v);
+  const dayLbl = t => { const a = new Date(t), b = new Date(); const diff = Math.round((new Date(b.toDateString()) - new Date(a.toDateString())) / DAY); return diff === 0 ? "Today" : diff === 1 ? "Yesterday" : a.toLocaleDateString(undefined, { weekday: diff < 7 ? "long" : undefined, day: "numeric", month: "long", year: a.getFullYear() !== b.getFullYear() ? "numeric" : undefined }); };
+  const timeLbl = t => new Date(t).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  const mask = no => "•••• " + String(no).replace(/\s/g, "").slice(-4);
+  const initials = s => s.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+  const acct = id => S.accounts.find(a => a.id === id);
+  const logo = (cls = "") => S.brand.icon ? `<div class="logo ${cls}"><img src="${S.brand.icon}" alt=""></div>` : `<button class="logo empty ${cls}" data-go="#/studio" aria-label="Add your logo">LOGO</button>`;
+  const txAv = x => x.cat === "in" ? `<div class="av" style="color:var(--up)">${I("dl")}</div>` : x.cat === "transfer" ? `<div class="av">${esc(initials(x.desc.replace(/^Transfer (to|from) /, "")))}</div>` : `<div class="av">${I(x.cat === "bills" ? "bill" : x.cat === "cash" ? "card" : x.cat === "shop" ? "card" : "list")}</div>`;
+  const txRow = x => `<button class="tx" data-act="txinfo" data-v="${x.id}">${txAv(x)}<div class="grow"><div class="t1">${esc(x.desc)}</div><div class="t2">${esc(acct(x.acct)?.name || "Account")} · ${timeLbl(x.t)}</div></div><div class="amt num ${x.amt > 0 ? "up" : ""}">${S.hide ? "••••" : money(x.amt, true)}</div></button>`;
+  const grouped = L => { let out = "", last = ""; L.forEach(x => { const d = dayLbl(x.t); if (d !== last) { out += (last ? "</div>" : "") + `<div class="day">${d}</div><div class="list">`; last = d; } out += txRow(x); }); return out + (last ? "</div>" : ""); };
+  const sorted = () => S.txns.slice().sort((a, b) => b.t - a.t);
+
+  /* ---------- views ---------- */
+  let route = "home", arg = null, txFilter = "all", txQ = "", flow = null;
+  const header = () => `<div class="top">${logo()}<div class="grow"><div class="bname">${esc(S.brand.name)}</div></div><span class="demo">DEMO</span><button class="iconb" data-act="notif" aria-label="Notifications">${I("bell")}</button></div>`;
+
+  const isInv = a => /invest|time deposit/i.test(a.type);
+  const code = v => esc(S.brand.cur) + " " + (S.hide ? "••••••••" : Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  const last6 = no => "••••" + String(no).replace(/\D/g, "").slice(-6);
+  const dcard = (go, name, no, amt, lbl) => `<button class="dcard" data-go="${go}"><div class="nm">${esc(name)}</div><div class="no num">${no}</div><div class="bal num">${amt}</div><div class="lb">${lbl}</div></button>`;
+  let homeTab = "deposits";
+  function vHome() {
+    const hr = new Date().getHours(), U = S.updates || [];
+    const dep = S.accounts.filter(a => !isInv(a)), inv = S.accounts.filter(isInv);
+    const none = t => `<div class="dcard" style="text-align:center;color:var(--muted)">${t}<button class="btn ghost" data-go="#/studio" style="height:40px;margin-top:6px">Add in Customise</button></div>`;
+    const body = homeTab === "cards" ? (S.cards.map(c => dcard("#/cards", c.name, "•••• " + esc(c.last4), c.kind === "Credit" ? code(c.used || 0) : esc(c.kind) + " · expires " + esc(c.exp), c.kind === "Credit" ? "Outstanding balance" : c.locked ? "Locked" : "Active")).join("") || none("No cards yet."))
+      : (homeTab === "investments" ? inv : dep).map(a => dcard("#/acct/" + a.id, a.name || a.type, last6(a.no), code(a.bal), "Available balance")).join("") || none(homeTab === "investments" ? "No investments yet. Add an account of type Investment or Time deposit." : "No deposit accounts yet.");
+    return `<div class="greet"><div class="grow"><div class="hi">Good ${hr < 12 ? "morning" : hr < 18 ? "afternoon" : "evening"},</div><div class="who">${esc(S.user.first)}</div></div><span class="demo" style="margin-top:12px">DEMO</span><button class="mail ${U.some(u => u.isNew) ? "dot" : ""}" data-act="inbox" aria-label="Messages">${I("mail")}</button></div>
+      ${U.length ? `<div class="upd"><div class="lead">Your daily updates<button data-act="inbox">View all</button></div>${U.map(u => `<button class="ucard" data-act="upd" data-v="${u.id}">${u.isNew ? `<span class="tag">New</span>` : ""}<b>${esc(u.title)}</b><span class="s">${esc(u.sub)}</span></button>`).join("")}</div>` : ""}
+      <div class="pills"><button class="eyeb" data-act="hide" aria-label="${S.hide ? "Show" : "Hide"} balances">${I(S.hide ? "eyeoff" : "eye")}</button><span class="sep"></span>${[["deposits", "Deposits"], ["investments", "Investments"], ["cards", "Cards"]].map(([k, n]) => `<button class="p ${homeTab === k ? "on" : ""}" data-act="htab" data-v="${k}">${n}</button>`).join("")}</div>
+      <div class="sect">${{ deposits: "Deposits", investments: "Investments", cards: "Cards" }[homeTab]}</div>${body}`;
+  }
+  function vMove() {
+    const it = (go, ic, t, s) => `<button class="tx" ${go}><div class="av" style="color:var(--brand)">${I(ic)}</div><div class="grow"><div class="t1">${t}</div><div class="t2">${s}</div></div></button>`;
+    return `<h1>Move money</h1><div class="list" style="margin-top:14px">${it('data-go="#/send"', "send", "Send money", "To your saved recipients or a new one")}${it('data-go="#/pay"', "bill", "Pay bills", "Electricity, water, internet and more")}${it('data-go="#/pay/mobile"', "phone", "Buy load", "Mobile prepaid load")}${it('data-go="#/qr"', "qr", "Scan QR", "Pay or send with a QR code")}</div>
+      <h3>History</h3><div class="list">${it('data-go="#/txns"', "list", "Transactions", "Everything in and out, by date")}</div>`;
+  }
+  const PRODUCTS = [["Savings accounts", "Everyday and high-interest savings"], ["Credit cards", "Rewards, cashback and travel cards"], ["Personal loans", "Fixed monthly payments"], ["Time deposits", "Lock in a rate for a set term"], ["Investment funds", "Grow your money over time"], ["Insurance", "Life, health and travel cover"]];
+  function vProducts() {
+    return `<h1>Products</h1><p class="small muted" style="margin:0">Sample product list for the demo.</p><div class="list" style="margin-top:14px">${PRODUCTS.map(([t, s]) => `<button class="tx" data-act="prod" data-v="${esc(t)}"><div class="av" style="color:var(--brand)">${I("prod")}</div><div class="grow"><div class="t1">${t}</div><div class="t2">${s}</div></div></button>`).join("")}</div>`;
+  }
+  function vAcct() {
+    const a = acct(arg); if (!a) return vHome();
+    const L = sorted().filter(x => x.acct === a.id);
+    return `<div class="flowtop"><button class="iconb" data-act="back">${I("back")}</button><div class="t">${esc(a.name)}</div></div>
+      <div class="hero"><div class="lbl">${esc(a.type)} · ${esc(a.no)} <button class="eye" data-act="copy" data-v="${esc(a.no)}" aria-label="Copy account number">${I("copy")}</button></div><div class="big num">${hid(a.bal)}</div><div class="tiny" style="opacity:.8;margin-top:4px">Available balance</div></div>
+      <div class="qa" style="grid-template-columns:repeat(3,1fr)"><button data-go="#/send/${a.id}"><div class="ic">${I("send")}</div>Send</button><button data-go="#/pay"><div class="ic">${I("bill")}</div>Pay</button><button data-act="copy" data-v="${esc(a.no)}"><div class="ic">${I("copy")}</div>Copy number</button></div>
+      ${grouped(L) || `<div class="list" style="margin-top:20px"><div class="empty">No transactions on this account yet.</div></div>`}`;
+  }
+  function vTxns() {
+    const q = txQ.trim().toLowerCase(), L = sorted().filter(x => (txFilter === "all" || (txFilter === "in" ? x.amt > 0 : x.amt < 0)) && (!q || x.desc.toLowerCase().includes(q)));
+    const tin = L.filter(x => x.amt > 0).reduce((s, x) => s + x.amt, 0), tout = L.filter(x => x.amt < 0).reduce((s, x) => s + x.amt, 0);
+    return `<div class="flowtop"><button class="iconb" data-act="back">${I("back")}</button><div class="t">Transactions</div></div><div class="search">${I("search")}<input id="q" placeholder="Search" value="${esc(txQ)}" autocomplete="off"></div>
+      <div class="chips">${[["all", "All"], ["in", "Money in"], ["out", "Money out"]].map(([v, n]) => `<button data-act="txf" data-v="${v}" class="${txFilter === v ? "on" : ""}">${n}</button>`).join("")}</div>
+      <div class="row" style="margin-top:14px;gap:10px"><div class="list grow" style="padding:12px 14px"><div class="tiny muted">In</div><div class="num up" style="font-weight:700">${S.hide ? "••••" : money(tin)}</div></div><div class="list grow" style="padding:12px 14px"><div class="tiny muted">Out</div><div class="num" style="font-weight:700">${S.hide ? "••••" : money(-tout)}</div></div></div>
+      <div id="txl">${grouped(L) || `<div class="list" style="margin-top:20px"><div class="empty">Nothing matches.</div></div>`}</div>`;
+  }
+  function vCards() {
+    return `<div class="flowtop"><button class="iconb" data-act="back">${I("back")}</button><div class="t">Cards</div></div>${S.cards.map(c => `<div style="margin-top:16px"><div class="bcard ${c.kind === "Credit" ? "credit" : ""} ${c.locked ? "locked" : ""}"><div class="row between"><b>${esc(S.brand.name)}</b><span class="tiny" style="opacity:.85">${esc(c.kind)}</span></div><div class="chip"></div><div><div class="no num">•••• •••• •••• ${esc(c.last4)}</div><div class="row between tiny" style="margin-top:8px;opacity:.85"><span>${esc(S.user.first + " " + S.user.last).toUpperCase()}</span><span>${esc(c.exp)}</span></div></div></div>
+      <div class="list" style="margin-top:10px">${c.kind === "Credit" ? `<div class="ed"><span class="grow muted">Available credit</span><b class="num">${hid((c.limit || 0) - (c.used || 0))}</b></div><div class="ed"><span class="grow muted">Outstanding balance</span><b class="num">${hid(c.used || 0)}</b></div>` : ""}
+        <div class="ed"><span class="grow">${I("lock")} &nbsp;Lock card</span><button class="toggle ${c.locked ? "on" : ""}" data-act="cardlock" data-v="${c.id}" aria-label="Lock card"></button></div></div></div>`).join("") || `<div class="list" style="margin-top:16px"><div class="empty">No cards yet. Add one in Customise.</div></div>`}`;
+  }
+  function vMore() {
+    const it = (go, ic, t, s) => `<button class="tx" ${go}><div class="av">${I(ic)}</div><div class="grow"><div class="t1">${t}</div>${s ? `<div class="t2">${s}</div>` : ""}</div>${I("back").replace('class="i"', 'class="i" style="transform:rotate(180deg);color:var(--muted)"')}</button>`;
+    return `<h1>More</h1><div class="list" style="margin-top:14px"><div class="tx"><div class="av" style="background:var(--brand);color:#fff">${esc(initials(S.user.first + " " + S.user.last))}</div><div class="grow"><div class="t1">${esc(S.user.first + " " + S.user.last)}</div><div class="t2">Sample profile</div></div></div></div>
+      <h3>Design</h3><div class="list">${it('data-go="#/studio"', "brush", "Customise this app", "Logo and app icon, name, colour, sample details")}</div>
+      <h3>Banking</h3><div class="list">${it('data-go="#/txns"', "list", "Transactions", "Search all your sample transactions")}${it('data-go="#/cards"', "card", "Cards", "Lock or unlock your sample cards")}</div>
+      <h3>App</h3><div class="list">${isStandalone() ? "" : it('data-act="install"', "dl", "Install " + esc(S.brand.name), "Add it to your home screen")}${it('data-act="about"', "info", "About", "Bank Studio v" + VER)}</div>
+      <p class="tiny muted" style="text-align:center;margin-top:20px">Bank Studio v${VER} · a template for studying banking-app design · sample data only, stored on this device, never sent anywhere · <a href="../../" style="color:inherit">Apps Studio</a></p>`;
+  }
+
+  /* ---------- send / pay flows ---------- */
+  function vSend() {
+    if (!flow || flow.kind !== "send") flow = { kind: "send", step: "to", from: arg && acct(arg) ? arg : S.accounts[0]?.id, to: null, amt: "", note: "" };
+    const F = flow, from = acct(F.from), top = t => `<div class="flowtop"><button class="iconb" data-act="fback">${I(F.step === "to" ? "x" : "back")}</button><div class="t">${t}</div></div>`;
+    if (!from) return top("Send money") + `<div class="list" style="margin-top:20px"><div class="empty">Add an account in Customise first.</div></div>`;
+    if (F.step === "to") return top("Send money") + `<h3>From</h3>${S.accounts.map(a => `<button class="pick ${a.id === F.from ? "on" : ""}" data-act="ffrom" data-v="${a.id}"><div class="av">${I("card")}</div><div class="grow"><div style="font-weight:600">${esc(a.name)}</div><div class="tiny muted num">${mask(a.no)} · ${hid(a.bal)}</div></div></button>`).join("")}
+      <h3>To</h3>${S.contacts.map(c => `<button class="pick" data-act="fto" data-v="${c.id}"><div class="av">${esc(initials(c.name))}</div><div class="grow"><div style="font-weight:600">${esc(c.name)}</div><div class="tiny muted num">${esc(c.bank)} · ${mask(c.no)}</div></div>${I("send")}</button>`).join("")}
+      <button class="pick" data-act="newto" style="color:var(--brand);font-weight:650"><div class="av" style="color:var(--brand)">${I("plus")}</div>New recipient</button>`;
+    const to = S.contacts.find(c => c.id === F.to) || F.newTo;
+    if (F.step === "amt") { const v = +F.amt || 0, over = v > from.bal;
+      return top("Amount") + `<div class="pick" style="box-shadow:none;background:transparent;padding:6px 0"><div class="av">${esc(initials(to.name))}</div><div class="grow"><div style="font-weight:600">${esc(to.name)}</div><div class="tiny muted">${esc(to.bank)} · ${mask(to.no)}</div></div></div>
+        <div class="amountbox"><div class="v num">${sym()}${F.amt || "0"}</div><div class="h ${over ? "dn" : ""}">${over ? "More than your available balance" : "Available " + hid(from.bal)}</div></div>
+        <label class="f" style="margin-top:0">Note (optional)<input id="fnote" maxlength="40" value="${esc(F.note)}" placeholder="What's it for?"></label>
+        <div class="keys">${["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫"].map(k => `<button data-act="key" data-v="${k}">${k}</button>`).join("")}</div>
+        <button class="btn pri" data-act="freview" style="margin-top:14px" ${v > 0 && !over ? "" : "disabled"}>Continue</button>`; }
+    if (F.step === "review") return top("Review") + `<div class="amountbox"><div class="h">You're sending</div><div class="v num">${money(+F.amt)}</div></div>
+      <div class="review"><div class="r"><span>To</span><span>${esc(to.name)}</span></div><div class="r"><span>Bank</span><span>${esc(to.bank)}</span></div><div class="r"><span>Account</span><span class="num">${esc(to.no)}</span></div><div class="r"><span>From</span><span>${esc(from.name)} ${mask(from.no)}</span></div><div class="r"><span>Fee</span><span>${to.bank === S.brand.name || to.bank === "My Bank" ? "Free" : money(15)}</span></div>${F.note ? `<div class="r"><span>Note</span><span>${esc(F.note)}</span></div>` : ""}</div>
+      <button class="btn pri" data-act="fpin" style="margin-top:18px">Send ${money(+F.amt)}</button><p class="tiny muted" style="text-align:center">Demo: no real money moves. This only updates the sample balance on this device.</p>`;
+    if (F.step === "done") return receipt("Money sent", F.amt, [["To", to.name], ["Account", to.no], ["From", from.name], ["Reference", F.ref], ["Date", new Date(F.at).toLocaleString()]]);
+  }
+  function vPay() {
+    if (!flow || flow.kind !== "pay" || (arg && flow.cat !== arg && flow.step === "list")) flow = { kind: "pay", step: arg ? "form" : "list", cat: arg || null, from: S.accounts[0]?.id, ref: "", amt: "" };
+    const F = flow, top = t => `<div class="flowtop"><button class="iconb" data-act="fback">${I(F.step === "list" || (F.step === "form" && arg) ? "x" : "back")}</button><div class="t">${t}</div></div>`;
+    if (!acct(F.from)) return top("Pay bills") + `<div class="list" style="margin-top:20px"><div class="empty">Add an account in Customise first.</div></div>`;
+    if (F.step === "list") return top("Pay bills") + `<h3>Billers</h3>${BILLERS.map(([id, cat, n]) => `<button class="pick" data-act="biller" data-v="${id}"><div class="av">${I(id === "mobile" ? "phone" : id === "card" ? "card" : "bill")}</div><div class="grow"><div style="font-weight:600">${n}</div><div class="tiny muted">${cat}</div></div></button>`).join("")}`;
+    const B = BILLERS.find(b => b[0] === F.cat), mob = F.cat === "mobile";
+    if (F.step === "form") return top(B[2]) + `<label class="f">Pay from<select id="pfrom">${S.accounts.map(a => `<option value="${a.id}" ${a.id === F.from ? "selected" : ""}>${esc(a.name)} · ${hid(a.bal)}</option>`).join("")}</select></label>
+      <label class="f">${mob ? "Mobile number" : "Account or reference number"}<input id="pref" inputmode="numeric" value="${esc(F.ref)}" placeholder="${mob ? "0917 123 4567" : "e.g. 1234567890"}"></label>
+      <label class="f">Amount<input id="pamt" inputmode="decimal" value="${esc(F.amt)}" placeholder="0.00"></label>
+      ${mob ? `<div class="chips" style="margin-top:12px">${[50, 100, 300, 500, 1000].map(v => `<button data-act="preset" data-v="${v}">${sym()}${v}</button>`).join("")}</div>` : ""}
+      <button class="btn pri" data-act="preview" style="margin-top:20px">Continue</button>`;
+    if (F.step === "review") return top("Review") + `<div class="amountbox"><div class="h">You're paying</div><div class="v num">${money(+F.amt)}</div></div><div class="review"><div class="r"><span>Biller</span><span>${B[2]}</span></div><div class="r"><span>${mob ? "Mobile number" : "Reference"}</span><span class="num">${esc(F.ref)}</span></div><div class="r"><span>From</span><span>${esc(acct(F.from).name)}</span></div><div class="r"><span>Fee</span><span>Free</span></div></div>
+      <button class="btn pri" data-act="fpin" style="margin-top:18px">Pay ${money(+F.amt)}</button><p class="tiny muted" style="text-align:center">Demo: nothing is really paid.</p>`;
+    if (F.step === "done") return receipt(mob ? "Load sent" : "Bill paid", F.amt, [["Biller", B[2]], [mob ? "Mobile number" : "Reference", F.ref], ["From", acct(F.from).name], ["Reference no.", F.rno], ["Date", new Date(F.at).toLocaleString()]]);
+  }
+  const receipt = (t, amt, rows) => `<div class="ok">${I("check")}</div><h2 style="text-align:center;margin:0">${t}</h2><div class="amountbox" style="padding-top:6px"><div class="v num">${money(+amt)}</div></div>
+    <div class="review">${rows.map(([a, b]) => `<div class="r"><span>${a}</span><span class="num">${esc(b)}</span></div>`).join("")}</div>
+    <button class="btn" data-act="share" style="margin-top:16px">Share receipt</button><button class="btn pri" data-act="fdone" style="margin-top:10px">Done</button>`;
+  function vQr() {
+    return `<div class="flowtop"><button class="iconb" data-act="back">${I("x")}</button><div class="t">Scan QR</div></div><div class="qrbox"><div class="scan"></div>Point the camera at a QR code<br><br>(simulated: no camera is used)</div>
+      <button class="btn pri" data-act="fakeqr" style="margin-top:26px">Use a sample QR</button><p class="tiny muted" style="text-align:center;margin-top:10px">It opens Send money with a sample recipient.</p>`;
+  }
+
+  /* ---------- customise (studio) ---------- */
+  const SW = ["#2f5bea", "#0f766e", "#c2410c", "#be123c", "#7c3aed", "#0369a1", "#15803d", "#b45309", "#1f2937", "#db2777"];
+  function vStudio() {
+    const b = S.brand;
+    const accRows = S.accounts.map(a => `<div class="ed"><div class="grow"><div style="font-weight:600">${esc(a.name)}</div><div class="tiny muted num">${esc(a.type)} · ${esc(a.no)} · ${money(a.bal)}</div></div><button class="btn" style="width:auto;height:36px;padding:0 14px" data-act="editacct" data-v="${a.id}">Edit</button></div>`).join("");
+    const cardRows = S.cards.map(c => `<div class="ed"><div class="grow"><div style="font-weight:600">${esc(c.name)}</div><div class="tiny muted num">${esc(c.kind)} · •••• ${esc(c.last4)}</div></div><button class="btn" style="width:auto;height:36px;padding:0 14px" data-act="editcard" data-v="${c.id}">Edit</button></div>`).join("");
+    const conRows = S.contacts.map(c => `<div class="ed"><div class="grow"><div style="font-weight:600">${esc(c.name)}</div><div class="tiny muted num">${esc(c.bank)} · ${esc(c.no)}</div></div><button class="btn" style="width:auto;height:36px;padding:0 14px" data-act="editcon" data-v="${c.id}">Edit</button></div>`).join("");
+    return `<div class="flowtop"><button class="iconb" data-act="back">${I("back")}</button><div class="t">Customise</div></div>
+      <h3>Logo and app icon</h3><div class="iconprev">${logo("big")}<div class="grow"><div style="font-weight:650">${b.icon ? "Your icon" : "No icon yet"}</div><div class="tiny muted">Used as the logo inside the app and as the home-screen icon when installed. A square image of 512 × 512 or larger works best.</div></div></div>
+      <div class="row" style="margin-top:10px;gap:10px"><label class="btn pri" style="cursor:pointer">${I("plus")} ${b.icon ? "Change icon" : "Upload icon"}<input type="file" id="iconfile" accept="image/*" hidden></label>${b.icon ? `<button class="btn danger" data-act="rmicon" style="width:auto;padding:0 18px">Remove</button>` : ""}</div>
+      ${b.icon ? `<label class="f">Fit<div class="seg" style="margin-top:6px"><button data-act="fit" data-v="cover" class="${b.iconFit === "cover" ? "on" : ""}">Fill the square</button><button data-act="fit" data-v="contain" class="${b.iconFit === "contain" ? "on" : ""}">Fit inside</button></div></label>
+        ${b.iconFit === "contain" ? `<label class="f">Background behind the logo<div class="sw"><input type="color" id="iconbg" value="${esc(b.iconBg)}" aria-label="Icon background"></div></label>` : ""}` : ""}
+      <h3>Name and look</h3><div class="list" style="padding:4px 14px 14px">
+        <label class="f">Bank or app name<input id="bname" maxlength="24" value="${esc(b.name)}"></label>
+        <label class="f">Brand colour</label><div class="sw">${SW.map(c => `<button data-act="color" data-v="${c}" style="background:${c}" class="${b.color === c ? "on" : ""}" aria-label="${c}"></button>`).join("")}<input type="color" id="bcolor" value="${esc(b.color)}" aria-label="Custom colour"></div>
+        <label class="f">Theme<div class="seg" style="margin-top:6px"><button data-act="theme" data-v="light" class="${b.theme === "light" ? "on" : ""}">Light</button><button data-act="theme" data-v="dark" class="${b.theme === "dark" ? "on" : ""}">Dark</button></div></label>
+        <label class="f">Currency<select id="bcur">${Object.keys(CUR).map(k => `<option ${b.cur === k ? "selected" : ""}>${k}</option>`).join("")}</select></label></div>
+      <h3>Profile</h3><div class="list" style="padding:4px 14px 14px"><div class="row" style="gap:10px"><label class="f grow">First name<input id="ufirst" maxlength="20" value="${esc(S.user.first)}"></label><label class="f grow">Last name<input id="ulast" maxlength="24" value="${esc(S.user.last)}"></label></div>
+        <div class="ed" style="margin-top:8px"><span class="grow">Show the PIN screen when the app opens</span><button class="toggle ${S.lockOn ? "on" : ""}" data-act="locktog" aria-label="PIN screen"></button></div></div>
+      <h3>Accounts <button data-act="editacct">Add</button></h3><div class="list">${accRows || `<div class="empty">No accounts.</div>`}</div>
+      <h3>Cards <button data-act="editcard">Add</button></h3><div class="list">${cardRows || `<div class="empty">No cards.</div>`}</div>
+      <h3>Saved recipients <button data-act="editcon">Add</button></h3><div class="list">${conRows || `<div class="empty">No recipients.</div>`}</div>
+      <h3>Daily updates <button data-act="editupd">Add</button></h3><div class="list">${(S.updates || []).map(u => `<div class="ed"><div class="grow"><div style="font-weight:600">${esc(u.title)}</div><div class="tiny muted">${u.isNew ? "New · " : ""}${esc(u.sub)}</div></div><button class="btn" style="width:auto;height:36px;padding:0 14px" data-act="editupd" data-v="${u.id}">Edit</button></div>`).join("") || `<div class="empty">No updates (the strip is hidden).</div>`}</div>
+      <h3>Transactions <button data-act="edittx">Add</button></h3><div class="list"><div class="ed"><span class="grow">${S.txns.length} sample transactions</span></div>
+        <div class="ed"><button class="btn" data-act="gentx">Add 20 random ones</button></div><div class="ed"><button class="btn danger" data-act="cleartx">Clear all</button></div></div>
+      <h3>Data</h3><div class="list"><div class="ed"><button class="btn" data-act="export">Export this setup</button></div><div class="ed"><label class="btn" style="cursor:pointer">Import a setup<input type="file" id="imp" accept="application/json" hidden></label></div><div class="ed"><button class="btn danger" data-act="reset">Reset to the starter sample</button></div></div>
+      <p class="tiny muted" style="margin-top:14px">Changed the icon or name after installing? Remove the installed app and install it again so your phone picks up the new icon. The small "Demo" label always shows, so the app can't be mistaken for a real bank.</p>`;
+  }
+
+  /* ---------- render ---------- */
+  function parse() { const h = location.hash.replace(/^#\/?/, "").split("/"); route = h[0] || "home"; arg = h[1] ? decodeURIComponent(h[1]) : null; }
+  function render() {
+    parse(); applyTheme();
+    const V = { move: vMove, products: vProducts, home: vHome, acct: vAcct, txns: vTxns, cards: vCards, more: vMore, send: vSend, pay: vPay, qr: vQr, studio: vStudio }[route] || vHome;
+    $("#app").innerHTML = V();
+    const full = ["send", "pay", "qr", "studio", "acct"].includes(route);
+    const tab = (r, ic, t) => `<a href="#/${r === "home" ? "" : r}" class="${route === r ? "on" : ""}">${I(ic)}${t}</a>`;
+    $("#tabs").hidden = full; $("#tabs .in").innerHTML = `<div class="barw"><div class="bar"></div></div>` + tab("home", "accts", "Accounts") + tab("move", "move", "Move money") + `<span></span><a href="#/qr" class="fab" aria-label="Scan QR">${I("qr2")}</a>` + tab("products", "prod", "Products") + tab("more", "menu", "More");
+    const q = $("#q"); if (q) q.addEventListener("input", () => { txQ = q.value; const L = sorted().filter(x => (txFilter === "all" || (txFilter === "in" ? x.amt > 0 : x.amt < 0)) && (!txQ || x.desc.toLowerCase().includes(txQ.toLowerCase()))); $("#txl").innerHTML = grouped(L) || `<div class="list" style="margin-top:20px"><div class="empty">Nothing matches.</div></div>`; });
+    bindStudio();
+  }
+  function applyTheme() {
+    const b = S.brand, r = document.documentElement; r.dataset.theme = b.theme; r.style.setProperty("--brand", b.color); r.style.setProperty("--brand2", mix(b.color, "#ffffff", .35));
+    document.title = b.name; $('meta[name="theme-color"]').content = b.theme === "dark" ? "#0d1117" : "#f4f6fa"; $('meta[name="apple-mobile-web-app-title"]').content = b.name;
+  }
+  const mix = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
+  addEventListener("hashchange", () => { const nr = location.hash.replace(/^#\/?/, "").split("/")[0] || "home"; if (!["send", "pay"].includes(nr)) flow = null; render(); scrollTo(0, 0); });
+
+  /* ---------- branding: icon + install name ---------- */
+  const CUSTOM = "bank-studio-custom", BASE = new URL("./", location.href);
+  function loadImg(src) { return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; }); }
+  function drawIcon(im, size, { pad = 0, round = 0, fit = S.brand.iconFit, bg = S.brand.iconBg } = {}) {
+    const c = document.createElement("canvas"); c.width = c.height = size; const x = c.getContext("2d");
+    if (round) { x.beginPath(); x.roundRect(0, 0, size, size, size * round); x.clip(); }
+    x.fillStyle = fit === "contain" || pad ? bg : "#ffffff"; x.fillRect(0, 0, size, size);
+    const inner = size * (1 - pad * 2), s = fit === "contain" ? Math.min(inner / im.width, inner / im.height) : Math.max(inner / im.width, inner / im.height);
+    const w = im.width * s, h = im.height * s; x.save(); if (pad) { x.beginPath(); x.rect(size * pad, size * pad, inner, inner); x.clip(); } x.drawImage(im, (size - w) / 2, (size - h) / 2, w, h); x.restore();
+    return c;
+  }
+  const toBlob = c => new Promise(ok => c.toBlob(ok, "image/png"));
+  async function publishBrand() {
+    // Writes your icon and name where the service worker can serve them as this app's manifest and icons.
+    if (!("caches" in window)) return;
+    const b = S.brand, stamp = b.stamp = Date.now(), cache = await caches.open(CUSTOM);
+    const put = (p, blob, type) => cache.put(new URL(p, BASE).href, new Response(blob, { headers: { "Content-Type": type } }));
+    if (b.icon) {
+      const im = await loadImg(b.src || b.icon);
+      await put("icons/icon-192.png", await toBlob(drawIcon(im, 192)), "image/png");
+      await put("icons/icon-512.png", await toBlob(drawIcon(im, 512)), "image/png");
+      await put("icons/maskable-512.png", await toBlob(drawIcon(im, 512, { pad: .1, fit: "contain", bg: b.iconFit === "contain" ? b.iconBg : cornerColour(im) })), "image/png");
+      await put("icons/apple-touch-icon.png", await toBlob(drawIcon(im, 180)), "image/png");
+    } else for (const p of ["icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"]) await cache.delete(new URL(p, BASE).href);
+    const man = { name: b.name, short_name: b.name.slice(0, 12), description: "A banking app template (demo, sample data).", id: "./", start_url: "./", scope: "./", display: "standalone", background_color: b.theme === "dark" ? "#0d1117" : "#f4f6fa", theme_color: b.color,
+      icons: [{ src: "icons/icon-192.png?v=" + stamp, sizes: "192x192", type: "image/png" }, { src: "icons/icon-512.png?v=" + stamp, sizes: "512x512", type: "image/png" }, { src: "icons/maskable-512.png?v=" + stamp, sizes: "512x512", type: "image/png", purpose: "maskable" }] };
+    await put("manifest.webmanifest", new Blob([JSON.stringify(man)]), "application/manifest+json");
+    linkIcons(); save();
+  }
+  function linkIcons() {
+    const v = "?v=" + (S.brand.stamp || 0);
+    $('link[rel="manifest"]').href = "manifest.webmanifest" + v; $('link[rel="icon"]').href = S.brand.icon || "icons/icon-192.png"; $('link[rel="apple-touch-icon"]').href = S.brand.apple || "icons/apple-touch-icon.png" + v;
+  }
+  function cornerColour(im) { const c = document.createElement("canvas"); c.width = c.height = 4; const x = c.getContext("2d"); x.drawImage(im, 0, 0, 4, 4); const d = x.getImageData(0, 0, 1, 1).data; return "#" + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, "0")).join(""); }
+  async function setIcon(file) {
+    try {
+      const url = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(file); });
+      const im = await loadImg(url);
+      S.brand.src = drawIcon(im, 512, { fit: "contain", bg: "rgba(0,0,0,0)" }).toDataURL("image/png"); // keep a 512 copy of the original for re-fitting
+      await rebuildIcon(); toast("Icon updated"); maybeInstall();
+    } catch { toast("That image couldn't be read"); }
+  }
+  async function rebuildIcon() {
+    const im = await loadImg(S.brand.src); S.brand.icon = drawIcon(im, 256).toDataURL("image/png"); S.brand.apple = drawIcon(im, 180).toDataURL("image/png");
+    save(); render(); await publishBrand();
+  }
+
+  /* ---------- editors (sheets) ---------- */
+  function sheet(html) { closeSheet(); const d = document.createElement("div"); d.className = "back2"; d.innerHTML = `<div class="sheet">${html}</div>`; d.addEventListener("click", e => { if (e.target === d) closeSheet(); }); document.body.appendChild(d); }
+  const closeSheet = () => $$(".back2").forEach(x => x.remove());
+  let tT; const toast = m => { $$(".toast").forEach(x => x.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); clearTimeout(tT); tT = setTimeout(() => t.remove(), 2200); };
+  function acctSheet(id) { const a = S.accounts.find(x => x.id === id) || { id: "", type: "Savings", name: "", no: "", bal: 0 };
+    sheet(`<h2>${a.id ? "Edit account" : "New account"}</h2><label class="f">Type<select id="e-type">${["Savings", "Checking", "Time deposit", "Dollar savings", "Payroll", "Investment"].map(t => `<option ${a.type === t ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+      <label class="f">Nickname<input id="e-name" maxlength="28" value="${esc(a.name)}" placeholder="Everyday Savings"></label><label class="f">Account number (sample)<input id="e-no" maxlength="24" value="${esc(a.no)}" placeholder="0123 4567 89"></label><label class="f">Balance<input id="e-bal" inputmode="decimal" value="${a.bal}"></label>
+      <button class="btn pri" data-act="saveacct" data-v="${a.id}" style="margin-top:18px">Save</button>${a.id ? `<button class="btn ghost danger" data-act="delacct" data-v="${a.id}" style="margin-top:8px">Delete account</button>` : ""}`); }
+  function cardSheet(id) { const c = S.cards.find(x => x.id === id) || { id: "", kind: "Debit", name: "", last4: "", exp: "", limit: 0, used: 0 };
+    sheet(`<h2>${c.id ? "Edit card" : "New card"}</h2><label class="f">Kind<select id="c-kind"><option ${c.kind === "Debit" ? "selected" : ""}>Debit</option><option ${c.kind === "Credit" ? "selected" : ""}>Credit</option></select></label>
+      <label class="f">Card name<input id="c-name" maxlength="28" value="${esc(c.name)}" placeholder="Rewards Credit"></label><div class="row" style="gap:10px"><label class="f grow">Last 4 digits<input id="c-last4" maxlength="4" inputmode="numeric" value="${esc(c.last4)}"></label><label class="f grow">Expiry<input id="c-exp" maxlength="5" value="${esc(c.exp)}" placeholder="MM/YY"></label></div>
+      <div class="row" style="gap:10px"><label class="f grow">Credit limit<input id="c-limit" inputmode="decimal" value="${c.limit || 0}"></label><label class="f grow">Amount used<input id="c-used" inputmode="decimal" value="${c.used || 0}"></label></div>
+      <button class="btn pri" data-act="savecard" data-v="${c.id}" style="margin-top:18px">Save</button>${c.id ? `<button class="btn ghost danger" data-act="delcard" data-v="${c.id}" style="margin-top:8px">Delete card</button>` : ""}`); }
+  function conSheet(id) { const c = S.contacts.find(x => x.id === id) || { id: "", name: "", bank: "", no: "" };
+    sheet(`<h2>${c.id ? "Edit recipient" : "New recipient"}</h2><label class="f">Name<input id="k-name" maxlength="30" value="${esc(c.name)}"></label><label class="f">Bank<input id="k-bank" maxlength="30" value="${esc(c.bank)}" placeholder="${esc(S.brand.name)}"></label><label class="f">Account number (sample)<input id="k-no" maxlength="24" value="${esc(c.no)}"></label>
+      <button class="btn pri" data-act="savecon" data-v="${c.id}" style="margin-top:18px">Save</button>${c.id ? `<button class="btn ghost danger" data-act="delcon" data-v="${c.id}" style="margin-top:8px">Delete recipient</button>` : ""}`); }
+  function txSheet() {
+    const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    sheet(`<h2>New transaction</h2><label class="f">Account<select id="t-acct">${S.accounts.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join("")}</select></label>
+      <label class="f">Description<input id="t-desc" maxlength="40" placeholder="Groceries"></label><div class="row" style="gap:10px"><label class="f grow">Date<input id="t-date" type="date" value="${today}"></label><label class="f grow">Amount<input id="t-amt" inputmode="decimal" placeholder="0.00"></label></div>
+      <label class="f">Direction<div class="seg" style="margin-top:6px" id="t-dir"><button data-act="tdir" data-v="out" class="on">Money out</button><button data-act="tdir" data-v="in">Money in</button></div></label>
+      <label class="f">Category<select id="t-cat">${Object.entries(CAT).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label>
+      <label class="check small" style="display:flex;gap:10px;align-items:center;margin-top:14px"><input type="checkbox" id="t-bal" checked> Also change the account balance</label>
+      <button class="btn pri" data-act="savetx" style="margin-top:16px">Add</button>`); }
+  function pinSheet(onOk) {
+    let pin = ""; pinOk = onOk;
+    sheet(`<h2 style="text-align:center">Enter your PIN</h2><p class="small muted" style="text-align:center;margin:0">Demo: any 4 digits work. Nothing is stored or sent.</p><div class="dots" style="justify-content:center;display:flex">${"<i></i>".repeat(4)}</div>
+      <div class="keys">${["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"].map(k => k ? `<button data-act="pk" data-v="${k}">${k}</button>` : "<span></span>").join("")}</div>`);
+    pinBuf = "";
+  }
+  let pinOk = null, pinBuf = "";
+
+  /* ---------- lock screen ---------- */
+  function showLock() {
+    if (!S.lockOn || $(".lock")) return; let buf = "";
+    const d = document.createElement("div"); d.className = "lock";
+    const draw = () => d.innerHTML = `${logo()}<div class="bname" style="margin-top:14px;font-size:20px">${esc(S.brand.name)}</div><div class="muted small">Welcome back, ${esc(S.user.first)}</div><span class="demo" style="margin-top:8px">DEMO</span>
+      <div class="dots">${[0, 1, 2, 3].map(i => `<i class="${i < buf.length ? "on" : ""}"></i>`).join("")}</div><div class="tiny muted">Enter any 4 digits</div>
+      <div class="keys">${["1", "2", "3", "4", "5", "6", "7", "8", "9", "bio", "0", "⌫"].map(k => `<button data-l="${k}" aria-label="${k === "bio" ? "Use fingerprint" : k}">${k === "bio" ? I("finger") : k}</button>`).join("")}</div>`;
+    draw(); document.body.appendChild(d);
+    d.addEventListener("click", e => { const b = e.target.closest("[data-l]"); if (!b) return; const k = b.dataset.l;
+      if (k === "bio") { d.remove(); return; } if (k === "⌫") buf = buf.slice(0, -1); else if (buf.length < 4) buf += k; draw(); if (buf.length === 4) setTimeout(() => { d.remove(); setTimeout(() => maybeInstall(), 4000); }, 180); });
+  }
+
+  /* ---------- actions ---------- */
+  const num = v => { const n = parseFloat(String(v).replace(/[^0-9.\-]/g, "")); return isFinite(n) ? Math.round(n * 100) / 100 : 0; };
+  const ref = () => Array.from({ length: 12 }, () => Math.floor(Math.random() * 10)).join("");
+  document.addEventListener("click", async e => {
+    const g = e.target.closest("[data-go]"); if (g) { location.hash = g.dataset.go; return; }
+    const el = e.target.closest("[data-act]"); if (!el) return; const a = el.dataset.act, v = el.dataset.v;
+    if (a === "hide") { S.hide = !S.hide; save(); render(); }
+    else if (a === "back") history.length > 1 ? history.back() : (location.hash = "#/");
+    else if (a === "notif") toast("No new notifications");
+    else if (a === "htab") { homeTab = v; render(); }
+    else if (a === "inbox") sheet(`<h2>Updates</h2>${(S.updates || []).map(u => `<button class="pick" data-act="upd" data-v="${u.id}"><div class="grow">${u.isNew ? `<span class="tag">New</span>` : ""}<div style="font-weight:600">${esc(u.title)}</div><div class="tiny muted">${esc(u.sub)}</div></div></button>`).join("") || `<div class="empty">No updates.</div>`}`);
+    else if (a === "upd") { const u = (S.updates || []).find(x => x.id === v); if (!u) return; u.isNew = false; save(); render(); sheet(`<h2>${esc(u.title)}</h2><p class="small">${esc(u.sub)}.</p><p class="tiny muted">Sample update. Edit these in More → Customise → Daily updates.</p><button class="btn pri" data-act="closesheet" style="margin-top:10px">OK</button>`); }
+    else if (a === "closesheet") closeSheet();
+    else if (a === "prod") toast(v + ": sample product");
+    else if (a === "editupd") { const u = (S.updates || []).find(x => x.id === v) || { id: "", title: "", sub: "", isNew: true }; sheet(`<h2>${u.id ? "Edit update" : "New update"}</h2><label class="f">Title<input id="u-title" maxlength="70" value="${esc(u.title)}"></label><label class="f">Subtitle<input id="u-sub" maxlength="60" value="${esc(u.sub)}"></label><label class="check small" style="display:flex;gap:10px;align-items:center;margin-top:14px"><input type="checkbox" id="u-new" ${u.isNew ? "checked" : ""}> Show the "New" tag</label><button class="btn pri" data-act="saveupd" data-v="${u.id}" style="margin-top:16px">Save</button>${u.id ? `<button class="btn ghost danger" data-act="delupd" data-v="${u.id}" style="margin-top:8px">Delete update</button>` : ""}`); }
+    else if (a === "saveupd") { const o = { title: $("#u-title").value.trim(), sub: $("#u-sub").value.trim(), isNew: $("#u-new").checked }; if (!o.title) { toast("Add a title"); return; } S.updates = S.updates || []; if (v) Object.assign(S.updates.find(x => x.id === v), o); else S.updates.unshift({ id: uid(), ...o }); save(); closeSheet(); render(); }
+    else if (a === "delupd") { S.updates = S.updates.filter(x => x.id !== v); save(); closeSheet(); render(); }
+    else if (a === "copy") { try { await navigator.clipboard.writeText(v); toast("Account number copied"); } catch { toast(v); } }
+    else if (a === "txf") { txFilter = v; render(); }
+    else if (a === "txinfo") { const x = S.txns.find(t => t.id === v); if (x) sheet(`<div class="ok" style="background:var(--card2);color:var(--ink2)">${I(x.amt > 0 ? "dl" : "send")}</div><h2 style="text-align:center;margin:0">${esc(x.desc)}</h2><div class="amountbox" style="padding-top:4px"><div class="v num ${x.amt > 0 ? "up" : ""}" style="font-size:34px">${money(x.amt, true)}</div></div><div class="review"><div class="r"><span>Date</span><span>${new Date(x.t).toLocaleString()}</span></div><div class="r"><span>Account</span><span>${esc(acct(x.acct)?.name || "")}</span></div><div class="r"><span>Category</span><span>${CAT[x.cat] || "Other"}</span></div><div class="r"><span>Status</span><span class="up">Completed</span></div></div><button class="btn ghost danger" data-act="deltx" data-v="${x.id}" style="margin-top:10px">Delete (sample data)</button>`); }
+    else if (a === "deltx") { S.txns = S.txns.filter(t => t.id !== v); save(); closeSheet(); render(); }
+    else if (a === "cardlock") { const c = S.cards.find(x => x.id === v); c.locked = !c.locked; save(); render(); toast(c.locked ? "Card locked" : "Card unlocked"); }
+    // send flow
+    else if (a === "fback") { const F = flow; const order = F.kind === "send" ? ["to", "amt", "review"] : ["list", "form", "review"]; const i = order.indexOf(F.step); if (i <= 0 || (F.kind === "pay" && F.step === "form" && arg)) { flow = null; history.length > 1 ? history.back() : (location.hash = "#/"); } else { F.step = order[i - 1]; render(); } }
+    else if (a === "ffrom") { flow.from = v; render(); }
+    else if (a === "fto") { flow.to = v; flow.newTo = null; flow.step = "amt"; render(); }
+    else if (a === "newto") sheet(`<h2>New recipient</h2><label class="f">Name<input id="n-name" maxlength="30"></label><label class="f">Bank<input id="n-bank" maxlength="30" value="${esc(S.brand.name)}"></label><label class="f">Account number<input id="n-no" maxlength="24" inputmode="numeric"></label><label class="check small" style="display:flex;gap:10px;align-items:center;margin-top:14px"><input type="checkbox" id="n-save" checked> Save to my recipients</label><button class="btn pri" data-act="newtook" style="margin-top:16px">Continue</button>`);
+    else if (a === "newtook") { const c = { id: uid(), name: $("#n-name").value.trim(), bank: $("#n-bank").value.trim() || "Other bank", no: $("#n-no").value.trim() }; if (!c.name || !c.no) { toast("Add a name and account number"); return; } if ($("#n-save").checked) { S.contacts.push(c); save(); flow.to = c.id; } else { flow.newTo = c; flow.to = null; } closeSheet(); flow.step = "amt"; render(); }
+    else if (a === "key") { const F = flow; F.note = $("#fnote")?.value || F.note; if (v === "⌫") F.amt = F.amt.slice(0, -1); else if (v === ".") { if (!F.amt.includes(".")) F.amt = (F.amt || "0") + "."; } else if (!/\.\d\d$/.test(F.amt) && F.amt.replace(".", "").length < 9) F.amt = (F.amt === "0" ? "" : F.amt) + v; render(); }
+    else if (a === "freview") { flow.note = $("#fnote").value.trim(); flow.step = "review"; render(); }
+    else if (a === "fpin") pinSheet(() => {
+      const F = flow; F.at = Date.now();
+      if (F.kind === "send") { const to = S.contacts.find(c => c.id === F.to) || F.newTo, fee = to.bank === S.brand.name || to.bank === "My Bank" ? 0 : 15, from = acct(F.from); from.bal = Math.round((from.bal - +F.amt - fee) * 100) / 100; F.ref = ref();
+        S.txns.push({ id: uid(), t: F.at, acct: F.from, desc: "Transfer to " + to.name, cat: "transfer", amt: -+F.amt }); if (fee) S.txns.push({ id: uid(), t: F.at + 1, acct: F.from, desc: "Transfer fee", cat: "other", amt: -fee });
+        const mine = S.accounts.find(x => x.no.replace(/\s/g, "") === to.no.replace(/\s/g, "")); if (mine) { mine.bal = Math.round((mine.bal + +F.amt) * 100) / 100; S.txns.push({ id: uid(), t: F.at + 2, acct: mine.id, desc: "Transfer from " + from.name, cat: "in", amt: +F.amt }); } }
+      else { const B = BILLERS.find(b => b[0] === F.cat), from = acct(F.from); from.bal = Math.round((from.bal - +F.amt) * 100) / 100; F.rno = ref(); S.txns.push({ id: uid(), t: F.at, acct: F.from, desc: B[2] + (F.cat === "mobile" ? "" : " bill"), cat: "bills", amt: -+F.amt });
+        if (F.cat === "card") { const cc = S.cards.find(c => c.kind === "Credit"); if (cc) cc.used = Math.max(0, Math.round(((cc.used || 0) - +F.amt) * 100) / 100); } }
+      F.step = "done"; save(); render(); })
+    else if (a === "pk") { if (v === "⌫") pinBuf = pinBuf.slice(0, -1); else if (pinBuf.length < 4) pinBuf += v; $$(".sheet .dots i").forEach((d, i) => d.classList.toggle("on", i < pinBuf.length)); if (pinBuf.length === 4) setTimeout(() => { closeSheet(); pinOk && pinOk(); }, 200); }
+    else if (a === "fdone") { flow = null; location.hash = "#/"; }
+    else if (a === "share") { const txt = $$(".review .r").map(r => r.innerText.replace("\n", ": ")).join("\n"); const t = `${S.brand.name} receipt (demo)\n${$(".amountbox .v").innerText}\n${txt}`; if (navigator.share) navigator.share({ text: t }).catch(() => {}); else { try { await navigator.clipboard.writeText(t); toast("Receipt copied"); } catch {} } }
+    else if (a === "biller") { flow.cat = v; flow.step = "form"; render(); }
+    else if (a === "preset") { $("#pamt").value = v; }
+    else if (a === "preview") { const F = flow; F.from = $("#pfrom").value; F.ref = $("#pref").value.trim(); F.amt = String(num($("#pamt").value)); if (!F.ref) { toast(F.cat === "mobile" ? "Add a mobile number" : "Add a reference number"); return; } if (!(+F.amt > 0)) { toast("Add an amount"); return; } if (+F.amt > acct(F.from).bal) { toast("More than your available balance"); return; } F.step = "review"; render(); }
+    else if (a === "fakeqr") { let c = S.contacts[0]; if (!c) { c = { id: uid(), name: "Sample Store", bank: S.brand.name, no: "7777 8888 99" }; S.contacts.push(c); save(); } location.hash = "#/send"; setTimeout(() => { flow.to = c.id; flow.step = "amt"; render(); }, 0); }
+    // studio
+    else if (a === "rmicon") { S.brand.icon = S.brand.src = S.brand.apple = null; save(); render(); publishBrand(); toast("Icon removed"); }
+    else if (a === "fit") { S.brand.iconFit = v; await rebuildIcon(); }
+    else if (a === "color") { S.brand.color = v; save(); render(); publishBrand(); }
+    else if (a === "theme") { S.brand.theme = v; save(); render(); publishBrand(); }
+    else if (a === "locktog") { S.lockOn = !S.lockOn; save(); render(); }
+    else if (a === "editacct") acctSheet(v); else if (a === "editcard") cardSheet(v); else if (a === "editcon") conSheet(v); else if (a === "edittx") { if (!S.accounts.length) { toast("Add an account first"); return; } txSheet(); }
+    else if (a === "saveacct") { const o = { type: $("#e-type").value, name: $("#e-name").value.trim() || $("#e-type").value, no: $("#e-no").value.trim() || "0000 0000 00", bal: num($("#e-bal").value) }; if (v) Object.assign(S.accounts.find(x => x.id === v), o); else S.accounts.push({ id: uid(), ...o }); save(); closeSheet(); render(); }
+    else if (a === "delacct") { if (!confirm("Delete this account and its transactions?")) return; S.accounts = S.accounts.filter(x => x.id !== v); S.txns = S.txns.filter(t => t.acct !== v); save(); closeSheet(); render(); }
+    else if (a === "savecard") { const o = { kind: $("#c-kind").value, name: $("#c-name").value.trim() || $("#c-kind").value + " card", last4: ($("#c-last4").value.replace(/\D/g, "") + "0000").slice(0, 4), exp: $("#c-exp").value.trim() || "12/30", limit: num($("#c-limit").value), used: num($("#c-used").value) }; if (v) Object.assign(S.cards.find(x => x.id === v), o); else S.cards.push({ id: uid(), locked: false, ...o }); save(); closeSheet(); render(); }
+    else if (a === "delcard") { S.cards = S.cards.filter(x => x.id !== v); save(); closeSheet(); render(); }
+    else if (a === "savecon") { const o = { name: $("#k-name").value.trim(), bank: $("#k-bank").value.trim() || S.brand.name, no: $("#k-no").value.trim() }; if (!o.name) { toast("Add a name"); return; } if (v) Object.assign(S.contacts.find(x => x.id === v), o); else S.contacts.push({ id: uid(), ...o }); save(); closeSheet(); render(); }
+    else if (a === "delcon") { S.contacts = S.contacts.filter(x => x.id !== v); save(); closeSheet(); render(); }
+    else if (a === "tdir") { $$("#t-dir button").forEach(b => b.classList.toggle("on", b === el)); }
+    else if (a === "savetx") { const amt = Math.abs(num($("#t-amt").value)), out = $("#t-dir .on").dataset.v === "out", desc = $("#t-desc").value.trim(); if (!desc || !amt) { toast("Add a description and amount"); return; }
+      const [y, m, d] = $("#t-date").value.split("-").map(Number), t = new Date(y, m - 1, d, new Date().getHours(), new Date().getMinutes()).getTime(), id = $("#t-acct").value, cat = out && $("#t-cat").value === "in" ? "other" : !out ? "in" : $("#t-cat").value;
+      S.txns.push({ id: uid(), t, acct: id, desc, cat, amt: out ? -amt : amt }); if ($("#t-bal").checked) { const ac = acct(id); ac.bal = Math.round((ac.bal + (out ? -amt : amt)) * 100) / 100; } save(); closeSheet(); render(); toast("Added"); }
+    else if (a === "gentx") { if (!S.accounts.length) { toast("Add an account first"); return; } const T = [["Coffee shop", "food", 120, 260], ["Groceries", "shop", 800, 4200], ["Restaurant", "food", 450, 2500], ["Rideshare", "travel", 120, 480], ["Online shopping", "shop", 300, 3500], ["ATM withdrawal", "cash", 1000, 5000], ["Pharmacy", "shop", 150, 900], ["Transfer from Paolo Cruz", "in", 500, 3000], ["Cashback", "in", 20, 200], ["Movie tickets", "food", 300, 800]];
+      for (let i = 0; i < 20; i++) { const [desc, cat, lo, hi] = T[Math.floor(Math.random() * T.length)], amt = Math.round((lo + Math.random() * (hi - lo)) * 100) / 100; S.txns.push({ id: uid(), t: Date.now() - Math.floor(Math.random() * 45 * DAY), acct: S.accounts[Math.floor(Math.random() * S.accounts.length)].id, desc, cat, amt: cat === "in" ? amt : -amt }); }
+      save(); render(); toast("20 transactions added"); }
+    else if (a === "cleartx") { if (confirm("Clear all sample transactions?")) { S.txns = []; save(); render(); } }
+    else if (a === "export") { const blob = new Blob([JSON.stringify({ app: "bank-studio", ...S })], { type: "application/json" }), u = URL.createObjectURL(blob), l = document.createElement("a"); l.href = u; l.download = "bank-studio-setup.json"; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
+    else if (a === "reset") { if (!confirm("Reset everything to the starter sample? Your icon and name will be removed too.")) return; S = sample(); save(); await publishBrand(); render(); toast("Reset"); }
+    else if (a === "about") sheet(`<h2>About</h2><p class="small">Bank Studio is a template for studying how banking apps are designed: balance cards, quick actions, transaction lists, transfer and bill-payment flows, PIN screens and receipts.</p><p class="small">Everything is sample data you enter. It stays in this browser and is never sent anywhere. No real money, accounts or banks are involved, and the "Demo" label is always shown.</p><p class="tiny muted">Bank Studio v${VER}</p>`);
+    else if (a === "install") showInstall(true);
+    else if (a === "doinstall") { if (deferred) { deferred.prompt(); const r = await deferred.userChoice.catch(() => null); deferred = null; closeSheet(); if (r && r.outcome === "accepted") toast("Installing…"); } }
+    else if (a === "notnow") { try { localStorage.setItem("bank-studio-install-snooze", Date.now()); } catch {} closeSheet(); }
+    else if (a === "copylink") { try { await navigator.clipboard.writeText(location.href.split("#")[0]); toast("Link copied"); } catch {} }
+  });
+  function bindStudio() {
+    const f = $("#iconfile"); if (f) f.addEventListener("change", () => f.files[0] && setIcon(f.files[0]));
+    const on = (id, fn, ev = "change") => { const x = $(id); if (x) x.addEventListener(ev, fn); };
+    on("#bname", e => { S.brand.name = e.target.value.trim() || "My Bank"; save(); applyTheme(); $$(".bname").forEach(b => b.textContent = S.brand.name); publishBrand(); });
+    on("#bcolor", e => { S.brand.color = e.target.value; save(); render(); publishBrand(); });
+    on("#iconbg", e => { S.brand.iconBg = e.target.value; rebuildIcon(); });
+    on("#bcur", e => { S.brand.cur = e.target.value; save(); render(); });
+    on("#ufirst", e => { S.user.first = e.target.value.trim() || "Alex"; save(); });
+    on("#ulast", e => { S.user.last = e.target.value.trim(); save(); });
+    on("#imp", async e => { const file = e.target.files[0]; if (!file) return; try { const d = JSON.parse(await file.text()); if (d.app !== "bank-studio" || !d.accounts) throw 0; delete d.app; S = d; save(); await publishBrand(); render(); toast("Setup imported"); } catch { toast("That isn't a Bank Studio setup"); } });
+  }
+
+  /* ---------- install prompt ---------- */
+  let deferred = null; const UA = navigator.userAgent, isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), isAndroid = /android/i.test(UA), inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|LinkedInApp|TikTok|musical_ly|Snapchat|Pinterest|GSA\//i.test(UA), iosBrowser = /CriOS/.test(UA) ? "Chrome" : /EdgiOS/.test(UA) ? "Edge" : /FxiOS/.test(UA) ? "Firefox" : "";
+  const SI = { share: `<svg class="ic2" viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>`, add: `<svg class="ic2" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>` };
+  const installBody = () => deferred ? `<button class="btn pri" data-act="doinstall">Install ${esc(S.brand.name)}</button>`
+    : inApp ? `<p class="small">You're inside another app's browser, which can't install apps. Open the menu and choose <b>Open in ${isIOS ? "Safari" : "browser"}</b>.</p><button class="btn" data-act="copylink">Copy the link</button>`
+    : isIOS && iosBrowser ? `<ol class="isteps small"><li>Tap <b>Share</b> ${SI.share} in ${iosBrowser}'s address bar.</li><li>Tap <b>Add to Home Screen</b> ${SI.add} (you may need <b>More</b>).</li><li>Tap <b>Add</b>.</li></ol>`
+    : isIOS ? `<ol class="isteps small"><li>Tap <b>Share</b> ${SI.share} at the bottom of Safari.</li><li>Scroll down and tap <b>Add to Home Screen</b> ${SI.add}.</li><li>Tap <b>Add</b>.</li></ol>`
+    : isAndroid ? `<ol class="isteps small"><li>Tap the <b>⋮</b> menu in Chrome.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>`
+    : `<ol class="isteps small"><li>Use the install icon in the address bar, or the browser menu's <b>Install</b>.</li></ol>`;
+  function showInstall(force) {
+    if (isStandalone() || (!force && ($(".back2") || $(".lock")))) return; if (!force) { try { if (Date.now() - (+localStorage.getItem("bank-studio-install-snooze") || 0) < 5 * DAY) return; } catch {} }
+    sheet(`<div class="row" style="gap:14px">${logo("big")}<div><h2 style="margin:0">Install ${esc(S.brand.name)}</h2><p class="small muted" style="margin:0">Opens full screen from your home screen${S.brand.icon ? ", with your icon" : ""}.</p></div></div>${S.brand.icon ? "" : `<p class="small muted" style="margin:12px 0 0">Tip: upload your icon first (More → Customise), so it's used on the home screen.</p>`}<div id="ib" style="margin-top:14px">${installBody()}</div><button class="btn ghost" data-act="notnow" style="margin-top:8px">Not now</button>`);
+    const lg = $(".sheet .logo"); if (lg) { lg.style.width = lg.style.height = "56px"; lg.style.borderRadius = "14px"; }
+  }
+  const maybeInstall = () => setTimeout(() => showInstall(false), 1500);
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; const b = $("#ib"); if (b) b.innerHTML = installBody(); });
+  addEventListener("appinstalled", () => { closeSheet(); toast("Installed"); });
+
+  /* ---------- start ---------- */
+  render(); linkIcons(); showLock(); if (!S.lockOn) setTimeout(() => showInstall(false), 6000);
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => { if (S.brand.stamp) publishBrand(); }).catch(() => {});
+  </script>
+</body>
+</html>
