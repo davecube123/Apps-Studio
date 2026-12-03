@@ -28,7 +28,7 @@ function port(A, o) {
   const val = t => cash + sleeve * px(A[0], t) + Object.entries(pos).reduce((s, [k, p]) => s + p.qty * px(A.find(a => a.sym === k), t), 0);
   const px = (a, t) => { const i = a.idx.get(t); if (i != null) return a.D[i].c; let lo = 0, hi = a.D.length - 1, b = 0; while (lo <= hi) { const m = (lo + hi) >> 1; if (a.D[m].t <= t) { b = m; lo = m + 1; } else hi = m - 1; } return a.D[b].c; };
   const close = (a, x, t) => { const p = pos[a.sym], pr = p.qty * x * (1 - fee); cash += pr; trades.push({ sym: a.sym, in: p.t, out: t, r: (pr - p.cost) / p.riskAmt }); delete pos[a.sym]; };
-  const riskPct = (a, gap) => { if (!o.anti?.includes(a.sym)) return Math.min((o.fixed || 1) + (gap >= .02 ? .5 : 0), Math.max(2, (o.fixed || 1) + .5)); const T = trades.filter(x => x.sym === a.sym); let st = 0; for (let j = T.length - 1; j >= 0 && T[j].r > 0; j--) st++; return Math.min(1 + st * .5 + (gap >= .02 ? .5 : 0), 2); };
+  const riskPct = (a, gap) => { if (!o.anti?.includes(a.sym)) return Math.min((o.fixed || 1) + (gap >= .02 ? .5 : 0), Math.max(2, (o.fixed || 1) + .5)); const T = trades.filter(x => x.sym === a.sym); let st = 0; for (let j = T.length - 1; j >= 0 && T[j].r > 0; j--) st++; const k = o.scale || 1; return Math.min((1 + st * .5 + (gap >= .02 ? .5 : 0)) * k, 2 * k); };
   for (const t of days) {
     for (const a of A) {
       const i = a.idx.get(t); if (i == null || i < 201) continue; const d = a.D[i], P = pend[a.sym];
@@ -76,11 +76,14 @@ const V = [
   ["BTC+ETH bot + BTC trend sleeve (15%, 40%)", [B, E], { anti: ["BTCUSDT"], sleeve: { vt: .15, cap: .4 } }],
 ];
 V.length = 0; V.push(
-  ["4 markets, fixed 1% everywhere", [B, E, S, X], { anti: [] }],
-  ["4 markets, anti on BTC only", [B, E, S, X], { anti: ["BTCUSDT"] }],
-  ["4 markets, anti on all four", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"] }],
-  ["4 markets, anti on BTC + SOL + XRP", [B, E, S, X], { anti: ["BTCUSDT", "SOLUSDT", "XRPUSDT"] }],
-  ["4 markets, fixed 1.5% everywhere", [B, E, S, X], { anti: [], fixed: 1.5 }]);
+  ["4 mkts anti, risk x1 (1%..2%)", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 1 }],
+  ["4 mkts anti, risk x1.5 (1.5%..3.0%)", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 1.5 }],
+  ["4 mkts anti, risk x2 (2%..4%)", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2 }],
+  ["4 mkts anti, risk x3 (3%..6%)", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 3 }],
+  ["4 mkts anti, risk x4 (4%..8%)", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 4 }],
+  ["4 mkts anti, risk x6 (6%..12%)", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 6 }],
+  ["4 mkts anti, risk x8 (8%..16%)", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 8 }],
+  ["4 mkts anti, risk x12 (12%..24%)", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 12 }]);
 const R = V.map(([n, a, o]) => [n, port(a, o)]);
 for (const [lbl, a, b] of [["WHOLE (from 2018-03)", Date.parse("2018-03-06"), Infinity], ["2018-03 to 2022", Date.parse("2018-03-06"), Date.parse("2023-01-01")], ["OUT OF SAMPLE (2023 on)", Date.parse("2023-01-01"), Infinity]]) {
   console.log(`\n-- DIVERSIFICATION · ${lbl} --`); R.forEach(([n, r]) => console.log(row(n, stats(r.curve, r.trades, a, b))));
