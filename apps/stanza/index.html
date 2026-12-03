@@ -90,7 +90,7 @@
 <script>
 (() => {
   "use strict";
-  const VER = "2", KEY = "stanza";
+  const VER = "3", KEY = "stanza";
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   let S; try { S = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { S = {}; }
