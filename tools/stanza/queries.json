@@ -1,70 +1,44 @@
 [
  {
-  "id": "annabel-lee",
-  "page": "The Works of the Late Edgar Allan Poe (1859)/Volume 2/Annabel Lee",
-  "to": "By the sea.",
-  "wiki": "en",
-  "from": "It was many and many"
- },
- {
-  "id": "the-voice",
-  "search": "\"Woman much missed\" Hardy",
-  "wiki": "en"
- },
- {
   "id": "she-dwelt-among",
-  "page": "Lyrical Ballads (1800)/Volume 2/Song",
+  "page": "Poems (Wordsworth, 1815)/Volume 1/She dwelt among the untrodden ways",
   "to": "difference to me!",
   "wiki": "en",
   "from": "She dwelt"
  },
  {
-  "id": "to-autumn",
-  "page": "Keats; poems published in 1820/To Autumn",
-  "to": "in the skies.",
-  "wiki": "en",
-  "from": "Season of mists"
- },
- {
-  "id": "lake-isle-of-innisfree",
-  "page": "The Lake Isle of Innisfree",
-  "to": "heart's core.",
-  "wiki": "en",
-  "from": "I will arise"
- },
- {
   "id": "my-heart-leaps-up",
-  "page": "Poems, in Two Volumes (Wordsworth, 1807)/Volume 2/'My heart leaps up when I behold'",
+  "page": "Poems (Wordsworth, 1815)/Volume 1/My heart leaps up",
   "to": "natural piety.",
   "wiki": "en",
   "from": "My heart leaps up"
+ },
+ {
+  "id": "to-autumn",
+  "page": "The complete poetical works and letters of John Keats/To Autumn",
+  "to": "in the skies.",
+  "wiki": "en",
+  "from": "Season of mists"
  },
  {
   "id": "pippas-song",
   "page": "Pippa Passes/I",
   "to": "with the world!",
   "wiki": "en",
-  "from": "The year's at the spring"
- },
- {
-  "id": "psalm-23",
-  "page": "Bible (King James)/Psalms",
-  "to": "for ever.",
-  "wiki": "en",
-  "from": "The LORD is my shepherd"
- },
- {
-  "id": "since-theres-no-help",
-  "search": "Since there's no help Drayton Idea sonnet LXI",
-  "to": "yet recover.",
-  "wiki": "en",
-  "from": "Since there's no help"
+  "from": "year\u2019s at the spring"
  },
  {
   "id": "tears-idle-tears",
   "page": "The Princess; a medley/Canto 4",
-  "to": "no more.",
+  "to": "Death in Life, the days that are no more.",
   "wiki": "en",
   "from": "Tears, idle tears"
+ },
+ {
+  "id": "the-voice",
+  "search": "Satires of Circumstance Hardy The Voice",
+  "to": "north-wind blowing.",
+  "wiki": "en",
+  "from": "Woman much missed"
  }
 ]
