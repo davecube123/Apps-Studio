@@ -79,4 +79,5 @@ const R = V.map(([n, a, o]) => [n, port(a, o)]);
 for (const [lbl, a, b] of [["WHOLE (from 2018-03)", Date.parse("2018-03-06"), Infinity], ["2018-03 to 2022", Date.parse("2018-03-06"), Date.parse("2023-01-01")], ["OUT OF SAMPLE (2023 on)", Date.parse("2023-01-01"), Infinity]]) {
   console.log(`\n-- DIVERSIFICATION · ${lbl} --`); R.forEach(([n, r]) => console.log(row(n, stats(r.curve, r.trades, a, b))));
 }
-console.log("\nNote: SOL starts trading Aug 2020, so it only joins from 2021. Coins.ph lists BTC, ETH, SOL and XRP against PHP.");
+console.log("\nNote: SOL starts trading Aug 2020, so it only joins from 2021.");
+for (const s of ["BTCPHP", "ETHPHP", "SOLPHP", "XRPPHP"]) { try { const r = await fetch(`https://api.pro.coins.ph/openapi/v1/exchangeInfo?symbol=${s}`), j = await r.json(), x = (j.symbols || [])[0]; const k = await (await fetch(`https://api.pro.coins.ph/openapi/quote/v1/ticker/24hr?symbol=${s}`)).json(); console.log(`COINS.PH ${s}: ${x ? x.status : "not listed (" + r.status + ")"} · 24h volume ₱${Math.round(+k.quoteVolume || 0).toLocaleString("en-US")}`); } catch (e) { console.log(`COINS.PH ${s}: error ${e.message}`); } }
