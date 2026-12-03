@@ -58,6 +58,12 @@
   details.depth { margin-top: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 4px 16px; }
   details.depth summary { list-style: none; cursor: pointer; padding: 12px 0; font-weight: 700; color: var(--ink2); } details.depth summary::-webkit-details-marker { display: none; }
   details.depth p { font: 400 16.5px/1.7 var(--read); color: var(--ink2); }
+  .words .gt { font: 700 11px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--rose); margin-top: 18px; }
+  .words .wl { padding: 11px 0; border-top: 1px solid var(--line); } .words .wt { font: 17px/1.45 var(--read); color: var(--ink); margin-bottom: 7px; }
+  .wm { display: inline-flex; gap: 6px; } .wm button { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card2); font: 600 13px var(--sans); color: var(--ink2); }
+  .wm button.on.y { background: #3f7356; border-color: #3f7356; color: #fff; } .wm button.on.m { background: #7d6730; border-color: #7d6730; color: #fff; } .wm button.on.n { background: #7d3a40; border-color: #7d3a40; color: #fff; }
+  .words.onlyyes .wl:not([data-m="y"]), .words.onlyyes .wnote, .words.onlyyes .wadd { display: none; }
+  .words .wadd input { flex: 1; min-width: 0; font: 16px var(--sans); color: var(--ink); background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
   ul.practice { list-style: none; padding: 0; margin: 0; } ul.practice li { position: relative; padding: 10px 0 10px 26px; border-top: 1px solid var(--line); color: var(--ink); }
   ul.practice li:first-child { border-top: 0; } ul.practice li::before { content: "✦"; position: absolute; left: 2px; top: 10px; color: var(--gold); font-size: 13px; }
   .shadow { border-left: 3px solid #6a789e; padding: 4px 0 4px 14px; color: var(--ink2); margin-top: 10px; font-size: 16px; }
@@ -123,7 +129,7 @@
 <script>
 (() => {
   "use strict";
-  const VER = "20";
+  const VER = "21";
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const paras = s => String(s || "").split(/\n\s*\n|\n/).filter(x => x.trim()).map(x => `<p>${esc(x.trim())}</p>`).join("");
@@ -173,6 +179,24 @@
         : `<a class="today" href="#/p/${t.id}"><div class="eyebrow">Today's principle · ${ROMAN[t.n]}</div><div style="font:600 26px/1.15 var(--display);margin-top:6px">${esc(t.title)}</div><div class="m">${esc(t.motto)}</div><div class="tiny muted" style="margin-top:8px">With ${esc(t.tales.map(x => x.who).join(", and "))}</div></a>
         ${PARTS.map((pt, i) => { const L = P.filter(p => p.part === pt.id); return L.length ? `<div class="part"><div class="ph"><span class="roman">BOOK ${ROMAN[i + 1]}</span><h2>${esc(pt.title)}</h2></div><div class="pl">${esc(pt.line)}</div><div class="card" style="padding:2px 16px">${L.map(prRow).join("")}</div></div>` : ""; }).join("")}`}`;
   }
+  /* ---------- cruel words: Yes / Maybe / No marks and own lines, kept on this phone ---------- */
+  S.words = S.words || { marks: {}, own: [] };
+  let wordsOpen = false, wordsYes = false;
+  const wkey = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return "w" + (h >>> 0).toString(36); };
+  const markBtns = k => { const m = S.words.marks[k] || ""; return `<span class="wm">${[["y", "Yes"], ["m", "Maybe"], ["n", "No"]].map(([v, n]) => `<button data-act="wmark" data-k="${k}" data-v="${v}" class="${m === v ? "on " + v : ""}">${n}</button>`).join("")}</span>`; };
+  const wrow = (t, k, own) => `<div class="wl" data-m="${S.words.marks[k] || ""}"><div class="wt">${esc(t)}</div><div class="row between">${markBtns(k)}${own ? `<button class="tiny muted" data-act="wdel" data-k="${k}">Remove</button>` : ""}</div></div>`;
+  function wordsBlock(p) {
+    const W = p.words; if (!W) return "";
+    const keys = [...W.groups.flatMap(g => g.lines.map(wkey)), ...S.words.own.map(o => o.k)], yes = keys.filter(k => S.words.marks[k] === "y").length;
+    return `<details class="depth words${wordsYes ? " onlyyes" : ""}" id="words"${wordsOpen ? " open" : ""}><summary>The cruel words: mark each Yes, Maybe or No ›</summary>
+      <p class="small wnote" style="margin-top:0">${esc(W.intro)}</p>
+      <button class="btn${wordsYes ? " pri" : ""}" data-act="wyes" style="padding:8px 14px;font-size:14px">${wordsYes ? "Show every line" : "Show only our Yes list"} (${yes})</button>
+      ${W.groups.map(g => `<div class="gt">${esc(g.title)}</div><div class="tiny muted wnote">${esc(g.note)}</div>${g.lines.map(t => wrow(t, wkey(t))).join("")}`).join("")}
+      <div class="gt">Our own lines</div><div class="tiny muted wnote">Lines you write together.</div>${S.words.own.map(o => wrow(o.t, o.k, true)).join("")}
+      <div class="row wadd" style="gap:8px;margin-top:10px"><input id="wnew" maxlength="160" placeholder="Add a line" autocomplete="off"><button class="btn" data-act="wadd" style="padding:9px 16px">Add</button></div>
+      <div class="gt wnote">How to say them</div><ul class="practice wnote">${W.delivery.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      <div class="shadow wnote">${esc(W.never)}</div><p class="small wnote">${esc(W.after)}</p></details>`;
+  }
   function viewPrinciple(id) {
     const p = BY[id]; if (!p) return viewHome(); const i = P.indexOf(p), pv = P[i - 1], nx = P[i + 1], pt = partOf(p);
     return `<a href="#/" class="tiny muted">‹ ${esc(pt.title)}</a>
@@ -183,6 +207,7 @@
       <h3>The tales</h3>
       ${p.tales.map((t, k) => `<a class="tcard" href="#/t/${p.id}/${k}"><b>${esc(t.title)}</b><div class="meta">${esc(t.who)} · ${esc(t.where)}, ${esc(t.when)}</div><div class="go">Read the tale ›</div></a>`).join("")}
       <details class="depth"><summary>The deeper why: psychology, philosophy and the community’s wisdom ›</summary>${paras(p.depth)}</details>
+      ${wordsBlock(p)}
       <h3>Live it this week</h3>
       <div class="card"><ul class="practice">${p.practice.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
       <h3>The shadow</h3>
@@ -233,8 +258,10 @@
     if (v === "p" && b === "notes" && BY[a]) openEditor(a); else closeEditor();
   }
   let prevHash = location.hash, pageY = 0, cameIn = false;
+  document.addEventListener("toggle", e => { if (e.target.id === "words") wordsOpen = e.target.open; }, true);
+  document.addEventListener("keydown", e => { if (e.target.id === "wnew" && e.key === "Enter") { e.preventDefault(); $('[data-act="wadd"]').click(); } });
   addEventListener("hashchange", () => {
-    if (!unlocked) return; close(); const { v, a, b } = route(), was = prevHash.replace(/^#\/?/, "").split("/"); prevHash = location.hash;
+    if (!unlocked) return; close(); if (!/^#\/p\/cruel-frame\/notes/.test(location.hash) && !/^#\/p\/cruel-frame\/notes/.test(prevHash)) { wordsOpen = false; wordsYes = false; } const { v, a, b } = route(), was = prevHash.replace(/^#\/?/, "").split("/"); prevHash = location.hash;
     const opening = v === "p" && b === "notes";
     if (opening) { cameIn = !(was[0] === "p" && was[2] === "notes") && was[0] !== "notebook" && !!was[0]; if (cameIn) pageY = scrollY; }
     const back = !opening && was[0] === "p" && was[2] === "notes";
@@ -302,6 +329,7 @@
       <p class="small muted" style="margin-top:14px">Your notes stay on this phone, behind your passcode. The principles and tales are original writing; quotations come from the historical sources named under each tale.</p>
       <div class="ver">Anchor v${VER}</div>`);
     $("#imp").addEventListener("change", async e => { try { const d = JSON.parse(await e.target.files[0].text()); if (d.app !== "anchor-book" || !d.pages) throw 0;
+      if (d.words && typeof d.words === "object") { for (const [k, v] of Object.entries(d.words.marks || {})) if (!S.words.marks[k] && /^[ymn]$/.test(v)) S.words.marks[k] = v; for (const o of d.words.own || []) if (o && o.k && typeof o.t === "string" && !S.words.own.some(x => x.k === o.k)) S.words.own.push({ k: String(o.k), t: o.t.slice(0, 160) }); }
       for (const [id, p0] of Object.entries(d.pages)) { const pg = { html: clean(p0.html), at: +p0.at || Date.now() }, cur = S.pages[id]; if (!plain(pg.html)) continue;
         if (!cur || !plain(cur.html)) S.pages[id] = pg; else if (!plain(cur.html).includes(plain(pg.html))) S.pages[id] = { html: cur.html + "<div><br></div>" + pg.html, at: Math.max(cur.at || 0, pg.at) }; }
       save(); close(); render(); toast("Notebook restored"); } catch { toast("That isn't a Anchor backup"); } });
@@ -328,9 +356,13 @@
     const el = e.target.closest("[data-act]"); if (!el) return; const a = el.dataset.act;
     if (a === "eddone") { const id = edId; closeEditor(); if (cameIn) history.back(); else location.replace(`#/p/${id}`); }
     else if (a === "settings") settingsSheet();
+    else if (a === "wmark") { const k = el.dataset.k, v = el.dataset.v; S.words.marks[k] === v ? delete S.words.marks[k] : (S.words.marks[k] = v); save(); wordsOpen = true; const y = window.scrollY; render(); scrollTo(0, y); }
+    else if (a === "wyes") { wordsYes = !wordsYes; wordsOpen = true; const y = window.scrollY; render(); scrollTo(0, y); }
+    else if (a === "wadd") { const i = $("#wnew"), t = (i && i.value || "").trim(); if (!t) return; S.words.own.push({ k: "o" + Date.now().toString(36), t }); save(); wordsOpen = true; const y = window.scrollY; render(); scrollTo(0, y); toast("Line added"); }
+    else if (a === "wdel") { const k = el.dataset.k; S.words.own = S.words.own.filter(o => o.k !== k); delete S.words.marks[k]; save(); wordsOpen = true; const y = window.scrollY; render(); scrollTo(0, y); }
     else if (a === "lock") Vault.lock();
     else if (a === "quickpin") { close(); Vault.managePin(); }
-    else if (a === "export") { const blob = new Blob([JSON.stringify({ app: "anchor-book", pages: S.pages })], { type: "application/json" }), u = URL.createObjectURL(blob), l = document.createElement("a"); l.href = u; l.download = "anchor-notebook.json"; l.click(); }
+    else if (a === "export") { const blob = new Blob([JSON.stringify({ app: "anchor-book", pages: S.pages, words: S.words })], { type: "application/json" }), u = URL.createObjectURL(blob), l = document.createElement("a"); l.href = u; l.download = "anchor-notebook.json"; l.click(); }
     else if (a === "oldrecords") { try { const blob = new Blob([localStorage.getItem("anchor") || "{}"], { type: "application/json" }), u = URL.createObjectURL(blob), l = document.createElement("a"); l.href = u; l.download = "anchor-old-records.json"; l.click(); } catch {} }
     else if (a === "install") showInstall(true);
     else if (a === "notnow") { try { localStorage.setItem("anchor-book-install-snooze", Date.now()); } catch {} close(); }
