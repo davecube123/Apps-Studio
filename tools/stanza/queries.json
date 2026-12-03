@@ -1,117 +1,70 @@
 [
  {
   "id": "annabel-lee",
+  "page": "The Works of the Late Edgar Allan Poe (1859)/Volume 2/Annabel Lee",
+  "to": "By the sea.",
   "wiki": "en",
-  "search": "Annabel Lee Poe"
+  "from": "It was many and many"
  },
  {
   "id": "the-voice",
-  "wiki": "en",
-  "search": "The Voice Hardy Satires of Circumstance"
+  "search": "\"Woman much missed\" Hardy",
+  "wiki": "en"
  },
  {
   "id": "she-dwelt-among",
+  "page": "Lyrical Ballads (1800)/Volume 2/Song",
+  "to": "difference to me!",
   "wiki": "en",
-  "search": "She dwelt among the untrodden ways Wordsworth"
- },
- {
-  "id": "echo-rossetti",
-  "wiki": "en",
-  "search": "Echo Christina Rossetti Goblin Market"
- },
- {
-  "id": "tears-idle-tears",
-  "wiki": "en",
-  "search": "Tears, Idle Tears Tennyson The Princess"
- },
- {
-  "id": "when-we-two-parted",
-  "wiki": "en",
-  "search": "When We Two Parted Byron"
- },
- {
-  "id": "since-theres-no-help",
-  "wiki": "en",
-  "search": "Since there's no help, come let us kiss and part Drayton"
- },
- {
-  "id": "valediction-forbidding-mourning",
-  "wiki": "en",
-  "search": "A Valediction: Forbidding Mourning Donne"
- },
- {
-  "id": "sonnet-87",
-  "wiki": "en",
-  "search": "Sonnet 87 Shakespeare Farewell thou art too dear"
- },
- {
-  "id": "i-wandered-lonely",
-  "wiki": "en",
-  "search": "I Wandered Lonely as a Cloud Wordsworth"
- },
- {
-  "id": "pied-beauty",
-  "wiki": "en",
-  "search": "Pied Beauty Hopkins"
+  "from": "She dwelt"
  },
  {
   "id": "to-autumn",
+  "page": "Keats; poems published in 1820/To Autumn",
+  "to": "in the skies.",
   "wiki": "en",
-  "search": "To Autumn Keats 1820"
+  "from": "Season of mists"
  },
  {
   "id": "lake-isle-of-innisfree",
+  "page": "The Lake Isle of Innisfree",
+  "to": "heart's core.",
   "wiki": "en",
-  "search": "The Lake Isle of Innisfree Yeats"
- },
- {
-  "id": "loveliest-of-trees",
-  "wiki": "en",
-  "search": "Loveliest of trees, the cherry now Housman Shropshire Lad"
+  "from": "I will arise"
  },
  {
   "id": "my-heart-leaps-up",
+  "page": "Poems, in Two Volumes (Wordsworth, 1807)/Volume 2/'My heart leaps up when I behold'",
+  "to": "natural piety.",
   "wiki": "en",
-  "search": "My Heart Leaps Up Wordsworth rainbow"
+  "from": "My heart leaps up"
  },
  {
   "id": "pippas-song",
+  "page": "Pippa Passes/I",
+  "to": "with the world!",
   "wiki": "en",
-  "search": "The year's at the spring Pippa Passes Browning"
- },
- {
-  "id": "miracles-whitman",
-  "wiki": "en",
-  "search": "Miracles Whitman Leaves of Grass"
- },
- {
-  "id": "spring-hopkins",
-  "wiki": "en",
-  "search": "Spring Hopkins Nothing is so beautiful as Spring"
- },
- {
-  "id": "laughing-song",
-  "wiki": "en",
-  "search": "Laughing Song Blake Songs of Innocence"
- },
- {
-  "id": "gods-grandeur",
-  "wiki": "en",
-  "search": "God's Grandeur Hopkins"
- },
- {
-  "id": "love-iii",
-  "wiki": "en",
-  "search": "Love (III) Herbert Love bade me welcome"
- },
- {
-  "id": "death-be-not-proud",
-  "wiki": "en",
-  "search": "Death be not proud Donne Holy Sonnet"
+  "from": "The year's at the spring"
  },
  {
   "id": "psalm-23",
+  "page": "Bible (King James)/Psalms",
+  "to": "for ever.",
   "wiki": "en",
-  "search": "Psalms 23 King James The Lord is my shepherd"
+  "from": "The LORD is my shepherd"
+ },
+ {
+  "id": "since-theres-no-help",
+  "search": "Since there's no help Drayton Idea sonnet LXI",
+  "to": "yet recover.",
+  "wiki": "en",
+  "from": "Since there's no help"
+ },
+ {
+  "id": "tears-idle-tears",
+  "page": "The Princess; a medley/Canto 4",
+  "to": "no more.",
+  "wiki": "en",
+  "from": "Tears, idle tears"
  }
 ]

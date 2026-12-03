@@ -23,7 +23,9 @@ for (const q of Q) {
     if (!title) { const s = await api(q.wiki, { action: "query", list: "search", srsearch: q.search, srlimit: "6" }); const hits = s.query.search.map(x => x.title); console.log(`## SEARCH ${q.id}: ${hits.join(" | ")}`); title = hits[0]; }
     const p = await api(q.wiki, { action: "parse", page: title, prop: "text", redirects: "1" });
     if (q.debug) console.log("## RAW " + q.id + "\n" + p.parse.text.slice(p.parse.text.indexOf(q.debug) - 1500, p.parse.text.indexOf(q.debug) + 2500));
-    const text = toText(p.parse.text);
+    let text = toText(p.parse.text);
+    if (q.from) { const i = text.indexOf(q.from); text = i < 0 ? "MARKER NOT FOUND\n" + text.slice(0, 3000) : text.slice(i); }
+    if (q.to) { const j = text.indexOf(q.to); if (j >= 0) text = text.slice(0, j + q.to.length); }
     out.push({ id: q.id, title: p.parse.title, url: `https://${q.wiki}.wikisource.org/wiki/${encodeURIComponent(p.parse.title.replace(/ /g, "_"))}`, text });
     console.log(`## ${q.id} <${p.parse.title}>\n${text.slice(0, 4000)}\n## END ${q.id}`);
   } catch (e) { console.log(`## FAIL ${q.id}: ${e.message}`); }
