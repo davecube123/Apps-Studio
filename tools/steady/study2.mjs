@@ -39,7 +39,12 @@ function port(A, o) {
       }
       const p = pos[a.sym];
       if (p) { if (d.o <= p.stop) close(a, d.o * (1 - slip), t); else if (d.l <= p.stop) close(a, p.stop * (1 - slip), t); }
-      if (pos[a.sym] && d.c < a.s50[i]) pend[a.sym] = { t: "sell" };
+      if (pos[a.sym]) { const q = pos[a.sym], X = o.exit || {}; q.hh = Math.max(q.hh || 0, d.h);
+        if (X.chand) q.stop = Math.max(q.stop, q.hh - X.chand * a.atr[i]); // chandelier: stop trails the highest high since entry
+        let out = X.chand && X.only ? false : d.c < a.s50[i];
+        if (X.donch) { let ll = Infinity; for (let j = i - X.donch; j < i; j++) ll = Math.min(ll, a.D[j].l); out = X.only ? d.c < ll : out || d.c < ll; }
+        if (X.sma) out = X.only ? d.c < X.smaArr(a)[i] : out;
+        if (out) pend[a.sym] = { t: "sell" }; }
       if (!pos[a.sym] && !pend[a.sym]) { let hh = -Infinity; for (let j = i - 20; j < i; j++) hh = Math.max(hh, a.D[j].h); if (d.c > a.s200[i] && d.c > hh) pend[a.sym] = { t: "buy", atr: a.atr[i], gap: d.c / hh - 1 }; }
     }
     if (o.sleeve) { // weekly rebalance of a BTC trend sleeve: hold when above the 200-day, sized to a volatility target
@@ -76,17 +81,21 @@ const V = [
   ["BTC+ETH bot + BTC trend sleeve (15%, 40%)", [B, E], { anti: ["BTCUSDT"], sleeve: { vt: .15, cap: .4 } }],
 ];
 V.length = 0; V.push(
-  ["4 mkts anti, risk x1 (1%..2%)", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 1 }],
-  ["4 mkts anti, risk x1.5 (1.5%..3.0%)", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 1.5 }],
-  ["4 mkts anti, risk x2 (2%..4%)", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2 }],
-  ["4 mkts anti, risk x3 (3%..6%)", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 3 }],
-  ["4 mkts anti, risk x4 (4%..8%)", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 4 }],
-  ["4 mkts anti, risk x6 (6%..12%)", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 6 }],
-  ["4 mkts anti, risk x8 (8%..16%)", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 8 }],
-  ["4 mkts anti, risk x12 (12%..24%)", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 12 }]);
+  ["50-day average exit (current)", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, exit: {} }],
+  ["chandelier 2xATR trail only", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, exit: { chand: 2, only: true } }],
+  ["chandelier 3xATR trail only", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, exit: { chand: 3, only: true } }],
+  ["chandelier 4xATR trail only", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, exit: { chand: 4, only: true } }],
+  ["chandelier 5xATR trail only", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, exit: { chand: 5, only: true } }],
+  ["chandelier 6xATR trail only", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, exit: { chand: 6, only: true } }],
+  ["50-day exit + chandelier 3xATR", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, exit: { chand: 3 } }],
+  ["50-day exit + chandelier 4xATR", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, exit: { chand: 4 } }],
+  ["50-day exit + chandelier 5xATR", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, exit: { chand: 5 } }],
+  ["10-day low exit only (Turtle style)", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, exit: { donch: 10, only: true } }],
+  ["20-day low exit only (Turtle style)", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, exit: { donch: 20, only: true } }],
+  ["30-day low exit only (Turtle style)", [B, E, S, X], { anti: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], scale: 2, exit: { donch: 30, only: true } }]);
 const R = V.map(([n, a, o]) => [n, port(a, o)]);
 for (const [lbl, a, b] of [["WHOLE (from 2018-03)", Date.parse("2018-03-06"), Infinity], ["2018-03 to 2022", Date.parse("2018-03-06"), Date.parse("2023-01-01")], ["OUT OF SAMPLE (2023 on)", Date.parse("2023-01-01"), Infinity]]) {
-  console.log(`\n-- DIVERSIFICATION · ${lbl} --`); R.forEach(([n, r]) => console.log(row(n, stats(r.curve, r.trades, a, b))));
+  console.log(`\n-- EXITS, 4 markets, 2-4% risk · ${lbl} --`); R.forEach(([n, r]) => console.log(row(n, stats(r.curve, r.trades, a, b))));
 }
 console.log("\nNote: SOL starts trading Aug 2020, so it only joins from 2021.");
 for (const s of ["BTCPHP", "ETHPHP", "SOLPHP", "XRPPHP"]) { try { const r = await fetch(`https://api.pro.coins.ph/openapi/v1/exchangeInfo?symbol=${s}`), j = await r.json(), x = (j.symbols || [])[0]; const k = await (await fetch(`https://api.pro.coins.ph/openapi/quote/v1/ticker/24hr?symbol=${s}`)).json(); console.log(`COINS.PH ${s}: ${x ? x.status : "not listed (" + r.status + ")"} · 24h volume ₱${Math.round(+k.quoteVolume || 0).toLocaleString("en-US")}`); } catch (e) { console.log(`COINS.PH ${s}: error ${e.message}`); } }
