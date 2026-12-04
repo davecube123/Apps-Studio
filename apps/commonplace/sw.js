@@ -1,11 +1,11 @@
 // Offline support. Bump VERSION whenever app files change so installed copies update.
-const VERSION = "commonplace-v16";
+const VERSION = "commonplace-v17";
 // All apps share one origin and one cache storage: only ever delete this app's own old caches.
 const OWN = "commonplace-v";
 // The dictionary lives in its own cache, kept across app updates (it is large and rarely changes).
 const DICT_CACHE = "commonplace-dict-v1";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png", "./fonts/newsreader.woff2", "./fonts/newsreader-italic.woff2", "./data/sample-tao-te-ching.json"];
-// The EPUB/PDF parsers are kept offline once fetched.
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png", "./fonts/newsreader.woff2", "./fonts/newsreader-italic.woff2", "./data/sample-tao-te-ching.json", "./dict/index.json", "./lib/jszip.min.js", "./lib/pdf.min.js", "./lib/pdf.worker.min.js"];
+// The EPUB/PDF parsers ship with the app (lib/), so books open offline. Older installs fetched them from cdnjs; still cache those if asked.
 const RUNTIME_HOSTS = ["cdnjs.cloudflare.com"];
 
 self.addEventListener("install", e => {
