@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F6E56">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Thailand Trip</title>
+<style>
+:root{--bg:#F6F4EE;--card:#fff;--ink:#1F2A27;--mut:#5F6B67;--line:#E3E0D6;--teal:#0F6E56;--teal-l:#E1F5EE;--amber:#854F0B;--amber-l:#FAEEDA;--red:#A32D2D;--red-l:#FCEBEB}
+@media (prefers-color-scheme:dark){:root{--bg:#12171A;--card:#1B2226;--ink:#ECEFED;--mut:#9AA7A3;--line:#2C363A;--teal:#5DCAA5;--teal-l:#123A31;--amber:#FAC775;--amber-l:#3A2A10;--red:#F09595;--red-l:#3A1818}}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{background:#0F6E56;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 16px}
+@media (prefers-color-scheme:dark){header{background:#0B3D31}}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+header h1{margin:0;font-size:20px;font-weight:600}header p{margin:2px 0 0;opacity:.85;font-size:13px}
+.hb{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer}
+.next{margin-top:12px;background:rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;font-size:14px}.next b{display:block;font-size:16px}
+main{padding:14px 14px 0;max-width:720px;margin:0 auto}
+section{display:none}section.on{display:block}
+h2{font-size:17px;margin:18px 2px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.day{padding:0;overflow:hidden}.dayh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;cursor:pointer}
+.dayh b{font-size:16px}.dayh span{font-size:13px;color:var(--mut)}.today .dayh{background:var(--teal-l)}.past{opacity:.6}
+.ev{display:flex;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
+.t{min-width:54px;font-weight:600;font-size:14px;color:var(--teal);white-space:nowrap}
+.ev .w{flex:1;min-width:0}.ev .w b{display:block;font-size:15px}.ev .w small{color:var(--mut);font-size:13px;display:block}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;margin:4px 4px 0 0}
+.ok{background:var(--teal-l);color:var(--teal)}.todo{background:var(--amber-l);color:var(--amber)}.warn{background:var(--red-l);color:var(--red)}
+.doc{border:1px solid var(--teal);background:transparent;color:var(--teal);border-radius:8px;padding:4px 10px;font-size:13px;margin-top:6px;cursor:pointer}
+.dl{display:flex;align-items:center;gap:12px;cursor:pointer}.dl .ic{width:40px;height:40px;border-radius:10px;background:var(--teal-l);color:var(--teal);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0}
+.dl .w{flex:1;min-width:0}.dl b{display:block;font-size:15px}.dl small{color:var(--mut);font-size:13px}
+.ref{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.g h3{margin:0 0 6px;font-size:15px}.g ul{margin:0;padding-left:18px}.g li{margin:3px 0;font-size:14px}
+.callout{border-left:4px solid var(--amber);background:var(--amber-l);border-radius:0 10px 10px 0;padding:10px 12px;font-size:14px;margin-bottom:10px}
+.upd{border-left-color:var(--teal);background:var(--teal-l)}
+.ck label{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:15px}.ck label:first-child{border-top:0}
+.ck input{width:20px;height:20px;margin-top:2px;accent-color:#1D9E75;flex-shrink:0}.ck label.done span{text-decoration:line-through;color:var(--mut)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--mut);padding:9px 0 11px;font-size:12px;cursor:pointer}nav button i{display:block;font-style:normal;font-size:19px;line-height:1.25}
+nav button.on{color:var(--teal);font-weight:600}
+#viewer{position:fixed;inset:0;background:#000;z-index:20;display:none;flex-direction:column}#viewer.on{display:flex}
+#vbar{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;color:#fff;background:#111}
+#vbar b{flex:1;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#vbar button{background:#333;color:#fff;border:0;border-radius:8px;padding:7px 12px;font-size:14px}
+#vpages{flex:1;overflow:auto}#vpages img{display:block;width:100%;margin-bottom:8px;background:#fff}#vpages.zoom img{width:220%}
+.small{font-size:13px;color:var(--mut)}.foot{text-align:center;padding:18px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}td:first-child{color:var(--mut);width:42%}
+#sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+#sheet{background:var(--card);color:var(--ink);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.btn{display:block;width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;font-weight:600;margin-top:8px;cursor:pointer}
+.btn.pri{background:#0F6E56;color:#fff;border-color:#0F6E56}.isteps{padding-left:20px;font-size:14px}.isteps li{margin:4px 0}
+.ic2{width:18px;height:18px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1F2A27;color:#fff;padding:9px 14px;border-radius:99px;font-size:14px;z-index:40;display:none}
+</style>
+</head>
+<body>
+<header>
+ <div class="hrow"><div><h1>Thailand trip</h1><p id="upd">Dave and Diane · 4 Dec 2026 to 5 Jan 2027</p></div><button class="hb" data-act="settings" aria-label="Settings">⚙︎ Menu</button></div>
+ <div class="next" id="next">Unlocking…</div>
+</header>
+<main id="app">
+ <section id="plan" class="on"></section><section id="docs"></section><section id="guide"></section><section id="check"></section>
+ <p class="small foot" id="ver"></p>
+</main>
+<nav>
+ <button data-t="plan" class="on"><i>🗓️</i>Plan</button><button data-t="docs"><i>📄</i>Documents</button><button data-t="guide"><i>🧭</i>Guide</button><button data-t="check"><i>✅</i>Checklist</button>
+</nav>
+<div id="viewer"><div id="vbar"><b id="vtitle"></b><button id="vzoom">Zoom</button><button id="vclose">Close</button></div><div id="vpages"></div></div>
+<div id="toast"></div>
+<script src="lib/vault.js"></script>
+<script>
+(() => {
+"use strict";
+const VER = 1;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let T = null, DOCP = null;
+const ls = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+const toast = m => { const t = $("#toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", 2200); };
+const ICON = { Flights: "✈", "Thailand entry": "TH", Hotels: "⌂", Buses: "▣", "Proof of work": "ID" };
+const manila = d => new Date(d.getTime() + 8 * 36e5).toISOString().slice(0, 10);
+const fmtUpd = iso => { const d = new Date(iso); return d.toLocaleString("en-GB", { timeZone: "Asia/Manila", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
+
+function renderPlan() {
+  const today = manila(new Date());
+  let h = "";
+  const seen = +ls.get("tt-rev") || 0;
+  if (T.rev > seen && T.changes.length) h += `<div class="callout upd"><b>Updated ${esc(fmtUpd(T.updated))}</b><br>${T.changes.map(esc).join("<br>")}</div>`;
+  h += `<div class="callout"><b>30-day rule:</b> you arrive on 6 Dec, so 4 Jan is your last legal day in Thailand. Your return flight is that night.</div>`;
+  T.days.forEach((d, i) => {
+    const nextD = T.days[i + 1], isT = d.date === today || (d.date < today && nextD && nextD.date > today && d.label.includes(" to ")), past = nextD && nextD.date <= today && !isT;
+    h += `<div class="card day ${isT ? "today" : ""} ${past ? "past" : ""}"><div class="dayh" data-act="fold"><div><b>${esc(d.label)}${isT ? " · today" : ""}</b><br><span>${esc(d.sub)}</span></div><span>▾</span></div>`;
+    d.ev.forEach(e => { const lab = { ok: "Booked", todo: "To do", warn: "Important" }[e.st];
+      h += `<div class="ev" ${past ? "hidden" : ""}><div class="t">${esc(e.t)}</div><div class="w"><b>${esc(e.title)}</b><small>${esc(e.note)}</small><span class="tag ${e.st}">${lab}</span>${e.doc != null ? `<br><button class="doc" data-doc="${e.doc}">View ${esc(T.docs[e.doc].name)}</button>` : ""}</div></div>`; });
+    h += `</div>`;
+  });
+  $("#plan").innerHTML = h;
+}
+function renderNext() {
+  if (!T) return; const now = new Date(), evs = [];
+  T.days.forEach(d => d.ev.forEach(e => { if (/^\d\d:\d\d$/.test(e.t)) evs.push({ at: new Date(`${d.date}T${e.t}:00+08:00`), d, e }); }));
+  const n = evs.find(x => x.at > now), el = $("#next");
+  if (!n) { el.innerHTML = "<b>Welcome home!</b>"; return; }
+  const m = Math.round((n.at - now) / 6e4), hr = Math.floor(m / 60), dd = Math.floor(hr / 24);
+  el.innerHTML = `Next up · ${esc(n.d.label)} ${esc(n.e.t)} (in ${dd > 0 ? `${dd}d ${hr % 24}h` : hr > 0 ? `${hr}h ${m % 60}m` : `${m} min`})<b>${esc(n.e.title)}</b>`;
+}
+function renderDocs() {
+  let h = `<div class="callout">Documents marked ★ are the ones immigration usually asks for. Tap one to open it full screen; use Zoom for small print.</div>`, g = "";
+  T.docs.forEach((m, i) => { if (m.g !== g) { g = m.g; h += `<h2>${esc(g)}</h2>`; }
+    h += `<div class="card dl" data-doc="${i}"><div class="ic">${ICON[m.g] || "•"}</div><div class="w"><b>${m.star ? "★ " : ""}${esc(m.name)}</b><small>${esc(m.desc)}${m.when ? " · " + esc(m.when) : ""}</small></div><span>›</span></div>`; });
+  h += `<h2>Key numbers</h2><div class="card"><table>${T.keys.map(k => `<tr><td>${esc(k[0])}</td><td class="ref">${esc(k[1])}</td></tr>`).join("")}</table></div><p class="small">Keep the eTravel QR codes as screenshots in your photo album.</p>`;
+  $("#docs").innerHTML = h;
+}
+function renderGuide() { $("#guide").innerHTML = T.guide.map(s => `<div class="card g"><h3>${esc(s.h)}</h3><ul>${s.items.map(x => `<li>${esc(x.line)}</li>`).join("")}</ul></div>`).join(""); }
+function loadCk() { try { return JSON.parse(ls.get("tt-ck") || "{}"); } catch { return {}; } }
+function renderCheck() {
+  const st = loadCk();
+  $("#check").innerHTML = T.check.map(g => `<h2>${esc(g.h)}</h2><div class="card ck">${g.items.map(x => { const id = g.h + "|" + x; return `<label class="${st[id] ? "done" : ""}"><input type="checkbox" data-ck="${esc(id)}" ${st[id] ? "checked" : ""}><span>${esc(x)}</span></label>`; }).join("")}</div>`).join("") + `<p class="small">Ticks are saved on this phone.</p>`;
+}
+function render() {
+  $("#upd").textContent = `Dave and Diane · last updated ${fmtUpd(T.updated)}`;
+  $("#ver").textContent = `Thailand Trip v${VER} · content update ${T.rev}`;
+  renderPlan(); renderNext(); renderDocs(); renderGuide(); renderCheck();
+  ls.set("tt-rev", T.rev);
+}
+
+async function openDoc(i) {
+  const m = T.docs[i]; $("#vtitle").textContent = m.name; const v = $("#vpages"); v.classList.remove("zoom");
+  v.innerHTML = `<p style="color:#fff;text-align:center;margin-top:40vh">Opening…</p>`; $("#viewer").classList.add("on"); history.pushState({ v: 1 }, "");
+  try { if (!DOCP) DOCP = (await Vault.load("data/docs.enc.json")).pages; v.innerHTML = DOCP[i].map(s => `<img alt="" src="${s}">`).join(""); v.scrollTop = 0; }
+  catch { v.innerHTML = `<p style="color:#fff;text-align:center;margin-top:40vh">Couldn't open the document.</p>`; }
+}
+const closeDoc = () => { $("#viewer").classList.remove("on"); $("#vpages").innerHTML = ""; };
+addEventListener("popstate", closeDoc);
+
+/* sheet */
+function sheet(html) { closeSheet(); const bg = document.createElement("div"); bg.id = "sheetbg"; bg.innerHTML = `<div id="sheet">${html}</div>`; bg.addEventListener("click", e => { if (e.target === bg) closeSheet(); }); document.body.appendChild(bg); }
+function closeSheet() { const s = $("#sheetbg"); if (s) s.remove(); }
+function settingsSheet() {
+  sheet(`<h2 style="margin-top:0">Menu</h2><p class="small">Last updated ${esc(fmtUpd(T.updated))} · content update ${T.rev} · app v${VER}</p>
+  <button class="btn pri" data-act="install">Install the app</button><button class="btn" data-act="refresh">Check for updates</button>
+  <button class="btn" data-act="quickpin">${Vault.hasPin ? "Change or remove the quick PIN" : "Set a quick PIN"}</button><button class="btn" data-act="lock">Lock now</button><button class="btn" data-act="close" style="border:0">Close</button>`);
+}
+
+/* install prompt */
+let deferred = null; const UA = navigator.userAgent, isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), isAndroid = /android/i.test(UA), inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|LinkedInApp|TikTok|musical_ly|Snapchat|Pinterest|GSA\//i.test(UA), iosBrowser = /CriOS/.test(UA) ? "Chrome" : /EdgiOS/.test(UA) ? "Edge" : /FxiOS/.test(UA) ? "Firefox" : "";
+const IC = { share: `<svg class="ic2" viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>`, add: `<svg class="ic2" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>` };
+const installBody = () => deferred ? `<button class="btn pri" data-act="doinstall">Install Thailand Trip</button>`
+  : inApp ? `<p class="small">You're inside another app's browser, which can't install apps. Open the menu and choose <b>Open in ${isIOS ? "Safari" : "browser"}</b>.</p><button class="btn" data-act="copylink">Copy the link</button>`
+  : isIOS && iosBrowser ? `<ol class="isteps"><li>Tap <b>Share</b> ${IC.share} in ${iosBrowser}'s address bar.</li><li>Tap <b>Add to Home Screen</b> ${IC.add}.</li><li>Tap <b>Add</b>.</li></ol>`
+  : isIOS ? `<ol class="isteps"><li>Tap <b>Share</b> ${IC.share} in Safari.</li><li>Tap <b>Add to Home Screen</b> ${IC.add}.</li><li>Tap <b>Add</b>.</li></ol>`
+  : isAndroid ? `<ol class="isteps"><li>Tap the <b>⋮</b> menu in Chrome.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>`
+  : `<ol class="isteps"><li>Use the install icon in the address bar, or the browser menu's <b>Install</b>.</li></ol>`;
+function showInstall(force) {
+  if (isStandalone() || $("#viewer.on")) return;
+  if (!force && Date.now() - (+ls.get("tt-install-snooze") || 0) < 3 * 864e5) return;
+  sheet(`<div style="display:flex;gap:14px;align-items:center"><img src="icons/icon-192.png" width="56" height="56" style="border-radius:14px" alt=""><div><h2 style="margin:0">Install Thailand Trip</h2><p class="small" style="margin:0">Your plan, documents and guide, offline, and updated whenever the trip changes.</p></div></div><div id="ib" style="margin-top:10px">${installBody()}</div><button class="btn" data-act="notnow" style="border:0">Not now</button>`);
+}
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; const b = $("#ib"); if (b) b.innerHTML = installBody(); });
+
+/* events */
+document.addEventListener("click", async e => {
+  const d = e.target.closest("[data-doc]"); if (d) return openDoc(+d.dataset.doc);
+  const nb = e.target.closest("nav button"); if (nb) { document.querySelectorAll("nav button,section").forEach(x => x.classList.remove("on")); nb.classList.add("on"); $("#" + nb.dataset.t).classList.add("on"); scrollTo(0, 0); return; }
+  const el = e.target.closest("[data-act]"); if (!el) return; const a = el.dataset.act;
+  if (a === "fold") el.parentNode.querySelectorAll(".ev").forEach(x => x.hidden = !x.hidden);
+  else if (a === "settings") settingsSheet();
+  else if (a === "close") closeSheet();
+  else if (a === "install") showInstall(true);
+  else if (a === "notnow") { ls.set("tt-install-snooze", Date.now()); closeSheet(); }
+  else if (a === "doinstall" && deferred) { const ev = deferred; deferred = null; ev.prompt(); ev.userChoice.finally(closeSheet); }
+  else if (a === "copylink") { try { await navigator.clipboard.writeText(location.href.split("#")[0]); toast("Link copied"); } catch { toast(location.href.split("#")[0]); } }
+  else if (a === "lock") { closeSheet(); Vault.lock(); }
+  else if (a === "quickpin") { closeSheet(); Vault.managePin(); }
+  else if (a === "refresh") { closeSheet(); toast("Checking…"); try { const reg = await navigator.serviceWorker?.getRegistration(); if (reg) await reg.update(); } catch {} load(true); }
+});
+$("#vclose").onclick = () => history.back();
+$("#vzoom").onclick = () => $("#vpages").classList.toggle("zoom");
+document.addEventListener("change", e => { const b = e.target.closest("[data-ck]"); if (!b) return; const s = loadCk(); s[b.dataset.ck] = b.checked; ls.set("tt-ck", JSON.stringify(s)); b.parentNode.classList.toggle("done", b.checked); });
+
+/* vault */
+Vault.setup({ title: "Thailand Trip", icon: "icons/icon-192.png", footer: `Thailand Trip v${VER}`, theme: { bg: "#0B3D31", ink: "#F2F7F5", muted: "#9FCFC0", accent: "#FAC775", key: "#14584A" },
+  onLock: () => { closeDoc(); closeSheet(); }, onUnlock: () => {} });
+async function load(manual) {
+  const before = T && T.rev;
+  T = await Vault.load("data/trip.enc.json");
+  if (manual) { DOCP = null; toast(T.rev !== before ? "Updated" : "Already up to date"); }
+  render();
+}
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+Vault.unlock().then(() => load()).then(() => { setInterval(renderNext, 60000); setTimeout(() => showInstall(false), 4000); })
+  .catch(() => { $("#next").textContent = "Couldn't load. Check your connection and reload."; });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && T) load().catch(() => {}); });
+})();
+</script>
+</body>
+</html>
