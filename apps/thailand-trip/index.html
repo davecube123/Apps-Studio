@@ -35,6 +35,7 @@ h2{font-size:17px;margin:18px 2px 8px}
 .doc{border:1px solid var(--teal);background:transparent;color:var(--teal);border-radius:8px;padding:4px 10px;font-size:13px;margin-top:6px;cursor:pointer}
 .dl{display:flex;align-items:center;gap:12px;cursor:pointer}.dl .ic{width:40px;height:40px;border-radius:10px;background:var(--teal-l);color:var(--teal);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0}
 .dl .w{flex:1;min-width:0}.dl b{display:block;font-size:15px}.dl small{color:var(--mut);font-size:13px}
+.kitem{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;font-size:15px}.kitem:first-of-type{border-top:0}.kitem span{flex:1}.miss{color:var(--amber);cursor:default}
 .ref{font-family:ui-monospace,Menlo,monospace;font-size:13px}
 .g h3{margin:0 0 6px;font-size:15px}.g ul{margin:0;padding-left:18px}.g li{margin:3px 0;font-size:14px}
 .callout{border-left:4px solid var(--amber);background:var(--amber-l);border-radius:0 10px 10px 0;padding:10px 12px;font-size:14px;margin-bottom:10px}
@@ -64,11 +65,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 4px;bord
  <div class="next" id="next">Unlocking…</div>
 </header>
 <main id="app">
- <section id="plan" class="on"></section><section id="docs"></section><section id="guide"></section><section id="check"></section>
+ <section id="plan" class="on"></section><section id="kit"></section><section id="docs"></section><section id="guide"></section><section id="check"></section>
  <p class="small foot" id="ver"></p>
 </main>
 <nav>
- <button data-t="plan" class="on"><i>🗓️</i>Plan</button><button data-t="docs"><i>📄</i>Documents</button><button data-t="guide"><i>🧭</i>Guide</button><button data-t="check"><i>✅</i>Checklist</button>
+ <button data-t="plan" class="on"><i>🗓️</i>Plan</button><button data-t="kit"><i>🛂</i>Airport</button><button data-t="docs"><i>📄</i>Documents</button><button data-t="guide"><i>🧭</i>Guide</button><button data-t="check"><i>✅</i>Checklist</button>
 </nav>
 <div id="viewer"><div id="vbar"><b id="vtitle"></b><button id="vzoom">Zoom</button><button id="vclose">Close</button></div><div id="vpages"></div></div>
 <div id="toast"></div>
@@ -76,7 +77,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 4px;bord
 <script>
 (() => {
 "use strict";
-const VER = 2;
+const VER = 3;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let T = null, DOCP = null;
@@ -116,6 +117,15 @@ function renderDocs() {
   h += `<h2>Key numbers</h2><div class="card"><table>${T.keys.map(k => `<tr><td>${esc(k[0])}</td><td class="ref">${esc(k[1])}</td></tr>`).join("")}</table></div><p class="small">Keep the eTravel QR codes as screenshots in your photo album.</p>`;
   $("#docs").innerHTML = h;
 }
+function renderKit() {
+  let h = `<div class="callout">Each step lists what to have open. Tap to show it full screen. Amber items are still missing.</div>`;
+  (T.kit || []).forEach(k => {
+    h += `<h2>${esc(k.place)}</h2><div class="card"><p class="small" style="margin:0 0 6px">${esc(k.when)} · ${esc(k.say)}</p>` +
+      k.items.map(it => it.missing != null ? `<div class="kitem miss"><span>⚠ Still to add: ${esc(it.missing)}</span></div>`
+        : `<div class="kitem" data-doc="${it.doc}"><span>${T.docs[it.doc].star ? "★ " : ""}${esc(T.docs[it.doc].name)}</span><b>›</b></div>`).join("") + `</div>`;
+  });
+  $("#kit").innerHTML = h;
+}
 function renderGuide() { $("#guide").innerHTML = T.guide.map(s => `<div class="card g"><h3>${esc(s.h)}</h3><ul>${s.items.map(x => `<li>${esc(x.line)}</li>`).join("")}</ul></div>`).join(""); }
 function loadCk() { try { return JSON.parse(ls.get("tt-ck") || "{}"); } catch { return {}; } }
 function renderCheck() {
@@ -125,7 +135,7 @@ function renderCheck() {
 function render() {
   $("#upd").textContent = `Dave and Diane · last updated ${fmtUpd(T.updated)}`;
   $("#ver").textContent = `Thailand Trip v${VER} · content update ${T.rev}`;
-  renderPlan(); renderNext(); renderDocs(); renderGuide(); renderCheck();
+  renderPlan(); renderNext(); renderKit(); renderDocs(); renderGuide(); renderCheck();
   ls.set("tt-rev", T.rev);
 }
 
