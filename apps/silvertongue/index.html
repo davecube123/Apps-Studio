@@ -120,7 +120,7 @@
 <script>
 (() => {
   "use strict";
-  const VER = "15";
+  const VER = "16";
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   /* *word* in a line = spoken emphasis: shown highlighted, never read as asterisks */
@@ -153,7 +153,7 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
   save();
   let D = null, ALL = [], BY = {};
-  const CTX = { work: "Work", negotiation: "Negotiation", dating: "Dating", partner: "Partner", friends: "Friends", text: "Text", family: "Family" };
+  const CTX = { work: "Work", sales: "Sales", negotiation: "Negotiation", dating: "Dating", partner: "Partner", friends: "Friends", text: "Text", family: "Family" };
   const dots = n => `<span class="dots">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span>`;
   const hasNote = id => !!(S.pages[id] && plain(S.pages[id].html));
   const modOf = t => D.modules.find(m => m.id === t._mod);
