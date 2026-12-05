@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Shuhari</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="The principles of mastery: twenty-four chapters, each an affirmation you can recite, with true tales, quests to track the skills you are mastering, and your own notes.">
+<meta name="theme-color" content="#101114">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shuhari">
+<style>
+  @font-face { font-family: "Cormorant"; src: url(fonts/cormorant-garamond-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Cormorant"; src: url(fonts/cormorant-garamond-latin-400-italic.woff2) format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+  @font-face { font-family: "Cormorant"; src: url(fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+  :root { --bg: #101114; --card: #1a1b20; --card2: #25262d; --ink: #f1eee8; --ink2: #ddd6cb; --muted: #a09a90; --line: rgba(240, 222, 185, .1);
+    --gold: #d9b36a; --rose: #c8553d; --display: "Cormorant", Georgia, serif; --read: "Noto Serif", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; color: var(--ink); font: 16px/1.55 var(--sans); background: var(--bg); }
+  body { min-height: 100vh; background: radial-gradient(120% 55% at 50% -12%, #3a2f18 0%, rgba(16, 17, 20, 0) 70%), var(--bg); }
+  a { color: inherit; text-decoration: none; } button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  main { max-width: 660px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 100px); }
+  h1 { font: 600 34px/1.1 var(--display); margin: 4px 0 6px; }
+  h3 { font: 700 11.5px var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 28px 0 10px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); } .ink2 { color: var(--ink2); } .small { font-size: 14px; } .tiny { font-size: 12.5px; }
+  .eyebrow { font: 700 11px var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+  .row { display: flex; align-items: center; gap: 10px; } .between { justify-content: space-between; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; margin-top: 10px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--card2); font-weight: 650; font-size: 15px; }
+  .btn.pri { background: linear-gradient(135deg, #f3dea8, var(--gold)); color: #1d1508; border: 0; } .btn.block { display: flex; width: 100%; }
+  .search { width: 100%; font: 16px var(--sans); padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); outline: none; margin: 10px 0 2px; }
+  .search:focus { border-color: var(--gold); }
+  .roman { font: 600 13px var(--display); letter-spacing: .12em; color: var(--gold); }
+
+  /* home */
+  .today { display: block; margin-top: 14px; padding: 18px; border-radius: 20px; background: linear-gradient(150deg, #3b311b, #1a1b20 70%); border: 1px solid rgba(217, 179, 106, .3); }
+  .today .m { font: 400 17px/1.5 var(--read); margin-top: 8px; color: var(--ink2); }
+  .part { margin-top: 26px; } .part .ph { display: flex; align-items: baseline; gap: 10px; } .part .ph h2 { font: 600 25px var(--display); margin: 0; }
+  .part .pl { font-size: 14px; color: var(--muted); margin: 2px 0 6px; }
+  .pr { display: flex; gap: 12px; align-items: center; padding: 13px 0; border-top: 1px solid var(--line); }
+  .pr:first-child { border-top: 0; }
+  .pr .n { font: 600 18px var(--display); color: var(--gold); width: 28px; flex: none; text-align: center; }
+  .pr b { font: 600 17px/1.3 var(--read); display: block; } .pr .s { font-size: 14.5px; color: var(--ink2); margin-top: 2px; }
+  .pr .pen { margin-left: auto; color: var(--gold); flex: none; } .chev { margin-left: auto; color: var(--muted); flex: none; font-size: 20px; }
+
+  /* principle */
+  .motto { font: 400 19px/1.5 var(--read); margin: 12px 0 0; color: var(--gold); }
+  .ess { font: 400 17px/1.7 var(--read); color: var(--ink); margin-top: 14px; }
+  .tcard { display: block; padding: 16px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); margin-top: 10px; position: relative; overflow: hidden; }
+  .tcard::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--rose); }
+  .tcard b { font: 600 18px/1.3 var(--read); display: block; } .tcard .meta { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .tcard .go { font-size: 13.5px; font-weight: 700; color: var(--rose); margin-top: 8px; }
+  details.depth { margin-top: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 4px 16px; }
+  details.depth summary { list-style: none; cursor: pointer; padding: 12px 0; font-weight: 700; color: var(--ink2); } details.depth summary::-webkit-details-marker { display: none; }
+  details.depth p { font: 400 16.5px/1.7 var(--read); color: var(--ink2); }
+  ul.practice { list-style: none; padding: 0; margin: 0; } ul.practice li { position: relative; padding: 10px 0 10px 26px; border-top: 1px solid var(--line); color: var(--ink); }
+  ul.practice li:first-child { border-top: 0; } ul.practice li::before { content: "✦"; position: absolute; left: 2px; top: 10px; color: var(--gold); font-size: 13px; }
+  .shadow { border-left: 3px solid #8e4a39; padding: 4px 0 4px 14px; color: var(--ink2); margin-top: 10px; font-size: 16px; }
+  .nav2 { display: flex; gap: 10px; margin-top: 24px; } .nav2 a { flex: 1; padding: 12px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); min-width: 0; }
+  .nav2 a b { font: 600 15px/1.3 var(--read); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* tale */
+  .tale { font: 400 18px/1.75 var(--read); color: var(--ink); margin-top: 18px; }
+  .tale p { margin: 0 0 16px; } .tale p:first-child::first-letter { font-size: 3.1em; float: left; line-height: .9; padding: 6px 8px 0 0; color: var(--gold); font-weight: 600; }
+  .mv { padding: 12px 0; border-bottom: 1px solid var(--line); } .mv:last-child { border-bottom: 0; }
+  .mv .m { font: 700 11px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--rose); }
+  .mv .l { font: 17px/1.5 var(--read); color: var(--ink); margin-top: 4px; }
+  .reveal { margin-top: 10px; padding: 16px; border-radius: 18px; background: linear-gradient(150deg, #2c2420, #1a1b20); border: 1px solid rgba(200, 85, 61, .3); }
+  .reveal .h { font: 700 11px var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--rose); }
+  .reveal p { margin: 6px 0 0; font: 400 17px/1.6 var(--read); }
+  .src { font-size: 12.5px; color: var(--muted); margin-top: 12px; }
+  .ti { display: block; padding: 12px 0; border-top: 1px solid var(--line); } .ti:first-child { border-top: 0; }
+  .ti b { font: 600 16.5px/1.3 var(--read); display: block; } .ti .meta { font-size: 13px; color: var(--muted); }
+  .snippet { font: 400 15px/1.5 var(--read); color: var(--ink2); margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* floating note button and note editor */
+  .fab { position: fixed; z-index: 25; right: max(16px, calc(50% - 314px)); bottom: calc(env(safe-area-inset-bottom) + 78px); display: flex; align-items: center; gap: 8px; padding: 13px 18px 13px 15px; border-radius: 999px;
+    background: linear-gradient(135deg, #f3dea8, var(--gold)); color: #1d1508; font-weight: 700; font-size: 15px; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
+  .fab svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .fab .has { width: 7px; height: 7px; border-radius: 50%; background: #1d1508; }
+  .editor { position: fixed; left: 0; right: 0; top: 0; height: 100%; z-index: 70; background: var(--bg); display: flex; flex-direction: column; animation: up .2s ease; }
+  .ed-top { display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top) + 10px) 12px 8px; max-width: 660px; width: 100%; margin: 0 auto; flex: none; }
+  .ed-top .done { color: var(--gold); font-weight: 700; font-size: 16px; padding: 6px 8px; }
+  .ed-tools { order: 3; flex: none; display: flex; gap: 6px; padding: 8px max(12px, calc(50% - 318px)) calc(8px + var(--kb-safe, env(safe-area-inset-bottom))); width: 100%; border-top: 1px solid var(--line); background: #17181c; }
+  .ed-tools button { min-width: 44px; height: 38px; padding: 0 10px; border-radius: 10px; background: var(--card2); border: 1px solid var(--line); color: var(--ink2); display: grid; place-items: center; font-weight: 700; }
+  .ed-tools button.on { background: var(--gold); color: #1d1508; border-color: var(--gold); }
+  .ed-tools svg { width: 20px; height: 20px; fill: currentColor; }
+  .ed-scroll { flex: 1; min-height: 0; overflow-y: auto; order: 2; }
+  .ed-wrap { max-width: 660px; margin: 0 auto; padding: 16px 18px 40px; }
+  .ed-title { font: 600 28px/1.15 var(--display); margin: 0; }
+  .ed-when { font-size: 12.5px; color: var(--muted); margin: 4px 0 14px; }
+  .ed { position: relative; outline: none; min-height: 40vh; font: 18px/1.65 var(--sans); color: var(--ink); word-wrap: break-word; caret-color: var(--gold); }
+  .ed ul, .ed ol { margin: 4px 0; padding-left: 26px; } .ed li { margin: 3px 0; } .ed li::marker { color: var(--gold); } .ed ol li::marker { font-weight: 700; }
+  .ed b, .ed strong { color: #fff; }
+
+  nav.tabsbar { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; padding: 8px 10px calc(env(safe-area-inset-bottom) + 8px); background: rgba(16, 17, 20, .94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); }
+  nav.tabsbar a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; font: 650 11.5px var(--sans); color: var(--muted); }
+  nav.tabsbar a.on { color: var(--gold); } nav.tabsbar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .back { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .6); display: flex; align-items: flex-end; justify-content: center; }
+  .sheet { width: min(600px, 100%); max-height: 90vh; overflow-y: auto; background: var(--card); border-radius: 22px 22px 0 0; padding: 22px 18px calc(env(safe-area-inset-bottom) + 18px); animation: up .25s ease; }
+  .sheet h2 { font: 600 25px var(--display); margin: 0 0 8px; }
+  @keyframes up { from { transform: translateY(24px); opacity: 0; } }
+  .toast { position: fixed; z-index: 90; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 84px); transform: translateX(-50%); background: var(--gold); color: #1d1508; padding: 10px 16px; border-radius: 999px; font-weight: 650; font-size: 14px; max-width: 90vw; text-align: center; }
+  .ic2 { display: inline-block; width: 20px; height: 20px; vertical-align: -5px; fill: none; stroke: var(--gold); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .dots3 { display: inline-block; padding: 0 6px; border-radius: 999px; background: var(--card2); font: 600 11px/20px sans-serif; letter-spacing: 1px; }
+  ol.isteps { padding-left: 20px; } ol.isteps li { margin: 7px 0; }
+  .ver { text-align: center; color: var(--muted); font-size: 12px; margin-top: 26px; }
+  /* overlays: recite, quest form, session timer, session log */
+  .bigbtn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 15px 18px; border-radius: 18px; font-weight: 700; font-size: 16px; color: #1d1508; background: linear-gradient(135deg, #f3dea8, var(--gold) 60%, #b8843f); box-shadow: 0 10px 28px rgba(217, 179, 106, .2); }
+  .ov { position: fixed; inset: 0; z-index: 75; background: radial-gradient(120% 60% at 50% 0%, #2c2516 0%, var(--bg) 65%); overflow-y: auto; animation: up .2s ease; }
+  .ov .in { max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 30px); min-height: 100%; display: flex; flex-direction: column; }
+  .ov .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+  .ov .prog { display: flex; gap: 4px; margin: 0 0 18px; } .ov .prog i { flex: 1; height: 3px; border-radius: 3px; background: var(--card2); } .ov .prog i.on { background: var(--gold); }
+  .ov h2 { font: 600 32px/1.1 var(--display); margin: 6px 0 10px; } .ov .lead { font: 400 17px/1.6 var(--read); color: var(--ink2); }
+  .ov .foot { margin-top: auto; padding-top: 22px; display: flex; gap: 10px; } .ov .foot .btn { flex: 1; }
+  .ov textarea, .ov input[type=text], .ov input[type=number], .ov input[type=date] { width: 100%; font: 16px/1.5 var(--sans); color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; outline: none; margin-top: 6px; }
+  .ov textarea { min-height: 76px; resize: vertical; } .ov textarea:focus, .ov input:focus { border-color: var(--gold); }
+  .ov label { display: block; font-size: 14px; color: var(--muted); margin-top: 14px; } .ov label b { color: var(--gold); }
+  .chips2 { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } .chips2 button { padding: 9px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 14.5px; color: var(--ink2); }
+  .chips2 button.on { background: var(--gold); color: #1d1508; border-color: var(--gold); font-weight: 650; }
+  input[type=range].hr { width: 100%; margin-top: 8px; accent-color: var(--gold); height: 30px; }
+  .say { margin-top: 14px; padding: 16px; border-radius: 18px; background: var(--card); border: 1px solid rgba(217, 179, 106, .3); font: italic 400 21px/1.45 var(--display); color: var(--ink); text-align: center; }
+  .stat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; } .stat div { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 6px; text-align: center; }
+  .stat b { font: 600 26px/1 var(--display); color: var(--gold); display: block; } .stat span { font-size: 12px; color: var(--muted); }
+  .kv { padding: 10px 0; border-top: 1px solid var(--line); } .kv:first-child { border-top: 0; } .kv .k { font: 700 11px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--rose); } .kv .v { font: 16.5px/1.55 var(--read); margin-top: 3px; white-space: pre-wrap; }
+  /* affirmations */
+  .affcard { margin-top: 16px; padding: 18px; border-radius: 20px; background: linear-gradient(150deg, #2e2716, #1a1b20 72%); border: 1px solid rgba(217, 179, 106, .3); }
+  .affcard .a { font: italic 400 29px/1.25 var(--display); color: var(--ink); margin-top: 6px; }
+  .star { font-size: 14px; color: var(--muted); padding: 6px 0; margin-top: 8px; font-weight: 650; } .star.on { color: var(--gold); }
+  .ar { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); } .ar:first-child { border-top: 0; }
+  .ar .st { font-size: 21px; line-height: 1; color: var(--muted); flex: none; padding: 4px 2px; } .ar .st.on { color: var(--gold); }
+  .ar .aff { font: italic 400 20px/1.35 var(--display); color: var(--ink); display: block; } .ar .tiny { margin-top: 2px; display: block; }
+  .rc .body { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; cursor: pointer; padding: 20px 4px; user-select: none; -webkit-user-select: none; }
+  .rc .a { font: italic 400 clamp(32px, 9vw, 46px)/1.25 var(--display); color: var(--ink); margin: 18px 0; }
+  .rc .seal { width: 44px; height: 44px; margin: 0 auto; border-radius: 50%; border: 3px solid var(--gold); border-right-color: transparent; transform: rotate(40deg); opacity: .8; }
+  /* quests */
+  .bar { height: 8px; border-radius: 8px; background: var(--card2); overflow: hidden; margin-top: 10px; } .bar i { display: block; height: 100%; border-radius: 8px; background: linear-gradient(90deg, var(--rose), var(--gold)); }
+  .qcard { display: block; padding: 16px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); margin-top: 10px; }
+  .qcard b { font: 600 20px/1.25 var(--display); } .qcard .meta { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+  .live { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; margin-top: 12px; padding: 12px 14px; border-radius: 16px; background: rgba(200, 85, 61, .12); border: 1px solid rgba(200, 85, 61, .45); color: var(--ink); font-size: 15px; }
+  .live .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--rose); flex: none; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  .timer { font: 600 76px/1 var(--display); text-align: center; color: var(--gold); font-variant-numeric: tabular-nums; margin-top: 26px; }
+  .ladder { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 12px; } .ladder i { height: 24px; border-radius: 6px; background: var(--card2); position: relative; }
+  .ladder i.on { background: linear-gradient(180deg, var(--gold), #a8783a); } .ladder i.t { box-shadow: inset 0 0 0 2px var(--gold); } .ladder i.t.on { box-shadow: inset 0 0 0 2px #f3dea8; }
+  .lvl { display: flex; align-items: center; gap: 10px; margin-top: 10px; } .lvl button { width: 40px; height: 40px; border-radius: 50%; background: var(--card2); border: 1px solid var(--line); font-size: 20px; font-weight: 700; flex: none; } .lvl div { flex: 1; text-align: center; font-size: 14px; color: var(--ink2); }
+  .mile { display: flex; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); } .mile:first-child { border-top: 0; }
+  .mile .bx { width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--gold); display: grid; place-items: center; flex: none; font-size: 14px; color: #1d1508; }
+  .mile.done .bx { background: var(--gold); } .mile.done .t { color: var(--muted); text-decoration: line-through; } .mile .t { flex: 1; text-align: left; } .mile .x { color: var(--muted); padding: 0 4px; flex: none; }
+  .addrow { display: flex; gap: 8px; margin-top: 8px; } .addrow input { flex: 1; min-width: 0; font: 15px var(--sans); color: var(--ink); background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; outline: none; }
+  details.ses { border-top: 1px solid var(--line); } details.ses:first-child { border-top: 0; } details.ses summary { list-style: none; cursor: pointer; padding: 12px 0; } details.ses summary::-webkit-details-marker { display: none; }
+  details.ses summary b { font: 600 16px/1.35 var(--read); display: block; } details.ses summary .meta { font-size: 13px; color: var(--muted); }
+  .edge { margin-top: 10px; padding: 14px 16px; border-radius: 18px; background: linear-gradient(150deg, #33201a, #1a1b20); border: 1px solid rgba(200, 85, 61, .35); }
+  .edge .k { font: 700 11px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--rose); } .edge .v { font: 17px/1.5 var(--read); margin-top: 4px; }
+
+</style>
+</head>
+<body>
+<main id="app"><p class="muted" style="text-align:center;margin-top:40vh">…</p></main>
+<nav class="tabsbar">
+  <a href="#/" data-tab="home"><svg viewBox="0 0 24 24"><path d="M19.5 9.5A8 8 0 1 0 17 18.2"/><path d="M12 8v4l2.5 2.5"/></svg>Chapters</a>
+  <a href="#/recite" data-tab="recite"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 11h16M4 16h12M4 21h7"/><path d="M18 3l1 2 2 .5-1.5 1.5.4 2-1.9-1-1.9 1 .4-2L15 5.5l2-.5z"/></svg>Recite</a>
+  <a href="#/quests" data-tab="quests"><svg viewBox="0 0 24 24"><path d="M3 20l6-10 4 6 3-4 5 8z"/><path d="M14 8V3l4 1.5L14 6"/></svg>Quests</a>
+  <a href="#/tales" data-tab="tales"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>Tales</a>
+  <a href="#/notebook" data-tab="notebook"><svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M6 3v18M10 8h6M10 12h6M10 16h4"/></svg>Notebook</a>
+</nav>
+<script src="lib/vault.js"></script>
+<script>
+(() => {
+  "use strict";
+  const VER = "1";
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const paras = s => String(s || "").split(/\n\s*\n|\n/).filter(x => x.trim()).map(x => `<p>${esc(x.trim())}</p>`).join("");
+  const toast = (m, ms = 2200) => { $$(".toast").forEach(t => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms); };
+  const KEY = "shuhari";
+  let S; try { S = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { S = {}; }
+  S.pages = S.pages || {}; S.quests = S.quests || []; S.fav = S.fav || []; S.recited = S.recited || {}; S.live = S.live || null;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+  const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI", "XXII", "XXIII", "XXIV", "XXV"];
+  const PARTS = [
+    { id: "aim", title: "The Aim", line: "Name the summit, find the fire beneath it, become the one who climbs, map the skill, study the masters, count the cost." },
+    { id: "practice", title: "The Practice", line: "Practise at the edge, shorten the feedback loop, recall instead of rereading, space and mix, go slow, fail on purpose." },
+    { id: "path", title: "The Long Path", line: "Follow, break, transcend; love the plateau; find your teachers; test yourself in the arena; teach; keep the beginner's mind." },
+    { id: "self", title: "The Self that Masters", line: "Show up daily, rest as part of the work, believe ability grows, go deep on one thing, keep the record, love the long road." }
+  ];
+  let P = [], BY = {};
+
+  /* ---------- notes: a small, safe subset of HTML ---------- */
+  const OK_TAGS = new Set(["DIV", "P", "BR", "UL", "OL", "LI", "B", "STRONG", "I", "EM", "U"]);
+  function clean(html) {
+    const t = document.createElement("template"); t.innerHTML = html || "";
+    (function walk(node) { [...node.childNodes].forEach(c => { if (c.nodeType === 3) return; if (c.nodeType !== 1) return c.remove();
+      if (/^(SCRIPT|STYLE|IFRAME|OBJECT|SVG|IMG|VIDEO|AUDIO|TEMPLATE)$/.test(c.tagName)) return c.remove(); walk(c);
+      if (!OK_TAGS.has(c.tagName)) { c.replaceWith(...c.childNodes); return; } [...c.attributes].forEach(x => c.removeAttribute(x.name)); }); })(t.content);
+    return t.innerHTML;
+  }
+  const plain = html => { const t = document.createElement("template"); t.innerHTML = String(html || "").replace(/<\/(li|div|p)>|<br\s*\/?>/gi, "$&\n"); return t.content.textContent.replace(/ /g, " ").replace(/\n{2,}/g, "\n").trim(); };
+  const hasNote = id => !!(S.pages[id] && plain(S.pages[id].html));
+  const when = at => new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  const fab = id => `<div style="height:70px"></div><a class="fab" href="#/p/${id}/notes" aria-label="Notes on this chapter"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>${hasNote(id) ? "My note<span class=\"has\"></span>" : "Note"}</a>`;
+  const partOf = p => PARTS.find(x => x.id === p.part) || PARTS[0];
+
+  /* ---------- views ---------- */
+  let q = "";
+  const prRow = p => `<a class="pr" href="#/p/${p.id}"><span class="n">${ROMAN[p.n]}</span><div style="min-width:0"><b>${esc(p.title)}</b><div class="s" style="font:italic 400 17px/1.35 var(--display)">${esc(p.affirm || p.motto)}</div></div>${hasNote(p.id) ? `<span class="pen">✎</span>` : `<span class="chev">›</span>`}</a>`;
+  function viewHome() {
+    const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), t = P[day % P.length];
+    const f = q.trim().toLowerCase(), hits = f ? P.filter(p => [p.title, p.affirm, p.motto, p.essence, p.depth, ...(p.techniques || []).map(x => x.name + " " + x.how), ...p.tales.map(x => x.title + " " + x.who)].join(" ").toLowerCase().includes(f)) : [];
+    return `<div class="row between"><div class="eyebrow">Shuhari · 守破離</div><button class="tiny muted" data-act="settings">v${VER} · Settings</button></div>
+      <h1>The way of mastery</h1><p class="ink2" style="margin:0">${P.length} principles for mastering any skill, or reaching the level you intend: social, business, music, maths, anything. Each fits in one line you can recite, and each is taught by the tales that reveal it.</p>
+      ${liveBanner()}${homeQuests()}
+      <input class="search" id="q" type="search" placeholder="Search: feedback, plateau, recall, teacher…" value="${esc(q)}" autocomplete="off">
+      ${f ? `<div class="card">${hits.map(prRow).join("") || `<p class="muted" style="margin:0;padding:10px 0">Nothing matches.</p>`}</div>`
+        : `<a class="today" href="#/p/${t.id}"><div class="eyebrow">Today's principle · ${ROMAN[t.n]}</div><div style="font:600 26px/1.15 var(--display);margin-top:6px">${esc(t.title)}</div><div class="m" style="font:italic 400 21px/1.4 var(--display);color:var(--ink)">${esc(t.affirm || t.motto)}</div><div class="tiny muted" style="margin-top:8px">With ${esc(t.tales.map(x => x.who).join(", and "))}</div></a>
+        ${PARTS.map((pt, i) => { const L = P.filter(p => p.part === pt.id); return L.length ? `<div class="part"><div class="ph"><span class="roman">BOOK ${ROMAN[i + 1]}</span><h2>${esc(pt.title)}</h2></div><div class="pl">${esc(pt.line)}</div><div class="card" style="padding:2px 16px">${L.map(prRow).join("")}</div></div>` : ""; }).join("")}`}`;
+  }
+  const homeQuests = () => { const L = S.quests.filter(q => !q.reachedAt); if (!L.length) return `<a class="btn block" href="#/quests" style="margin-top:12px">⛰ Start a quest: the skill you will master</a>`;
+    return `<div class="card" style="margin-top:12px">${L.slice(0, 3).map(q => { const nx = lastNext(q); return `<a class="ti" href="#/q/${q.id}"><div class="row between"><b>${esc(q.name)}</b><span class="tiny muted" style="flex:none">${hrs(totMin(q))}</span></div><div class="meta">${nx ? "Next edge: " + esc(nx) : `Now ${lvlTxt(q.nowLvl)} · aiming for ${lvlTxt(q.targetLvl)}`}</div></a>`; }).join("")}</div>`; };
+  function viewPrinciple(id) {
+    const p = BY[id]; if (!p) return viewHome(); const i = P.indexOf(p), pv = P[i - 1], nx = P[i + 1], pt = partOf(p);
+    return `<a href="#/" class="tiny muted">‹ ${esc(pt.title)}</a>
+      <div class="roman" style="margin-top:14px">CHAPTER ${ROMAN[p.n]}</div><h1>${esc(p.title)}</h1>
+      ${p.affirm ? `<div class="affcard"><div class="eyebrow">Say it aloud</div><div class="a">${esc(p.affirm)}</div><button class="star ${isFav(p.id) ? "on" : ""}" data-act="fav" data-id="${p.id}">${isFav(p.id) ? "★ In my creed" : "☆ Add to my creed"}</button></div>` : ""}
+      <p class="motto">“${esc(p.motto)}”</p>
+      <p class="ess">${esc(p.essence)}</p>
+      ${(p.techniques || []).length ? `<h3>The practices</h3><div class="card">${p.techniques.map(x => `<div class="mv"><div class="m">${esc(x.name)}</div><div class="l">${esc(x.how)}</div></div>`).join("")}</div>` : ""}
+      <h3>The tales</h3>
+      ${p.tales.map((t, k) => `<a class="tcard" href="#/t/${p.id}/${k}"><b>${esc(t.title)}</b><div class="meta">${esc(t.who)} · ${esc(t.where)}, ${esc(t.when)}</div><div class="go">Read the tale ›</div></a>`).join("")}
+      <details class="depth"><summary>The deeper why: what the research says ›</summary>${paras(p.depth)}</details>
+      <h3>Try it this week</h3>
+      <div class="card"><ul class="practice">${p.practice.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <h3>The shadow</h3>
+      <div class="shadow">${esc(p.shadow)}</div>
+      <div class="nav2">${pv ? `<a href="#/p/${pv.id}"><span class="tiny muted">‹ ${ROMAN[pv.n]}</span><b>${esc(pv.title)}</b></a>` : "<span style='flex:1'></span>"}${nx ? `<a href="#/p/${nx.id}" style="text-align:right"><span class="tiny muted">${ROMAN[nx.n]} ›</span><b>${esc(nx.title)}</b></a>` : "<span style='flex:1'></span>"}</div>
+      ${fab(p.id)}`;
+  }
+  function viewTale(id, k) {
+    const p = BY[id]; if (!p) return viewHome(); k = +k || 0; const t = p.tales[k]; if (!t) return viewPrinciple(id); const other = p.tales[1 - k];
+    return `<a href="#/p/${p.id}" class="tiny muted">‹ ${ROMAN[p.n]}. ${esc(p.title)}</a>
+      <div class="eyebrow" style="margin-top:14px">A tale of ${esc(p.title.toLowerCase())}</div><h1>${esc(t.title)}</h1>
+      <div class="small muted">${esc(t.who)} · ${esc(t.where)}, ${esc(t.when)}</div>
+      <div class="tale">${paras(t.tale)}</div>
+      <div class="reveal"><div class="h">What it reveals</div><p>${esc(t.reveals)}</p></div>
+      <div class="src">Source: ${esc(t.source)}</div>
+      ${other ? `<h3>The other tale</h3><a class="tcard" href="#/t/${p.id}/${1 - k}"><b>${esc(other.title)}</b><div class="meta">${esc(other.who)} · ${esc(other.when)}</div><div class="go">Read it ›</div></a>` : ""}
+      <a class="tcard" href="#/p/${p.id}" style="margin-top:10px"><div class="tiny muted">The chapter</div><b>${ROMAN[p.n]}. ${esc(p.title)}</b><div class="go" style="color:var(--gold)">Practice and shadow ›</div></a>
+      ${fab(p.id)}`;
+  }
+  let tq = "";
+  function viewTales() {
+    const f = tq.trim().toLowerCase();
+    const rows = P.flatMap(p => p.tales.map((t, k) => ({ p, t, k }))).filter(x => !f || [x.t.title, x.t.who, x.t.where, x.t.when, x.p.title].join(" ").toLowerCase().includes(f));
+    return `<div class="eyebrow">Shuhari</div><h1>Tales</h1><p class="ink2" style="margin:0">${P.length * 2} true stories of people who mastered something hard.</p>
+      <input class="search" id="tq" type="search" placeholder="Search: a name, a place, a skill…" value="${esc(tq)}" autocomplete="off">
+      ${f ? `<div class="card">${rows.map(r => `<a class="ti" href="#/t/${r.p.id}/${r.k}"><b>${esc(r.t.title)}</b><div class="meta">${esc(r.t.who)} · ${esc(r.t.when)} · ${ROMAN[r.p.n]}. ${esc(r.p.title)}</div></a>`).join("") || `<p class="muted" style="margin:0">Nothing matches.</p>`}</div>`
+        : PARTS.map(pt => { const L = rows.filter(r => r.p.part === pt.id); return L.length ? `<h3>${esc(pt.title)}</h3><div class="card">${L.map(r => `<a class="ti" href="#/t/${r.p.id}/${r.k}"><b>${esc(r.t.title)}</b><div class="meta">${esc(r.t.who)} · ${esc(r.t.when)} · ${ROMAN[r.p.n]}. ${esc(r.p.title)}</div></a>`).join("")}</div>` : ""; }).join("")}`;
+  }
+  let nq = "";
+  function viewNotebook() {
+    const f = nq.trim().toLowerCase();
+    const all = Object.entries(S.pages).map(([id, pg]) => [id, pg, plain(pg.html)]).filter(([id, , tx]) => BY[id] && tx);
+    const L = all.filter(([id, , tx]) => !f || (BY[id].title + " " + tx).toLowerCase().includes(f)).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+    return `<div class="eyebrow">Shuhari</div><h1>Notebook</h1>
+      ${all.length ? `<input class="search" id="nq" type="search" placeholder="Search your notes" value="${esc(nq)}" autocomplete="off">
+        <div class="card">${L.map(([id, pg, tx]) => `<a class="ti" href="#/p/${id}/notes"><div class="row between"><b>${ROMAN[BY[id].n]}. ${esc(BY[id].title)}</b><span class="tiny muted" style="flex:none">${when(pg.at)}</span></div><div class="snippet">${esc(tx.split("\n").slice(0, 3).join(" · "))}</div></a>`).join("") || `<p class="muted" style="margin:0">No notes match.</p>`}</div>`
+      : `<div class="card"><p class="ink2" style="margin:0">Every chapter has its own page in your notebook. Open a chapter or one of its tales and tap <b>✎ Note</b> at the bottom right: what struck you, how it applies to the skill you are mastering, what you will try.</p></div>`}`;
+  }
+
+  /* ---------- overlays (recite, quest form, timer, session log) ---------- */
+  let O = null, RC = null, tick = 0;
+  const uid = () => Math.random().toString(36).slice(2, 10);
+  const dayKey = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const fmtDay = at => new Date(at).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  const streakOf = has => { let n = 0; const d = new Date(); if (!has(dayKey(d))) d.setDate(d.getDate() - 1); while (has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); } return n; };
+  function ovEl(cls) { let E = $(".ov"); if (!E) { E = document.createElement("div"); document.body.appendChild(E); document.body.style.overflow = "hidden"; } E.className = "ov " + (cls || ""); E.scrollTop = 0; return E; }
+  function closeOv() { clearInterval(tick); $$(".ov").forEach(x => x.remove()); document.body.style.overflow = ""; O = null; RC = null; }
+  const chipRow = (list, sel, key, single) => `<div class="chips2">${list.map(x => `<button data-ochip="${key}" data-single="${single ? 1 : ""}" data-v="${esc(x)}" class="${sel.includes(x) ? "on" : ""}">${esc(x)}</button>`).join("")}</div>`;
+  document.addEventListener("click", e => { const c = e.target.closest("[data-ochip]"); if (!c || !O) return; const k = c.dataset.ochip, v = c.dataset.v;
+    if (c.dataset.single) { O[k] = O[k] === v ? "" : v; c.parentNode.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === O[k])); }
+    else { const arr = O[k], i = arr.indexOf(v); if (i < 0) arr.push(v); else arr.splice(i, 1); c.classList.toggle("on", i < 0); } });
+
+  /* ---------- recite: the affirmations ---------- */
+  const isFav = id => S.fav.includes(id);
+  const reciteStreak = () => streakOf(k => !!S.recited[k]);
+  function startRecite(ids, label) { if (!ids.length) return toast("Star the principles you need most to build your creed"); RC = { ids, i: 0, label }; drawRecite(); }
+  function drawRecite() {
+    const E = ovEl("rc"), n = RC.ids.length;
+    if (RC.i >= n) { const s = reciteStreak();
+      E.innerHTML = `<div class="in"><div class="top"><button data-act="oclose">✕ Close</button><span>${esc(RC.label)}</span></div>
+        <div class="body"><div class="seal"></div><div class="a">Recited.</div><p class="lead" style="margin:0">${n} principle${n === 1 ? "" : "s"} said. ${s > 1 ? `${s} days in a row.` : "Come back tomorrow and say them again."}</p></div>
+        <div class="foot"><button class="btn" data-act="ragain">Again</button><button class="btn pri" data-act="oclose">Done</button></div></div>`; return; }
+    const p = BY[RC.ids[RC.i]];
+    E.innerHTML = `<div class="in"><div class="top"><button data-act="oclose">✕ Close</button><span>${esc(RC.label)} · ${RC.i + 1} of ${n}</span></div>
+      <div class="prog">${RC.ids.map((_, i) => `<i class="${i <= RC.i ? "on" : ""}"></i>`).join("")}</div>
+      <div class="body" data-act="rnext"><div class="roman">${ROMAN[p.n]} · ${esc(p.title.toUpperCase())}</div><div class="a">${esc(p.affirm)}</div><div class="tiny muted">Say it aloud, slowly. Tap for the next.</div></div>
+      <div class="foot">${RC.i ? `<button class="btn" data-act="rprev">Back</button>` : ""}<button class="btn pri" data-act="rnext">${RC.i === n - 1 ? "Finish" : "Next"}</button></div></div>`;
+  }
+  function reciteStep(d) { if (!RC) return; if (d > 0 && RC.i === RC.ids.length - 1) { const k = dayKey(); S.recited[k] = (S.recited[k] || 0) + 1; save(); } RC.i = Math.max(0, RC.i + d); drawRecite(); }
+  addEventListener("keydown", e => { if (!RC || e.target.closest("input,textarea")) return; if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); if (RC.i < RC.ids.length) reciteStep(1); } else if (e.key === "ArrowLeft") reciteStep(-1); else if (e.key === "Escape") closeOv(); });
+  function viewRecite() {
+    const s = reciteStreak(), total = Object.values(S.recited).reduce((a, b) => a + b, 0);
+    return `<div class="row between"><div class="eyebrow">Shuhari</div><button class="tiny muted" data-act="settings">v${VER} · Settings</button></div><h1>Recite</h1>
+      <p class="ink2" style="margin:0">Each principle in one line. Say them aloud, slowly: in the morning, or before you practise. Star the ones you need most and they become your creed.</p>
+      <button class="bigbtn" data-act="rall" style="margin-top:16px">Recite all ${P.length}</button>
+      <button class="btn block" data-act="rfav" style="margin-top:8px">★ Recite my creed (${S.fav.length})</button>
+      ${total ? `<div class="stat"><div><b>${s}</b><span>day${s === 1 ? "" : "s"} in a row</span></div><div><b>${total}</b><span>recitals</span></div><div><b>${S.fav.length}</b><span>in my creed</span></div></div>` : ""}
+      ${PARTS.map(pt => { const L = P.filter(p => p.part === pt.id); return L.length ? `<div class="row between" style="margin-top:26px"><h3 style="margin:0">${esc(pt.title)}</h3><button class="tiny" style="color:var(--gold);font-weight:700" data-act="rpart" data-part="${pt.id}">Recite these ›</button></div>
+        <div class="card">${L.map(p => `<div class="ar"><button class="st ${isFav(p.id) ? "on" : ""}" data-act="fav" data-id="${p.id}" aria-label="${isFav(p.id) ? "Remove from" : "Add to"} my creed">${isFav(p.id) ? "★" : "☆"}</button><a href="#/p/${p.id}" style="min-width:0"><span class="aff">${esc(p.affirm)}</span><span class="tiny muted">${ROMAN[p.n]}. ${esc(p.title)}</span></a></div>`).join("")}</div>` : ""; }).join("")}`;
+  }
+
+  /* ---------- quests: a skill, the level you intend, and the record of the climb ---------- */
+  const LEVELS = ["", "Novice", "Novice", "Advanced beginner", "Advanced beginner", "Competent", "Competent", "Proficient", "Proficient", "Expert", "Master"];
+  const DOMAINS = ["Social", "Business", "Music", "Maths", "Language", "Body and sport", "Writing", "Art and craft", "Tech", "Mind", "Other"];
+  const DIFF = ["Too easy", "At the edge", "Too hard"];
+  const FB = ["Teacher or coach", "Recording", "Test or score", "Partner or peer", "Self check", "None"];
+  const qById = id => S.quests.find(x => x.id === id);
+  const totMin = q => q.sessions.reduce((s, x) => s + (+x.min || 0), 0);
+  const hrs = m => m < 60 ? `${m} min` : `${(m / 60).toFixed(m >= 600 ? 0 : 1).replace(/\.0$/, "")} h`;
+  const weekMin = q => { const t = Date.now() - 7 * 864e5; return q.sessions.filter(s => s.at >= t).reduce((a, s) => a + (+s.min || 0), 0); };
+  const qStreak = q => { const d = new Set(q.sessions.map(s => dayKey(s.at))); return streakOf(k => d.has(k)); };
+  const lastNext = q => (q.sessions.find(s => s.next) || {}).next || "";
+  const lvlTxt = n => `${n} · ${LEVELS[n]}`;
+  const qPct = q => { const span = q.targetLvl - q.startLvl; return q.reachedAt || q.nowLvl >= q.targetLvl ? 100 : span > 0 ? Math.max(4, Math.round((q.nowLvl - q.startLvl) / span * 100)) : 0; };
+  const daysLeft = by => by ? Math.ceil((new Date(by + "T23:59").getTime() - Date.now()) / 864e5) : null;
+
+  function questForm(id) { const q = id ? qById(id) : null;
+    O = { kind: "quest", id: q ? q.id : "", name: q ? q.name : "", domain: q ? q.domain : "", now: q ? q.now : "", nowLvl: q ? q.nowLvl : 2, target: q ? q.target : "", targetLvl: q ? q.targetLvl : 6, test: q ? q.test : "", by: q ? q.by : "", why: q ? q.why : "", miles: "" };
+    const E = ovEl();
+    E.innerHTML = `<div class="in"><div class="top"><button data-act="oclose">✕ Close</button><span>${O.id ? "Edit quest" : "New quest"}</span></div>
+      <h2>${O.id ? "Your quest" : "Name the summit"}</h2><p class="lead">Be concrete. A summit you can see is a summit you can climb.</p>
+      <label>The skill or endeavour<input type="text" id="o-name" value="${esc(O.name)}" placeholder="Public speaking, jazz piano, statistics, selling…"></label>
+      <label>Field</label>${chipRow(DOMAINS, [O.domain], "domain", true)}
+      <label>Where I am now<textarea id="o-now" placeholder="Say exactly what you can and cannot do today.">${esc(O.now)}</textarea></label>
+      <label>My level now: <b id="o-nowLvl-v">${lvlTxt(O.nowLvl)}</b></label><input class="hr" type="range" min="1" max="10" step="1" id="o-nowLvl" value="${O.nowLvl}" aria-label="Level now">
+      <label>The level I intend to reach<textarea id="o-target" placeholder="Describe what you will be able to do, so clearly that someone could watch you do it.">${esc(O.target)}</textarea></label>
+      <label>Level I intend: <b id="o-targetLvl-v">${lvlTxt(O.targetLvl)}</b></label><input class="hr" type="range" min="1" max="10" step="1" id="o-targetLvl" value="${O.targetLvl}" aria-label="Level I intend">
+      <label>How I will know I am there: a test I could pass<textarea id="o-test" placeholder="Give a ten-minute talk to forty people without notes. Pass the exam with 80%. Hold a twenty-minute conversation in Spanish.">${esc(O.test)}</textarea></label>
+      <label>By when (optional)<input type="date" id="o-by" value="${esc(O.by)}"></label>
+      <label>Why it matters to me<textarea id="o-why" placeholder="The reason that will still hold on the hard days.">${esc(O.why)}</textarea></label>
+      ${O.id ? "" : `<label>Milestones on the way, one per line (optional)<textarea id="o-miles" placeholder="First small win&#10;A harder test&#10;The summit"></textarea></label>`}
+      <p class="tiny muted" style="margin-top:12px">Levels: 1 and 2 novice, 3 and 4 advanced beginner, 5 and 6 competent, 7 and 8 proficient, 9 expert, 10 master.</p>
+      <div class="foot"><button class="btn pri" data-act="qsave">${O.id ? "Save" : "Begin the quest"}</button></div></div>`;
+  }
+  function grabO() { if (!O) return; $$(".ov [id^=o-], .ov [id^=l-], .ov [id^=t-]").forEach(x => { if (x.id.endsWith("-v")) return; const k = x.id.slice(2); O[k] = x.type === "range" ? +x.value : x.value.trim(); }); }
+  function saveQuest() {
+    grabO(); if (!O.name) return toast("Give your quest a name");
+    if (O.targetLvl < O.nowLvl) return toast("Aim at or above where you are now");
+    let q = O.id && qById(O.id); const f = { name: O.name, domain: O.domain, now: O.now, target: O.target, targetLvl: O.targetLvl, test: O.test, by: O.by, why: O.why };
+    if (q) { Object.assign(q, f); if (q.nowLvl !== O.nowLvl) { q.nowLvl = O.nowLvl; q.levels.push({ at: Date.now(), lvl: O.nowLvl }); } }
+    else { q = Object.assign({ id: uid(), at: Date.now(), startLvl: O.nowLvl, nowLvl: O.nowLvl, levels: [{ at: Date.now(), lvl: O.nowLvl }], miles: O.miles.split("\n").map(t => t.trim()).filter(Boolean).map(t => ({ t, done: 0 })), sessions: [], reachedAt: 0 }, f); S.quests.unshift(q); }
+    save(); const isNew = !O.id; closeOv(); location.hash = "#/q/" + q.id; render(); toast(isNew ? "The quest begins. Start with one session." : "Saved");
+  }
+
+  /* the session: a running clock that survives closing the app, then a short honest log */
+  const elapsed = L => Math.max(0, (L.pauseAt || Date.now()) - L.start - L.paused);
+  const fmtT = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
+  function startSession(qid) { const q = qById(qid); if (!q) return;
+    if (S.live && S.live.qid !== qid) { if (!confirm(`A session for “${(qById(S.live.qid) || {}).name || "another quest"}” is running. Discard it and start this one?`)) return; S.live = null; }
+    if (!S.live) { const pool = P.filter(p => p.affirm); S.live = { qid, start: Date.now(), paused: 0, pauseAt: 0, edge: lastNext(q), pid: pool.length ? pool[Math.floor(Math.random() * pool.length)].id : "" }; save(); }
+    drawTimer(); }
+  function drawTimer() { const L = S.live, q = L && qById(L.qid); if (!q) { S.live = null; save(); return closeOv(); } clearInterval(tick); O = { kind: "timer" }; const p = BY[L.pid], E = ovEl();
+    E.innerHTML = `<div class="in"><div class="top"><button data-act="tmin">‹ Keep it running</button><span>Session</span></div>
+      <div class="eyebrow">${esc(q.name)}</div><h2>Practise at the edge</h2>
+      <label>The edge for this session: one specific thing<input type="text" id="t-edge" value="${esc(L.edge)}" placeholder="The one part that is hard for you right now"></label>
+      <div class="timer" id="tclock">${fmtT(elapsed(L))}</div><div class="tiny muted" style="text-align:center;margin-top:6px">${L.pauseAt ? "Paused" : "Full attention. Phone face down."}</div>
+      ${p ? `<div class="say">${esc(p.affirm)}</div>` : ""}
+      <div class="foot"><button class="btn" data-act="tpause">${L.pauseAt ? "Resume" : "Pause"}</button><button class="btn pri" data-act="tend">End and log</button></div>
+      <button class="btn block" data-act="tdiscard" style="margin-top:8px;background:none;border:0;color:var(--muted)">Discard this session</button></div>`;
+    tick = setInterval(() => { const c = $("#tclock"); if (!c || !S.live) return clearInterval(tick); c.textContent = fmtT(elapsed(S.live)); }, 500);
+  }
+  function logForm(qid, o) { O = Object.assign({ kind: "log", qid, at: Date.now(), min: "", edge: "", diff: "", fb: [], learned: "", next: "", date: dayKey(), live: false }, o); const q = qById(qid), E = ovEl();
+    E.innerHTML = `<div class="in"><div class="top">${O.live ? `<button data-act="tback">‹ Back to the clock</button>` : `<button data-act="oclose">✕ Close</button>`}<span>Log a session</span></div>
+      <div class="eyebrow">${esc(q.name)}</div><h2>${O.live ? "Well practised" : "Log a session"}</h2><p class="lead">A minute of honest notes turns practice into progress.</p>
+      ${O.live ? "" : `<label>Date<input type="date" id="l-date" value="${esc(O.date)}" max="${dayKey()}"></label>`}
+      <label>Minutes of real practice<input type="number" inputmode="numeric" min="1" id="l-min" value="${esc(O.min)}"></label>
+      <label>The edge I worked on<input type="text" id="l-edge" value="${esc(O.edge)}"></label>
+      <label>How hard was it?</label>${chipRow(DIFF, [O.diff], "diff", true)}
+      <label>Where my feedback came from</label>${chipRow(FB, O.fb, "fb")}
+      <label>What I learned or noticed<textarea id="l-learned">${esc(O.learned)}</textarea></label>
+      <label>The next edge: the one thing to work on next time<textarea id="l-next">${esc(O.next)}</textarea></label>
+      <div class="foot"><button class="btn pri" data-act="lsave">Save to my quest log</button></div></div>`;
+  }
+  function saveLog() { grabO(); const q = qById(O.qid); if (!q) return closeOv(); const min = Math.round(+O.min);
+    if (!(min > 0)) return toast("How many minutes did you practise?");
+    const at = O.live ? Date.now() : O.date && O.date !== dayKey() ? new Date(O.date + "T12:00").getTime() : Date.now();
+    q.sessions.push({ id: uid(), at, min, edge: O.edge, diff: O.diff, fb: O.fb, learned: O.learned, next: O.next }); q.sessions.sort((a, b) => b.at - a.at);
+    if (O.live) S.live = null; save(); closeOv(); location.hash = "#/q/" + q.id; render(); toast(`Logged ${min} min. ${hrs(totMin(q))} on this quest so far.`);
+  }
+  function insights(q) {
+    const L = q.sessions.slice(0, 10), n = L.length; if (n < 4) return ""; const cnt = f => L.filter(f).length, tips = [];
+    if (cnt(s => s.diff === "Too easy") / n >= .4) tips.push(["edge", "Many recent sessions felt too easy. Comfort is not practice: raise the difficulty until you make mistakes you can learn from."]);
+    if (cnt(s => s.diff === "Too hard") / n >= .4) tips.push(["slow", "Many recent sessions felt too hard. Slow down, cut the skill into smaller pieces, and find the edge again."]);
+    if (cnt(s => !s.fb || !s.fb.length || s.fb.includes("None")) / n >= .5) tips.push(["feedback", "Most recent sessions had no feedback. Record yourself, test yourself, or ask someone who knows."]);
+    const lv = q.levels[q.levels.length - 1]; if (!q.reachedAt && lv && Date.now() - lv.at > 30 * 864e5 && q.sessions.filter(s => s.at > lv.at).length >= 8) tips.push(["plateau", "Your level has not moved in a month of practice. This is the plateau. Keep showing up, and change one thing about how you practise."]);
+    if (!tips.length && cnt(s => s.diff === "At the edge") / n >= .5) tips.push(["edge", "Most of your recent sessions were at the edge. This is where skill grows. Keep going."]);
+    return tips.length ? `<h3>What your log shows</h3>` + tips.map(([id, t]) => `<div class="card"><p class="ink2" style="margin:0">${esc(t)}</p>${BY[id] ? `<a class="tiny" style="color:var(--gold);font-weight:700;display:inline-block;margin-top:8px" href="#/p/${id}">${ROMAN[BY[id].n]}. ${esc(BY[id].title)} ›</a>` : ""}</div>`).join("") : "";
+  }
+  const liveBanner = () => { const L = S.live, q = L && qById(L.qid); return q ? `<button class="live" data-act="tresume"><span class="dot"></span><span style="flex:1">Session running: <b>${esc(q.name)}</b>, ${Math.floor(elapsed(L) / 6e4)} min${L.pauseAt ? " (paused)" : ""}</span><span style="color:var(--gold);font-weight:700">Resume ›</span></button>` : ""; };
+  const qCard = q => { const d = daysLeft(q.by); return `<a class="qcard" href="#/q/${q.id}"><div class="row between" style="align-items:baseline"><b>${esc(q.name)}</b><span class="tiny muted" style="flex:none">${esc(q.domain)}</span></div>
+    <div class="meta">${q.reachedAt ? `Reached ${fmtDay(q.reachedAt)}` : `Now ${lvlTxt(q.nowLvl)} · aiming for ${lvlTxt(q.targetLvl)}`}</div><div class="bar"><i style="width:${qPct(q)}%"></i></div>
+    <div class="meta">${hrs(totMin(q))} · ${q.sessions.length} session${q.sessions.length === 1 ? "" : "s"}${qStreak(q) > 1 ? ` · ${qStreak(q)} days in a row` : ""}${!q.reachedAt && d != null ? ` · ${d >= 0 ? `${d} day${d === 1 ? "" : "s"} left` : "past the date"}` : ""}</div></a>`; };
+  function viewQuests() {
+    const act = S.quests.filter(q => !q.reachedAt), done = S.quests.filter(q => q.reachedAt);
+    return `<div class="row between"><div class="eyebrow">Shuhari</div><button class="tiny muted" data-act="settings">v${VER} · Settings</button></div><h1>Quests</h1>
+      <p class="ink2" style="margin:0">Choose a skill. Name the level you intend to reach, and the test that will prove it. Then practise at the edge, log each session, and let the record show you the climb.</p>
+      ${liveBanner()}
+      <button class="bigbtn" data-act="qnew" style="margin-top:14px">＋ New quest</button>
+      ${act.length ? act.map(qCard).join("") : `<div class="card"><p class="ink2" style="margin:0">A quest can be anything: holding a room when you speak, closing your first big sale, playing a piece from memory, passing a maths exam, a conversation in another language. Start one, and every session you log builds the record of your climb.</p></div>`}
+      ${done.length ? `<h3>Summits reached</h3>${done.map(qCard).join("")}` : ""}`;
+  }
+  function viewQuest(id) {
+    const q = qById(id); if (!q) return viewQuests(); const d = daysLeft(q.by), nx = lastNext(q), live = S.live && S.live.qid === q.id;
+    const kv = (k, v) => v ? `<div class="kv"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>` : "";
+    const md = q.miles.filter(m => m.done).length;
+    return `<a href="#/quests" class="tiny muted">‹ Quests</a><div class="eyebrow" style="margin-top:14px">${esc(q.domain || "Quest")}${q.reachedAt ? " · Summit reached" : ""}</div><h1>${esc(q.name)}</h1>
+      ${live ? liveBanner() : q.reachedAt ? "" : `<button class="bigbtn" data-act="qstart" data-id="${q.id}" style="margin-top:12px">▶ Start a session</button>`}
+      ${nx && !q.reachedAt ? `<div class="edge"><div class="k">Your next edge</div><div class="v">${esc(nx)}</div></div>` : ""}
+      <div class="stat"><div><b>${hrs(totMin(q))}</b><span>practised</span></div><div><b>${q.sessions.length}</b><span>sessions</span></div><div><b>${hrs(weekMin(q))}</b><span>last 7 days</span></div></div>
+      <h3>The climb</h3>
+      <div class="card"><div class="row between"><span class="small ink2">Now: <b style="color:var(--gold)">${lvlTxt(q.nowLvl)}</b></span><span class="small muted">Aim: ${lvlTxt(q.targetLvl)}</span></div>
+        <div class="ladder">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<i class="${n <= q.nowLvl ? "on" : ""} ${n === q.targetLvl ? "t" : ""}" title="${n}"></i>`).join("")}</div>
+        ${q.reachedAt ? "" : `<div class="lvl"><button data-act="qlvl" data-d="-1" aria-label="Level down">−</button><div>Has your level changed? Judge it by the test, not by the feeling.</div><button data-act="qlvl" data-d="1" aria-label="Level up">+</button></div>`}
+        ${q.levels.length > 1 ? `<div class="tiny muted" style="margin-top:8px">${q.levels.slice(-5).map(l => `${when(l.at)}: ${l.lvl}`).join(" → ")}</div>` : ""}</div>
+      <div class="card">${kv("Where I started", q.now)}${kv("The level I intend", q.target)}${kv("How I will know", q.test)}${kv("By", q.by ? `${new Date(q.by + "T12:00").toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}${!q.reachedAt && d != null ? ` (${d >= 0 ? `${d} days left` : "past the date"})` : ""}` : "")}${kv("Why it matters", q.why)}</div>
+      ${insights(q)}
+      <h3>Milestones${q.miles.length ? ` · ${md} of ${q.miles.length}` : ""}</h3>
+      <div class="card">${q.miles.map((m, i) => `<div class="mile ${m.done ? "done" : ""}"><button class="bx" data-act="qmile" data-i="${i}" aria-label="Done">${m.done ? "✓" : ""}</button><button class="t" data-act="qmile" data-i="${i}">${esc(m.t)}</button><button class="x" data-act="qmdel" data-i="${i}" aria-label="Remove">×</button></div>`).join("")}
+        <div class="addrow"><input id="mi" type="text" placeholder="Add a milestone"><button class="btn" data-act="qmadd" style="padding:8px 14px">Add</button></div></div>
+      <div class="row between" style="margin-top:28px"><h3 style="margin:0">Quest log</h3><button class="tiny" style="color:var(--gold);font-weight:700" data-act="qlog">＋ Log a past session</button></div>
+      <div class="card">${q.sessions.length ? q.sessions.map(s => `<details class="ses"><summary><div class="row between"><b>${esc(s.edge || "Practice")}</b><span class="tiny muted" style="flex:none">${s.min} min</span></div><div class="meta">${fmtDay(s.at)}${s.diff ? " · " + esc(s.diff) : ""}${s.fb && s.fb.length ? " · " + esc(s.fb.join(", ")) : ""}</div></summary>
+          ${kv("What I learned", s.learned)}${kv("The next edge", s.next)}<button class="tiny muted" data-act="sdel" data-sid="${s.id}" style="padding:4px 0 12px">Delete this session</button></details>`).join("") : `<p class="ink2" style="margin:0">No sessions yet. Start the clock, practise one hard thing, then log what you learned and your next edge.</p>`}</div>
+      <button class="btn block" data-act="qedit" style="margin-top:24px">Edit quest</button>
+      <button class="btn block" data-act="qreach" style="margin-top:8px">${q.reachedAt ? "Reopen this quest" : "I have reached it"}</button>
+      <button class="btn block" data-act="qdel" style="margin-top:8px;background:none;color:var(--muted)">Delete quest</button>`;
+  }
+  function questAct(a, el) {
+    const q = qById(route().a);
+    if (a === "oclose") closeOv();
+    else if (a === "rall") startRecite(P.map(p => p.id), "All principles");
+    else if (a === "rfav") startRecite(P.filter(p => isFav(p.id)).map(p => p.id), "My creed");
+    else if (a === "rpart") { const pt = PARTS.find(x => x.id === el.dataset.part); startRecite(P.filter(p => p.part === pt.id).map(p => p.id), pt.title); }
+    else if (a === "rnext") reciteStep(1);
+    else if (a === "rprev") reciteStep(-1);
+    else if (a === "ragain") { RC.i = 0; drawRecite(); }
+    else if (a === "fav") { const id = el.dataset.id, i = S.fav.indexOf(id); if (i < 0) S.fav.push(id); else S.fav.splice(i, 1); save(); render(); toast(i < 0 ? "Added to your creed" : "Removed from your creed"); }
+    else if (a === "qnew") questForm("");
+    else if (a === "qedit" && q) questForm(q.id);
+    else if (a === "qsave") saveQuest();
+    else if (a === "qstart") startSession(el.dataset.id);
+    else if (a === "tresume") { if (S.live) drawTimer(); }
+    else if (a === "tmin") { closeOv(); render(); toast("The clock keeps running. Resume it from Quests."); }
+    else if (a === "tpause") { const L = S.live; if (!L) return true; if (L.pauseAt) { L.paused += Date.now() - L.pauseAt; L.pauseAt = 0; } else L.pauseAt = Date.now(); save(); drawTimer(); }
+    else if (a === "tend") { const L = S.live; if (!L) return true; const e = $("#t-edge"); if (e) L.edge = e.value.trim(); save(); logForm(L.qid, { live: true, min: Math.max(1, Math.round(elapsed(L) / 6e4)), edge: L.edge }); }
+    else if (a === "tback") drawTimer();
+    else if (a === "tdiscard") { if (!confirm("Discard this session? Nothing will be logged.")) return true; S.live = null; save(); closeOv(); render(); }
+    else if (a === "lsave") saveLog();
+    else if (a === "qlog" && q) logForm(q.id, {});
+    else if (a === "qlvl" && q) { const n = Math.max(1, Math.min(10, q.nowLvl + +el.dataset.d)); if (n === q.nowLvl) return true; q.nowLvl = n; q.levels.push({ at: Date.now(), lvl: n }); save(); render(); toast(n >= q.targetLvl ? "You are at the level you intended. Pass the test, then mark the quest as reached." : `Level ${lvlTxt(n)}`); }
+    else if (a === "qmile" && q) { const m = q.miles[+el.dataset.i]; m.done = m.done ? 0 : Date.now(); save(); render(); if (m.done) toast("Milestone reached"); }
+    else if (a === "qmdel" && q) { q.miles.splice(+el.dataset.i, 1); save(); render(); }
+    else if (a === "qmadd" && q) { const t = ($("#mi").value || "").trim(); if (!t) return true; q.miles.push({ t, done: 0 }); save(); render(); }
+    else if (a === "sdel" && q) { if (!confirm("Delete this session from the log?")) return true; q.sessions = q.sessions.filter(s => s.id !== el.dataset.sid); save(); render(); }
+    else if (a === "qreach" && q) { q.reachedAt = q.reachedAt ? 0 : Date.now(); if (q.reachedAt && S.live && S.live.qid === q.id) S.live = null; save(); render(); scrollTo(0, 0); if (q.reachedAt) toast("Summit reached. Mastery has no last summit: choose the next."); }
+    else if (a === "qdel" && q) { if (!confirm(`Delete the quest “${q.name}” and its whole log?`)) return true; S.quests = S.quests.filter(x => x !== q); if (S.live && S.live.qid === q.id) S.live = null; save(); location.hash = "#/quests"; }
+    else return false; return true;
+  }
+  document.addEventListener("input", e => { if (!O || !e.target.closest(".ov")) return; const id = e.target.id;
+    if (id === "o-nowLvl" || id === "o-targetLvl") { const v = $("#" + id + "-v"); if (v) v.textContent = lvlTxt(+e.target.value); }
+    else if (id === "t-edge" && S.live) { S.live.edge = e.target.value.trim(); save(); } });
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "mi") { e.preventDefault(); questAct("qmadd", e.target); } });
+
+  /* ---------- router ---------- */
+  function route() { const h = location.hash.replace(/^#\/?/, "").split("/"); return { v: h[0] || "home", a: h[1] || "", b: h[2] || "" }; }
+  function render() {
+    if (!P.length || !unlocked) return; const { v, a, b } = route();
+    const html = ({ home: viewHome, p: () => viewPrinciple(a), t: () => viewTale(a, b), tales: viewTales, notebook: viewNotebook, recite: viewRecite, quests: viewQuests, q: () => viewQuest(a) }[v] || viewHome)();
+    $("#app").innerHTML = html + (v === "home" ? `<div class="ver">Shuhari v${VER}</div>` : "");
+    const tab = v === "tales" || v === "t" ? "tales" : v === "notebook" ? "notebook" : v === "recite" ? "recite" : v === "quests" || v === "q" ? "quests" : "home";
+    $$("nav.tabsbar a").forEach(x => x.classList.toggle("on", x.dataset.tab === tab));
+    if (v === "p" && b === "notes" && BY[a]) openEditor(a); else closeEditor();
+  }
+  let prevHash = location.hash, pageY = 0, cameIn = false;
+  addEventListener("hashchange", () => {
+    if (!unlocked) return; close(); const { v, a, b } = route(), was = prevHash.replace(/^#\/?/, "").split("/"); prevHash = location.hash;
+    const opening = v === "p" && b === "notes";
+    if (opening) { cameIn = !(was[0] === "p" && was[2] === "notes") && was[0] !== "notebook" && !!was[0]; if (cameIn) pageY = scrollY; }
+    const back = !opening && was[0] === "p" && was[2] === "notes";
+    if (opening && cameIn && !(was[0] === "p" && was[1] === a)) { /* opened from a tale: keep the tale on screen behind the note */ return openEditor(a); }
+    render(); if (back) scrollTo(0, pageY); else if (!opening) scrollTo(0, 0);
+  });
+
+  /* ---------- note editor (format bar rides above the keyboard) ---------- */
+  const ICO = { ul: `<svg viewBox="0 0 24 24"><circle cx="5" cy="7" r="1.8"/><circle cx="5" cy="12" r="1.8"/><circle cx="5" cy="17" r="1.8"/><rect x="9" y="6" width="12" height="2" rx="1"/><rect x="9" y="11" width="12" height="2" rx="1"/><rect x="9" y="16" width="12" height="2" rx="1"/></svg>`,
+    ol: `<svg viewBox="0 0 24 24"><text x="2" y="9" font-size="7" font-weight="700" font-family="sans-serif">1</text><text x="2" y="14.5" font-size="7" font-weight="700" font-family="sans-serif">2</text><text x="2" y="20" font-size="7" font-weight="700" font-family="sans-serif">3</text><rect x="9" y="6" width="12" height="2" rx="1"/><rect x="9" y="11" width="12" height="2" rx="1"/><rect x="9" y="16" width="12" height="2" rx="1"/></svg>` };
+  let edId = "", saveT = 0;
+  function openEditor(id) {
+    if (edId === id && $(".editor")) return; closeEditor(); edId = id; const t = BY[id], pg = S.pages[id] || {};
+    const E = document.createElement("div"); E.className = "editor";
+    E.innerHTML = `<div class="ed-top"><button class="done" data-act="eddone">‹ Done</button><span class="tiny muted" style="margin-left:auto">Chapter ${ROMAN[t.n]}</span></div>
+      <div class="ed-tools"><button data-cmd="bold" aria-label="Bold">B</button><button data-cmd="italic" aria-label="Italic" style="font-style:italic;font-family:Georgia,serif">I</button><button data-cmd="insertUnorderedList" aria-label="Bullet list">${ICO.ul}</button><button data-cmd="insertOrderedList" aria-label="Numbered list">${ICO.ol}</button><button data-cmd="outdent" aria-label="Outdent" style="margin-left:auto">⇤</button><button data-cmd="indent" aria-label="Indent">⇥</button></div>
+      <div class="ed-scroll"><div class="ed-wrap"><h2 class="ed-title">${esc(t.title)}</h2><div class="ed-when" id="edwhen">${pg.at && plain(pg.html) ? `Edited ${when(pg.at)}` : esc(t.motto)}</div>
+      <div class="ed" id="ed" contenteditable="true" spellcheck="true">${clean(pg.html || "")}</div></div></div>`;
+    document.body.appendChild(E); document.body.style.overflow = "hidden"; fitEditor();
+    try { document.execCommand("defaultParagraphSeparator", false, "div"); } catch {}
+    const ed = $("#ed"); seed(ed);
+    setTimeout(() => { ed.focus(); let n = ed; while (n.lastChild && n.lastChild.nodeType === 1 && n.lastChild.tagName !== "BR") n = n.lastChild;
+      const r = document.createRange(); if (n.lastChild && n.lastChild.tagName === "BR") r.setStartBefore(n.lastChild); else { r.selectNodeContents(n); r.collapse(false); }
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); tools(); }, 220);
+  }
+  function seed(ed) { [...ed.childNodes].forEach(c => { if (c.nodeType === 3 && c.textContent.trim()) { const d = document.createElement("div"); c.replaceWith(d); d.appendChild(c); } });
+    if (!ed.firstElementChild) ed.innerHTML = "<div><br></div>"; ed.classList.toggle("blank", !plain(ed.innerHTML) && !ed.querySelector("li")); }
+  function fitEditor() {
+    const E = $(".editor"), vv = window.visualViewport; if (!E || !vv) return;
+    const kb = innerHeight - vv.height - vv.offsetTop > 80;
+    E.style.top = vv.offsetTop + "px"; E.style.height = vv.height + "px"; E.style.setProperty("--kb-safe", kb ? "0px" : "env(safe-area-inset-bottom)");
+    const sel = getSelection(); if (sel.rangeCount && $("#ed") && $("#ed").contains(sel.anchorNode)) { let r = sel.getRangeAt(0).getBoundingClientRect(); if (!r.bottom) { const n = sel.anchorNode; r = (n.nodeType === 1 ? n : n.parentElement).getBoundingClientRect(); } const sc = $(".ed-scroll"), box = sc.getBoundingClientRect();
+      if (r.bottom && r.bottom > box.bottom - 12) sc.scrollTop += r.bottom - box.bottom + 24; }
+  }
+  if (window.visualViewport) { visualViewport.addEventListener("resize", fitEditor); visualViewport.addEventListener("scroll", fitEditor); }
+  function saveEditor() { const ed = $("#ed"); if (!ed || !edId) return; const html = clean(ed.innerHTML), had = S.pages[edId];
+    if (!plain(html)) { if (had) delete S.pages[edId]; } else if (!had || had.html !== html) S.pages[edId] = { html, at: Date.now() }; save(); }
+  function closeEditor() { if (!$(".editor")) { edId = ""; return; } clearTimeout(saveT); saveEditor(); $$(".editor").forEach(x => x.remove()); document.body.style.overflow = ""; edId = ""; }
+  const tools = () => $$(".ed-tools [data-cmd]").forEach(b => { let on = false; try { on = /bold|italic|List/.test(b.dataset.cmd) && document.queryCommandState(b.dataset.cmd); } catch {} b.classList.toggle("on", on); });
+  document.addEventListener("selectionchange", () => { if ($(".editor")) tools(); });
+  document.addEventListener("pointerdown", e => { if (e.target.closest(".ed-tools [data-cmd]")) e.preventDefault(); });
+  document.addEventListener("click", e => { const b = e.target.closest(".ed-tools [data-cmd]"); if (!b) return; $("#ed").focus(); document.execCommand(b.dataset.cmd, false, null); tools(); noteChanged(); });
+  function noteChanged() { const w = $("#edwhen"), ed = $("#ed"); if (ed && !ed.firstElementChild) seed(ed); else if (ed) ed.classList.toggle("blank", !plain(ed.innerHTML) && !ed.querySelector("li")); clearTimeout(saveT); saveT = setTimeout(() => { saveEditor(); if (w) w.textContent = "Saved"; }, 400); }
+  function autoList(e) {
+    if (e.inputType !== "insertText" || e.data !== " ") return; const sel = getSelection(), n = sel.anchorNode;
+    if (!n || n.nodeType !== 3 || n.previousSibling || n.parentNode.closest("li")) return;
+    const m = n.textContent.slice(0, sel.anchorOffset).replace(/ /g, " ").match(/^([-*•]|1[.)]) $/); if (!m) return;
+    const rest = n.textContent.slice(sel.anchorOffset), r = document.createRange();
+    if (rest) { n.textContent = rest; r.setStart(n, 0); } else { const br = document.createElement("br"); n.replaceWith(br); r.setStartBefore(br); }
+    r.collapse(true); sel.removeAllRanges(); sel.addRange(r);
+    document.execCommand(/^1/.test(m[1]) ? "insertOrderedList" : "insertUnorderedList", false, null); tools();
+  }
+
+  /* ---------- sheets ---------- */
+  function sheet(html) { $$(".back").forEach(b => b.remove()); const b = document.createElement("div"); b.className = "back"; b.innerHTML = `<div class="sheet">${html}</div>`; b.addEventListener("click", e => { if (e.target === b) b.remove(); }); document.body.appendChild(b); return b; }
+  const close = () => $$(".back").forEach(b => b.remove());
+  function settingsSheet() {
+    sheet(`<h2>Settings</h2>
+      <button class="btn block" data-act="lock">🔒 Lock now</button>
+      <button class="btn block" data-act="quickpin" style="margin-top:8px">🔢 Quick PIN for this phone</button>
+      <button class="btn block" data-act="export" style="margin-top:8px">Back up my notebook, quests and creed</button>
+      <label class="btn block" style="margin-top:8px;cursor:pointer">Restore a backup<input type="file" id="imp" accept="application/json" hidden></label>
+      ${isStandalone() ? "" : `<button class="btn pri block" data-act="install" style="margin-top:8px">Install Shuhari</button>`}
+      <p class="small muted" style="margin-top:14px">Your notes, quests and creed stay on this phone, behind your passcode. Back them up now and then. The chapters and tales are original writing; quotations come from the sources named under each tale.</p>
+      <div class="ver">Shuhari v${VER}</div>`);
+    $("#imp").addEventListener("change", async e => { try { const d = JSON.parse(await e.target.files[0].text()); if (d.app !== "shuhari" || !d.pages) throw 0;
+      for (const [id, p0] of Object.entries(d.pages)) { const pg = { html: clean(p0.html), at: +p0.at || Date.now() }, cur = S.pages[id]; if (!plain(pg.html)) continue;
+        if (!cur || !plain(cur.html)) S.pages[id] = pg; else if (!plain(cur.html).includes(plain(pg.html))) S.pages[id] = { html: cur.html + "<div><br></div>" + pg.html, at: Math.max(cur.at || 0, pg.at) }; }
+      (Array.isArray(d.quests) ? d.quests : []).forEach(x => { if (!x || !x.id || !Array.isArray(x.sessions)) return; const cur = qById(x.id); if (!cur) S.quests.push(x); else x.sessions.forEach(s => { if (!cur.sessions.some(y => y.id === s.id)) cur.sessions.push(s); }); });
+      S.quests.forEach(x => x.sessions.sort((a, b) => b.at - a.at)); (Array.isArray(d.fav) ? d.fav : []).forEach(id => { if (!S.fav.includes(id)) S.fav.push(id); });
+      Object.entries(d.recited || {}).forEach(([k, n]) => { S.recited[k] = Math.max(S.recited[k] || 0, +n || 0); });
+      save(); close(); render(); toast("Notebook restored"); } catch { toast("That isn't a Shuhari backup"); } });
+  }
+
+  /* ---------- install prompt ---------- */
+  let deferred = null; const UA = navigator.userAgent, isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), isAndroid = /android/i.test(UA), inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|LinkedInApp|TikTok|musical_ly|Snapchat|Pinterest|GSA\//i.test(UA), iosBrowser = /CriOS/.test(UA) ? "Chrome" : /EdgiOS/.test(UA) ? "Edge" : /FxiOS/.test(UA) ? "Firefox" : "";
+  const IC = { share: `<svg class="ic2" viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>`, add: `<svg class="ic2" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>`, more: `<span class="dots3">•••</span>` };
+  const installBody = () => deferred ? `<button class="btn pri block" data-act="doinstall">Install Shuhari</button>`
+    : inApp ? `<p class="small ink2">You're inside another app's browser, which can't install apps. Tap ${IC.more} or the menu and choose <b>Open in ${isIOS ? "Safari" : "browser"}</b>.</p><button class="btn block" data-act="copylink">Copy the link</button>`
+    : isIOS && iosBrowser ? `<ol class="isteps"><li>Tap <b>Share</b> ${IC.share} in ${iosBrowser}'s address bar.</li><li>Tap <b>Add to Home Screen</b> ${IC.add} (you may need <b>More</b>).</li><li>Tap <b>Add</b>.</li></ol>`
+    : isIOS ? `<ol class="isteps"><li>Tap <b>Share</b> ${IC.share} at the bottom of Safari. On newer iPhones, tap ${IC.more} first, then <b>Share</b>.</li><li>Scroll down and tap <b>Add to Home Screen</b> ${IC.add}.</li><li>Leave <b>Open as Web App</b> on and tap <b>Add</b>.</li></ol>`
+    : isAndroid ? `<ol class="isteps"><li>Tap the <b>⋮</b> menu in Chrome.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>`
+    : `<ol class="isteps"><li>Use the install icon in the address bar, or the browser menu's <b>Install</b>.</li></ol>`;
+  function showInstall(force) {
+    if (isStandalone() || (!force && ($(".back") || $(".editor")))) return; if (!force) { try { if (Date.now() - (+localStorage.getItem("shuhari-install-snooze") || 0) < 5 * 864e5) return; } catch {} }
+    sheet(`<div class="row" style="gap:14px"><img src="icons/icon-192.png" width="56" height="56" style="border-radius:14px" alt=""><div><h2 style="margin:0">Install Shuhari</h2><p class="small muted" style="margin:0">The principles, your quests, the session clock and your notebook, offline.</p></div></div><div id="ib" style="margin-top:12px">${installBody()}</div><button class="btn block" data-act="notnow" style="margin-top:8px;background:none;border:0">Not now</button>`);
+  }
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; const b = $("#ib"); if (b) b.innerHTML = installBody(); });
+
+  /* ---------- actions ---------- */
+  document.addEventListener("click", async e => {
+    const el = e.target.closest("[data-act]"); if (!el) return; const a = el.dataset.act;
+    if (questAct(a, el)) return;
+    if (a === "eddone") { const id = edId; closeEditor(); if (cameIn) history.back(); else location.replace(`#/p/${id}`); }
+    else if (a === "settings") settingsSheet();
+    else if (a === "lock") Vault.lock();
+    else if (a === "quickpin") { close(); Vault.managePin(); }
+    else if (a === "export") { const blob = new Blob([JSON.stringify({ app: "shuhari", pages: S.pages, quests: S.quests, fav: S.fav, recited: S.recited })], { type: "application/json" }), u = URL.createObjectURL(blob), l = document.createElement("a"); l.href = u; l.download = "shuhari-backup.json"; l.click(); }
+    else if (a === "install") showInstall(true);
+    else if (a === "notnow") { try { localStorage.setItem("shuhari-install-snooze", Date.now()); } catch {} close(); }
+    else if (a === "doinstall" && deferred) { const ev = deferred; deferred = null; ev.prompt(); ev.userChoice.finally(close); }
+    else if (a === "copylink") { try { await navigator.clipboard.writeText(location.href.split("#")[0]); toast("Link copied"); } catch { prompt("Copy this link:", location.href.split("#")[0]); } }
+  });
+  document.addEventListener("input", e => {
+    if (e.target.id === "ed") { autoList(e); noteChanged(); fitEditor(); return; }
+    const keep = (sel, set) => { const pos = e.target.selectionStart; set(e.target.value); render(); const i = $(sel); if (i) { i.focus(); i.setSelectionRange(pos, pos); } };
+    if (e.target.id === "q") keep("#q", x => q = x); if (e.target.id === "tq") keep("#tq", x => tq = x); if (e.target.id === "nq") keep("#nq", x => nq = x);
+  });
+  /* ---------- Vault: the content is encrypted with your passcode (lib/vault.js) ---------- */
+  let unlocked = false;
+    Vault.setup({ title: "Shuhari", icon: "icons/icon-192.png", footer: `Shuhari v${VER}`, theme: { bg: "#101114", ink: "#f1eee8", muted: "#a09a90", accent: "#d9b36a", key: "#25262d", display: "Cormorant, Georgia, serif" },
+    onHide: () => { clearTimeout(saveT); saveEditor(); save(); },
+    onLock: () => { closeOv(); closeEditor(); clearTimeout(saveT); save(); unlocked = false; close(); $("#app").innerHTML = ""; },
+    onUnlock: () => { unlocked = true; render(); } });
+  addEventListener("pagehide", () => { clearTimeout(saveT); saveEditor(); save(); });
+
+  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  Vault.unlock().then(() => Vault.load("data/shuhari.enc.json")).then(d => { P = d.principles.sort((a, b) => a.n - b.n); P.forEach(p => BY[p.id] = p); prevHash = location.hash; unlocked = true; render(); setTimeout(() => showInstall(false), 4000); })
+    .catch(() => { $("#app").innerHTML = `<p style="margin-top:40vh;text-align:center">Couldn't load Shuhari. Check your connection and reload.</p>`; });
+})();
+</script>
+</body>
+</html>
