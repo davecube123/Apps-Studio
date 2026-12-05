@@ -76,13 +76,13 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 4px;bord
 <script>
 (() => {
 "use strict";
-const VER = 1;
+const VER = 2;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let T = null, DOCP = null;
 const ls = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 const toast = m => { const t = $("#toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", 2200); };
-const ICON = { Flights: "✈", "Thailand entry": "TH", Hotels: "⌂", Buses: "▣", "Proof of work": "ID" };
+const ICON = { Flights: "✈", "Philippine departure": "QR", "Thailand entry": "TH", Hotels: "⌂", Buses: "▣", "Proof of work": "ID" };
 const manila = d => new Date(d.getTime() + 8 * 36e5).toISOString().slice(0, 10);
 const fmtUpd = iso => { const d = new Date(iso); return d.toLocaleString("en-GB", { timeZone: "Asia/Manila", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
 
