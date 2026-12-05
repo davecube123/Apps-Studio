@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Shuhari</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="The principles of mastery: twenty-four chapters, each an affirmation you can recite, with true tales, quests to track the skills you are mastering, and your own notes.">
+<meta name="description" content="The principles of mastery: twenty-four chapters with practices and true tales, quests to track the skills you are mastering, and your own notes.">
 <meta name="theme-color" content="#101114">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -110,7 +110,7 @@
   .dots3 { display: inline-block; padding: 0 6px; border-radius: 999px; background: var(--card2); font: 600 11px/20px sans-serif; letter-spacing: 1px; }
   ol.isteps { padding-left: 20px; } ol.isteps li { margin: 7px 0; }
   .ver { text-align: center; color: var(--muted); font-size: 12px; margin-top: 26px; }
-  /* overlays: recite, quest form, session timer, session log */
+  /* overlays: quest form, session timer, session log */
   .bigbtn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 15px 18px; border-radius: 18px; font-weight: 700; font-size: 16px; color: #1d1508; background: linear-gradient(135deg, #f3dea8, var(--gold) 60%, #b8843f); box-shadow: 0 10px 28px rgba(217, 179, 106, .2); }
   .ov { position: fixed; inset: 0; z-index: 75; background: radial-gradient(120% 60% at 50% 0%, #2c2516 0%, var(--bg) 65%); overflow-y: auto; animation: up .2s ease; }
   .ov .in { max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 30px); min-height: 100%; display: flex; flex-direction: column; }
@@ -128,16 +128,6 @@
   .stat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; } .stat div { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 6px; text-align: center; }
   .stat b { font: 600 26px/1 var(--display); color: var(--gold); display: block; } .stat span { font-size: 12px; color: var(--muted); }
   .kv { padding: 10px 0; border-top: 1px solid var(--line); } .kv:first-child { border-top: 0; } .kv .k { font: 700 11px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--rose); } .kv .v { font: 16.5px/1.55 var(--read); margin-top: 3px; white-space: pre-wrap; }
-  /* affirmations */
-  .affcard { margin-top: 16px; padding: 18px; border-radius: 20px; background: linear-gradient(150deg, #2e2716, #1a1b20 72%); border: 1px solid rgba(217, 179, 106, .3); }
-  .affcard .a { font: italic 400 29px/1.25 var(--display); color: var(--ink); margin-top: 6px; }
-  .star { font-size: 14px; color: var(--muted); padding: 6px 0; margin-top: 8px; font-weight: 650; } .star.on { color: var(--gold); }
-  .ar { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); } .ar:first-child { border-top: 0; }
-  .ar .st { font-size: 21px; line-height: 1; color: var(--muted); flex: none; padding: 4px 2px; } .ar .st.on { color: var(--gold); }
-  .ar .aff { font: italic 400 20px/1.35 var(--display); color: var(--ink); display: block; } .ar .tiny { margin-top: 2px; display: block; }
-  .rc .body { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; cursor: pointer; padding: 20px 4px; user-select: none; -webkit-user-select: none; }
-  .rc .a { font: italic 400 clamp(32px, 9vw, 46px)/1.25 var(--display); color: var(--ink); margin: 18px 0; }
-  .rc .seal { width: 44px; height: 44px; margin: 0 auto; border-radius: 50%; border: 3px solid var(--gold); border-right-color: transparent; transform: rotate(40deg); opacity: .8; }
   /* quests */
   .bar { height: 8px; border-radius: 8px; background: var(--card2); overflow: hidden; margin-top: 10px; } .bar i { display: block; height: 100%; border-radius: 8px; background: linear-gradient(90deg, var(--rose), var(--gold)); }
   .qcard { display: block; padding: 16px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); margin-top: 10px; }
@@ -164,7 +154,6 @@
 <main id="app"><p class="muted" style="text-align:center;margin-top:40vh">…</p></main>
 <nav class="tabsbar">
   <a href="#/" data-tab="home"><svg viewBox="0 0 24 24"><path d="M19.5 9.5A8 8 0 1 0 17 18.2"/><path d="M12 8v4l2.5 2.5"/></svg>Chapters</a>
-  <a href="#/recite" data-tab="recite"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 11h16M4 16h12M4 21h7"/><path d="M18 3l1 2 2 .5-1.5 1.5.4 2-1.9-1-1.9 1 .4-2L15 5.5l2-.5z"/></svg>Recite</a>
   <a href="#/quests" data-tab="quests"><svg viewBox="0 0 24 24"><path d="M3 20l6-10 4 6 3-4 5 8z"/><path d="M14 8V3l4 1.5L14 6"/></svg>Quests</a>
   <a href="#/tales" data-tab="tales"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>Tales</a>
   <a href="#/notebook" data-tab="notebook"><svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M6 3v18M10 8h6M10 12h6M10 16h4"/></svg>Notebook</a>
@@ -173,14 +162,14 @@
 <script>
 (() => {
   "use strict";
-  const VER = "1";
+  const VER = "2";
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const paras = s => String(s || "").split(/\n\s*\n|\n/).filter(x => x.trim()).map(x => `<p>${esc(x.trim())}</p>`).join("");
   const toast = (m, ms = 2200) => { $$(".toast").forEach(t => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms); };
   const KEY = "shuhari";
   let S; try { S = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { S = {}; }
-  S.pages = S.pages || {}; S.quests = S.quests || []; S.fav = S.fav || []; S.recited = S.recited || {}; S.live = S.live || null;
+  S.pages = S.pages || {}; S.quests = S.quests || []; S.live = S.live || null;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
   const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI", "XXII", "XXIII", "XXIV", "XXV"];
   const PARTS = [
@@ -208,16 +197,16 @@
 
   /* ---------- views ---------- */
   let q = "";
-  const prRow = p => `<a class="pr" href="#/p/${p.id}"><span class="n">${ROMAN[p.n]}</span><div style="min-width:0"><b>${esc(p.title)}</b><div class="s" style="font:italic 400 17px/1.35 var(--display)">${esc(p.affirm || p.motto)}</div></div>${hasNote(p.id) ? `<span class="pen">✎</span>` : `<span class="chev">›</span>`}</a>`;
+  const prRow = p => `<a class="pr" href="#/p/${p.id}"><span class="n">${ROMAN[p.n]}</span><div style="min-width:0"><b>${esc(p.title)}</b><div class="s">${esc(p.motto)}</div></div>${hasNote(p.id) ? `<span class="pen">✎</span>` : `<span class="chev">›</span>`}</a>`;
   function viewHome() {
     const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), t = P[day % P.length];
-    const f = q.trim().toLowerCase(), hits = f ? P.filter(p => [p.title, p.affirm, p.motto, p.essence, p.depth, ...(p.techniques || []).map(x => x.name + " " + x.how), ...p.tales.map(x => x.title + " " + x.who)].join(" ").toLowerCase().includes(f)) : [];
+    const f = q.trim().toLowerCase(), hits = f ? P.filter(p => [p.title, p.motto, p.essence, p.depth, ...(p.techniques || []).map(x => x.name + " " + x.how), ...p.tales.map(x => x.title + " " + x.who)].join(" ").toLowerCase().includes(f)) : [];
     return `<div class="row between"><div class="eyebrow">Shuhari · 守破離</div><button class="tiny muted" data-act="settings">v${VER} · Settings</button></div>
-      <h1>The way of mastery</h1><p class="ink2" style="margin:0">${P.length} principles for mastering any skill, or reaching the level you intend: social, business, music, maths, anything. Each fits in one line you can recite, and each is taught by the tales that reveal it.</p>
+      <h1>The way of mastery</h1><p class="ink2" style="margin:0">${P.length} principles for mastering any skill, or reaching the level you intend: social, business, music, maths, anything. Each is taught by the tales that reveal it.</p>
       ${liveBanner()}${homeQuests()}
       <input class="search" id="q" type="search" placeholder="Search: feedback, plateau, recall, teacher…" value="${esc(q)}" autocomplete="off">
       ${f ? `<div class="card">${hits.map(prRow).join("") || `<p class="muted" style="margin:0;padding:10px 0">Nothing matches.</p>`}</div>`
-        : `<a class="today" href="#/p/${t.id}"><div class="eyebrow">Today's principle · ${ROMAN[t.n]}</div><div style="font:600 26px/1.15 var(--display);margin-top:6px">${esc(t.title)}</div><div class="m" style="font:italic 400 21px/1.4 var(--display);color:var(--ink)">${esc(t.affirm || t.motto)}</div><div class="tiny muted" style="margin-top:8px">With ${esc(t.tales.map(x => x.who).join(", and "))}</div></a>
+        : `<a class="today" href="#/p/${t.id}"><div class="eyebrow">Today's principle · ${ROMAN[t.n]}</div><div style="font:600 26px/1.15 var(--display);margin-top:6px">${esc(t.title)}</div><div class="m">${esc(t.motto)}</div><div class="tiny muted" style="margin-top:8px">With ${esc(t.tales.map(x => x.who).join(", and "))}</div></a>
         ${PARTS.map((pt, i) => { const L = P.filter(p => p.part === pt.id); return L.length ? `<div class="part"><div class="ph"><span class="roman">BOOK ${ROMAN[i + 1]}</span><h2>${esc(pt.title)}</h2></div><div class="pl">${esc(pt.line)}</div><div class="card" style="padding:2px 16px">${L.map(prRow).join("")}</div></div>` : ""; }).join("")}`}`;
   }
   const homeQuests = () => { const L = S.quests.filter(q => !q.reachedAt); if (!L.length) return `<a class="btn block" href="#/quests" style="margin-top:12px">⛰ Start a quest: the skill you will master</a>`;
@@ -226,7 +215,6 @@
     const p = BY[id]; if (!p) return viewHome(); const i = P.indexOf(p), pv = P[i - 1], nx = P[i + 1], pt = partOf(p);
     return `<a href="#/" class="tiny muted">‹ ${esc(pt.title)}</a>
       <div class="roman" style="margin-top:14px">CHAPTER ${ROMAN[p.n]}</div><h1>${esc(p.title)}</h1>
-      ${p.affirm ? `<div class="affcard"><div class="eyebrow">Say it aloud</div><div class="a">${esc(p.affirm)}</div><button class="star ${isFav(p.id) ? "on" : ""}" data-act="fav" data-id="${p.id}">${isFav(p.id) ? "★ In my creed" : "☆ Add to my creed"}</button></div>` : ""}
       <p class="motto">“${esc(p.motto)}”</p>
       <p class="ess">${esc(p.essence)}</p>
       ${(p.techniques || []).length ? `<h3>The practices</h3><div class="card">${p.techniques.map(x => `<div class="mv"><div class="m">${esc(x.name)}</div><div class="l">${esc(x.how)}</div></div>`).join("")}</div>` : ""}
@@ -272,47 +260,18 @@
       : `<div class="card"><p class="ink2" style="margin:0">Every chapter has its own page in your notebook. Open a chapter or one of its tales and tap <b>✎ Note</b> at the bottom right: what struck you, how it applies to the skill you are mastering, what you will try.</p></div>`}`;
   }
 
-  /* ---------- overlays (recite, quest form, timer, session log) ---------- */
-  let O = null, RC = null, tick = 0;
+  /* ---------- overlays (quest form, timer, session log) ---------- */
+  let O = null, tick = 0;
   const uid = () => Math.random().toString(36).slice(2, 10);
   const dayKey = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const fmtDay = at => new Date(at).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
   const streakOf = has => { let n = 0; const d = new Date(); if (!has(dayKey(d))) d.setDate(d.getDate() - 1); while (has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); } return n; };
   function ovEl(cls) { let E = $(".ov"); if (!E) { E = document.createElement("div"); document.body.appendChild(E); document.body.style.overflow = "hidden"; } E.className = "ov " + (cls || ""); E.scrollTop = 0; return E; }
-  function closeOv() { clearInterval(tick); $$(".ov").forEach(x => x.remove()); document.body.style.overflow = ""; O = null; RC = null; }
+  function closeOv() { clearInterval(tick); $$(".ov").forEach(x => x.remove()); document.body.style.overflow = ""; O = null; }
   const chipRow = (list, sel, key, single) => `<div class="chips2">${list.map(x => `<button data-ochip="${key}" data-single="${single ? 1 : ""}" data-v="${esc(x)}" class="${sel.includes(x) ? "on" : ""}">${esc(x)}</button>`).join("")}</div>`;
   document.addEventListener("click", e => { const c = e.target.closest("[data-ochip]"); if (!c || !O) return; const k = c.dataset.ochip, v = c.dataset.v;
     if (c.dataset.single) { O[k] = O[k] === v ? "" : v; c.parentNode.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === O[k])); }
     else { const arr = O[k], i = arr.indexOf(v); if (i < 0) arr.push(v); else arr.splice(i, 1); c.classList.toggle("on", i < 0); } });
-
-  /* ---------- recite: the affirmations ---------- */
-  const isFav = id => S.fav.includes(id);
-  const reciteStreak = () => streakOf(k => !!S.recited[k]);
-  function startRecite(ids, label) { if (!ids.length) return toast("Star the principles you need most to build your creed"); RC = { ids, i: 0, label }; drawRecite(); }
-  function drawRecite() {
-    const E = ovEl("rc"), n = RC.ids.length;
-    if (RC.i >= n) { const s = reciteStreak();
-      E.innerHTML = `<div class="in"><div class="top"><button data-act="oclose">✕ Close</button><span>${esc(RC.label)}</span></div>
-        <div class="body"><div class="seal"></div><div class="a">Recited.</div><p class="lead" style="margin:0">${n} principle${n === 1 ? "" : "s"} said. ${s > 1 ? `${s} days in a row.` : "Come back tomorrow and say them again."}</p></div>
-        <div class="foot"><button class="btn" data-act="ragain">Again</button><button class="btn pri" data-act="oclose">Done</button></div></div>`; return; }
-    const p = BY[RC.ids[RC.i]];
-    E.innerHTML = `<div class="in"><div class="top"><button data-act="oclose">✕ Close</button><span>${esc(RC.label)} · ${RC.i + 1} of ${n}</span></div>
-      <div class="prog">${RC.ids.map((_, i) => `<i class="${i <= RC.i ? "on" : ""}"></i>`).join("")}</div>
-      <div class="body" data-act="rnext"><div class="roman">${ROMAN[p.n]} · ${esc(p.title.toUpperCase())}</div><div class="a">${esc(p.affirm)}</div><div class="tiny muted">Say it aloud, slowly. Tap for the next.</div></div>
-      <div class="foot">${RC.i ? `<button class="btn" data-act="rprev">Back</button>` : ""}<button class="btn pri" data-act="rnext">${RC.i === n - 1 ? "Finish" : "Next"}</button></div></div>`;
-  }
-  function reciteStep(d) { if (!RC) return; if (d > 0 && RC.i === RC.ids.length - 1) { const k = dayKey(); S.recited[k] = (S.recited[k] || 0) + 1; save(); } RC.i = Math.max(0, RC.i + d); drawRecite(); }
-  addEventListener("keydown", e => { if (!RC || e.target.closest("input,textarea")) return; if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); if (RC.i < RC.ids.length) reciteStep(1); } else if (e.key === "ArrowLeft") reciteStep(-1); else if (e.key === "Escape") closeOv(); });
-  function viewRecite() {
-    const s = reciteStreak(), total = Object.values(S.recited).reduce((a, b) => a + b, 0);
-    return `<div class="row between"><div class="eyebrow">Shuhari</div><button class="tiny muted" data-act="settings">v${VER} · Settings</button></div><h1>Recite</h1>
-      <p class="ink2" style="margin:0">Each principle in one line. Say them aloud, slowly: in the morning, or before you practise. Star the ones you need most and they become your creed.</p>
-      <button class="bigbtn" data-act="rall" style="margin-top:16px">Recite all ${P.length}</button>
-      <button class="btn block" data-act="rfav" style="margin-top:8px">★ Recite my creed (${S.fav.length})</button>
-      ${total ? `<div class="stat"><div><b>${s}</b><span>day${s === 1 ? "" : "s"} in a row</span></div><div><b>${total}</b><span>recitals</span></div><div><b>${S.fav.length}</b><span>in my creed</span></div></div>` : ""}
-      ${PARTS.map(pt => { const L = P.filter(p => p.part === pt.id); return L.length ? `<div class="row between" style="margin-top:26px"><h3 style="margin:0">${esc(pt.title)}</h3><button class="tiny" style="color:var(--gold);font-weight:700" data-act="rpart" data-part="${pt.id}">Recite these ›</button></div>
-        <div class="card">${L.map(p => `<div class="ar"><button class="st ${isFav(p.id) ? "on" : ""}" data-act="fav" data-id="${p.id}" aria-label="${isFav(p.id) ? "Remove from" : "Add to"} my creed">${isFav(p.id) ? "★" : "☆"}</button><a href="#/p/${p.id}" style="min-width:0"><span class="aff">${esc(p.affirm)}</span><span class="tiny muted">${ROMAN[p.n]}. ${esc(p.title)}</span></a></div>`).join("")}</div>` : ""; }).join("")}`;
-  }
 
   /* ---------- quests: a skill, the level you intend, and the record of the climb ---------- */
   const LEVELS = ["", "Novice", "Novice", "Advanced beginner", "Advanced beginner", "Competent", "Competent", "Proficient", "Proficient", "Expert", "Master"];
@@ -362,14 +321,14 @@
   const fmtT = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
   function startSession(qid) { const q = qById(qid); if (!q) return;
     if (S.live && S.live.qid !== qid) { if (!confirm(`A session for “${(qById(S.live.qid) || {}).name || "another quest"}” is running. Discard it and start this one?`)) return; S.live = null; }
-    if (!S.live) { const pool = P.filter(p => p.affirm); S.live = { qid, start: Date.now(), paused: 0, pauseAt: 0, edge: lastNext(q), pid: pool.length ? pool[Math.floor(Math.random() * pool.length)].id : "" }; save(); }
+    if (!S.live) { const pool = P.filter(p => p.motto); S.live = { qid, start: Date.now(), paused: 0, pauseAt: 0, edge: lastNext(q), pid: pool.length ? pool[Math.floor(Math.random() * pool.length)].id : "" }; save(); }
     drawTimer(); }
   function drawTimer() { const L = S.live, q = L && qById(L.qid); if (!q) { S.live = null; save(); return closeOv(); } clearInterval(tick); O = { kind: "timer" }; const p = BY[L.pid], E = ovEl();
     E.innerHTML = `<div class="in"><div class="top"><button data-act="tmin">‹ Keep it running</button><span>Session</span></div>
       <div class="eyebrow">${esc(q.name)}</div><h2>Practise at the edge</h2>
       <label>The edge for this session: one specific thing<input type="text" id="t-edge" value="${esc(L.edge)}" placeholder="The one part that is hard for you right now"></label>
       <div class="timer" id="tclock">${fmtT(elapsed(L))}</div><div class="tiny muted" style="text-align:center;margin-top:6px">${L.pauseAt ? "Paused" : "Full attention. Phone face down."}</div>
-      ${p ? `<div class="say">${esc(p.affirm)}</div>` : ""}
+      ${p ? `<div class="say">${esc(p.motto)}</div>` : ""}
       <div class="foot"><button class="btn" data-act="tpause">${L.pauseAt ? "Resume" : "Pause"}</button><button class="btn pri" data-act="tend">End and log</button></div>
       <button class="btn block" data-act="tdiscard" style="margin-top:8px;background:none;border:0;color:var(--muted)">Discard this session</button></div>`;
     tick = setInterval(() => { const c = $("#tclock"); if (!c || !S.live) return clearInterval(tick); c.textContent = fmtT(elapsed(S.live)); }, 500);
@@ -442,13 +401,6 @@
   function questAct(a, el) {
     const q = qById(route().a);
     if (a === "oclose") closeOv();
-    else if (a === "rall") startRecite(P.map(p => p.id), "All principles");
-    else if (a === "rfav") startRecite(P.filter(p => isFav(p.id)).map(p => p.id), "My creed");
-    else if (a === "rpart") { const pt = PARTS.find(x => x.id === el.dataset.part); startRecite(P.filter(p => p.part === pt.id).map(p => p.id), pt.title); }
-    else if (a === "rnext") reciteStep(1);
-    else if (a === "rprev") reciteStep(-1);
-    else if (a === "ragain") { RC.i = 0; drawRecite(); }
-    else if (a === "fav") { const id = el.dataset.id, i = S.fav.indexOf(id); if (i < 0) S.fav.push(id); else S.fav.splice(i, 1); save(); render(); toast(i < 0 ? "Added to your creed" : "Removed from your creed"); }
     else if (a === "qnew") questForm("");
     else if (a === "qedit" && q) questForm(q.id);
     else if (a === "qsave") saveQuest();
@@ -479,9 +431,9 @@
   function route() { const h = location.hash.replace(/^#\/?/, "").split("/"); return { v: h[0] || "home", a: h[1] || "", b: h[2] || "" }; }
   function render() {
     if (!P.length || !unlocked) return; const { v, a, b } = route();
-    const html = ({ home: viewHome, p: () => viewPrinciple(a), t: () => viewTale(a, b), tales: viewTales, notebook: viewNotebook, recite: viewRecite, quests: viewQuests, q: () => viewQuest(a) }[v] || viewHome)();
+    const html = ({ home: viewHome, p: () => viewPrinciple(a), t: () => viewTale(a, b), tales: viewTales, notebook: viewNotebook, quests: viewQuests, q: () => viewQuest(a) }[v] || viewHome)();
     $("#app").innerHTML = html + (v === "home" ? `<div class="ver">Shuhari v${VER}</div>` : "");
-    const tab = v === "tales" || v === "t" ? "tales" : v === "notebook" ? "notebook" : v === "recite" ? "recite" : v === "quests" || v === "q" ? "quests" : "home";
+    const tab = v === "tales" || v === "t" ? "tales" : v === "notebook" ? "notebook" : v === "quests" || v === "q" ? "quests" : "home";
     $$("nav.tabsbar a").forEach(x => x.classList.toggle("on", x.dataset.tab === tab));
     if (v === "p" && b === "notes" && BY[a]) openEditor(a); else closeEditor();
   }
@@ -548,17 +500,16 @@
     sheet(`<h2>Settings</h2>
       <button class="btn block" data-act="lock">🔒 Lock now</button>
       <button class="btn block" data-act="quickpin" style="margin-top:8px">🔢 Quick PIN for this phone</button>
-      <button class="btn block" data-act="export" style="margin-top:8px">Back up my notebook, quests and creed</button>
+      <button class="btn block" data-act="export" style="margin-top:8px">Back up my notebook and quests</button>
       <label class="btn block" style="margin-top:8px;cursor:pointer">Restore a backup<input type="file" id="imp" accept="application/json" hidden></label>
       ${isStandalone() ? "" : `<button class="btn pri block" data-act="install" style="margin-top:8px">Install Shuhari</button>`}
-      <p class="small muted" style="margin-top:14px">Your notes, quests and creed stay on this phone, behind your passcode. Back them up now and then. The chapters and tales are original writing; quotations come from the sources named under each tale.</p>
+      <p class="small muted" style="margin-top:14px">Your notes and quests stay on this phone, behind your passcode. Back them up now and then. The chapters and tales are original writing; quotations come from the sources named under each tale.</p>
       <div class="ver">Shuhari v${VER}</div>`);
     $("#imp").addEventListener("change", async e => { try { const d = JSON.parse(await e.target.files[0].text()); if (d.app !== "shuhari" || !d.pages) throw 0;
       for (const [id, p0] of Object.entries(d.pages)) { const pg = { html: clean(p0.html), at: +p0.at || Date.now() }, cur = S.pages[id]; if (!plain(pg.html)) continue;
         if (!cur || !plain(cur.html)) S.pages[id] = pg; else if (!plain(cur.html).includes(plain(pg.html))) S.pages[id] = { html: cur.html + "<div><br></div>" + pg.html, at: Math.max(cur.at || 0, pg.at) }; }
       (Array.isArray(d.quests) ? d.quests : []).forEach(x => { if (!x || !x.id || !Array.isArray(x.sessions)) return; const cur = qById(x.id); if (!cur) S.quests.push(x); else x.sessions.forEach(s => { if (!cur.sessions.some(y => y.id === s.id)) cur.sessions.push(s); }); });
-      S.quests.forEach(x => x.sessions.sort((a, b) => b.at - a.at)); (Array.isArray(d.fav) ? d.fav : []).forEach(id => { if (!S.fav.includes(id)) S.fav.push(id); });
-      Object.entries(d.recited || {}).forEach(([k, n]) => { S.recited[k] = Math.max(S.recited[k] || 0, +n || 0); });
+      S.quests.forEach(x => x.sessions.sort((a, b) => b.at - a.at));
       save(); close(); render(); toast("Notebook restored"); } catch { toast("That isn't a Shuhari backup"); } });
   }
 
@@ -586,7 +537,7 @@
     else if (a === "settings") settingsSheet();
     else if (a === "lock") Vault.lock();
     else if (a === "quickpin") { close(); Vault.managePin(); }
-    else if (a === "export") { const blob = new Blob([JSON.stringify({ app: "shuhari", pages: S.pages, quests: S.quests, fav: S.fav, recited: S.recited })], { type: "application/json" }), u = URL.createObjectURL(blob), l = document.createElement("a"); l.href = u; l.download = "shuhari-backup.json"; l.click(); }
+    else if (a === "export") { const blob = new Blob([JSON.stringify({ app: "shuhari", pages: S.pages, quests: S.quests})], { type: "application/json" }), u = URL.createObjectURL(blob), l = document.createElement("a"); l.href = u; l.download = "shuhari-backup.json"; l.click(); }
     else if (a === "install") showInstall(true);
     else if (a === "notnow") { try { localStorage.setItem("shuhari-install-snooze", Date.now()); } catch {} close(); }
     else if (a === "doinstall" && deferred) { const ev = deferred; deferred = null; ev.prompt(); ev.userChoice.finally(close); }
