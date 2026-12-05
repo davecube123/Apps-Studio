@@ -35,7 +35,9 @@ h2{font-size:17px;margin:18px 2px 8px}
 .doc{border:1px solid var(--teal);background:transparent;color:var(--teal);border-radius:8px;padding:4px 10px;font-size:13px;margin-top:6px;cursor:pointer}
 .dl{display:flex;align-items:center;gap:12px;cursor:pointer}.dl .ic{width:40px;height:40px;border-radius:10px;background:var(--teal-l);color:var(--teal);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0}
 .dl .w{flex:1;min-width:0}.dl b{display:block;font-size:15px}.dl small{color:var(--mut);font-size:13px}
-.kitem{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;font-size:15px}.kitem:first-of-type{border-top:0}.kitem span{flex:1}.miss{color:var(--amber);cursor:default}
+.kitem{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;font-size:15px}.kitem:first-of-type{border-top:0}.kitem span{flex:1}.kitem b{color:var(--teal);font-size:14px}.kitem small{color:var(--mut);font-size:12px}.hand{cursor:default}.miss{color:var(--amber);cursor:default}
+.num{font-style:normal;width:26px;height:26px;border-radius:50%;background:#0F6E56;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+.kit.big{border:2px solid var(--teal)}.kit.big .kitem{font-size:16px;font-weight:600}details{margin-top:6px;border-top:1px dashed var(--line)}summary{padding:10px 0 4px;color:var(--mut);font-size:14px;cursor:pointer}details .kitem{font-weight:400!important;font-size:14px!important}
 .ref{font-family:ui-monospace,Menlo,monospace;font-size:13px}
 .g h3{margin:0 0 6px;font-size:15px}.g ul{margin:0;padding-left:18px}.g li{margin:3px 0;font-size:14px}
 .callout{border-left:4px solid var(--amber);background:var(--amber-l);border-radius:0 10px 10px 0;padding:10px 12px;font-size:14px;margin-bottom:10px}
@@ -77,7 +79,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 4px;bord
 <script>
 (() => {
 "use strict";
-const VER = 5;
+const VER = 6;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let T = null, DOCP = null;
@@ -118,11 +120,14 @@ function renderDocs() {
   $("#docs").innerHTML = h;
 }
 function renderKit() {
-  let h = `<div class="callout">Each step lists what to have open. Tap to show it full screen. Amber items are still missing.</div>`;
-  (T.kit || []).forEach(k => {
-    h += `<h2>${esc(k.place)}</h2><div class="card"><p class="small" style="margin:0 0 6px">${esc(k.when)} · ${esc(k.say)}</p>` +
-      k.items.map(it => it.missing != null ? `<div class="kitem miss"><span>⚠ Still to add: ${esc(it.missing)}</span></div>`
-        : `<div class="kitem" data-doc="${it.doc}"><span>${T.docs[it.doc].star ? "★ " : ""}${esc(T.docs[it.doc].name)}</span><b>›</b></div>`).join("") + `</div>`;
+  const row = (it, n) => it.missing != null ? `<div class="kitem miss"><span>⚠ Still to add: ${esc(it.missing)}</span></div>`
+    : it.hand != null ? `<div class="kitem hand">${n ? `<i class="num">${n}</i>` : ""}<span>${esc(it.hand)}</span><small>in hand</small></div>`
+    : `<div class="kitem" data-doc="${it.doc}">${n ? `<i class="num">${n}</i>` : ""}<span>${esc(T.docs[it.doc].name)}</span><b>Open ›</b></div>`;
+  let h = `<div class="callout upd"><b>Don't overthink it.</b> At each counter, show only the numbered items. Open “Only if asked” when an officer asks for more.</div>`;
+  (T.kit || []).forEach((k, i) => {
+    h += `<div class="card kit ${i < 2 ? "big" : ""}"><h2 style="margin:2px 0">${esc(k.place)}</h2><p class="small" style="margin:0 0 8px">${esc(k.when)} · ${esc(k.say)}</p>` +
+      k.must.map((it, j) => row(it, j + 1)).join("") +
+      (k.ask.length ? `<details><summary>Only if asked (${k.ask.length})</summary>${k.ask.map(it => row(it, 0)).join("")}</details>` : "") + `</div>`;
   });
   $("#kit").innerHTML = h;
 }
