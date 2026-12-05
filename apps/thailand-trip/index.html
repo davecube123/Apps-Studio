@@ -79,7 +79,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 4px;bord
 <script>
 (() => {
 "use strict";
-const VER = 7;
+const VER = 8;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let T = null, DOCP = null;
@@ -114,7 +114,8 @@ function renderNext() {
 }
 function renderDocs() {
   let h = `<div class="callout">Documents marked ★ are the ones immigration usually asks for. Tap one to open it full screen; use Zoom for small print.</div>`, g = "";
-  T.docs.forEach((m, i) => { if (m.g !== g) { g = m.g; h += `<h2>${esc(g)}</h2>`; }
+  const order = ["Philippine departure", "Thailand entry", "Flights", "Hotels", "Buses", "Proof of work", "Proof of funds"], rank = x => { const r = order.indexOf(x); return r < 0 ? 99 : r; };
+  T.docs.map((m, i) => [m, i]).sort((a, b) => rank(a[0].g) - rank(b[0].g) || a[1] - b[1]).forEach(([m, i]) => { if (m.g !== g) { g = m.g; h += `<h2>${esc(g)}</h2>`; }
     h += `<div class="card dl" data-doc="${i}"><div class="ic">${ICON[m.g] || "•"}</div><div class="w"><b>${m.star ? "★ " : ""}${esc(m.name)}</b><small>${esc(m.desc)}${m.when ? " · " + esc(m.when) : ""}</small></div><span>›</span></div>`; });
   h += `<h2>Key numbers</h2><div class="card"><table>${T.keys.map(k => `<tr><td>${esc(k[0])}</td><td class="ref">${esc(k[1])}</td></tr>`).join("")}</table></div><p class="small">Keep the eTravel QR codes as screenshots in your photo album.</p>`;
   $("#docs").innerHTML = h;
