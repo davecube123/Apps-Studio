@@ -79,7 +79,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 4px;bord
 <script>
 (() => {
 "use strict";
-const VER = 6;
+const VER = 7;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let T = null, DOCP = null;
@@ -126,7 +126,7 @@ function renderKit() {
   let h = `<div class="callout upd"><b>Don't overthink it.</b> At each counter, show only the numbered items. Open “Only if asked” when an officer asks for more.</div>`;
   (T.kit || []).forEach((k, i) => {
     h += `<div class="card kit ${i < 2 ? "big" : ""}"><h2 style="margin:2px 0">${esc(k.place)}</h2><p class="small" style="margin:0 0 8px">${esc(k.when)} · ${esc(k.say)}</p>` +
-      k.must.map((it, j) => row(it, j + 1)).join("") +
+      (() => { let c = 0; return k.must.map(it => row(it, it.n || ++c)); })().join("") +
       (k.ask.length ? `<details><summary>Only if asked (${k.ask.length})</summary>${k.ask.map(it => row(it, 0)).join("")}</details>` : "") + `</div>`;
   });
   $("#kit").innerHTML = h;
@@ -137,9 +137,15 @@ function renderCheck() {
   const st = loadCk();
   $("#check").innerHTML = T.check.map(g => `<h2>${esc(g.h)}</h2><div class="card ck">${g.items.map(x => { const id = g.h + "|" + x; return `<label class="${st[id] ? "done" : ""}"><input type="checkbox" data-ck="${esc(id)}" ${st[id] ? "checked" : ""}><span>${esc(x)}</span></label>`; }).join("")}</div>`).join("") + `<p class="small">Ticks are saved on this phone.</p>`;
 }
+async function offlineCheck() {
+  let ok = false;
+  try { const names = await caches.keys(); for (const n of names.filter(n => n.startsWith("thailand-trip-v"))) { const c = await caches.open(n); if (await c.match("data/docs.enc.json") && await c.match("data/trip.enc.json")) ok = true; } } catch {}
+  const el = $("#ver"); if (el && !/offline/.test(el.textContent)) el.textContent += ok ? " · ✓ Ready offline" : " · Saving for offline… keep this open with signal for a minute";
+  if (!ok) setTimeout(() => { const e = $("#ver"); if (e) { e.textContent = e.textContent.replace(/ · Saving.*$/, ""); offlineCheck(); } }, 15000);
+}
 function render() {
   $("#upd").textContent = `Dave and Diane · last updated ${fmtUpd(T.updated)}`;
-  $("#ver").textContent = `Thailand Trip v${VER} · content update ${T.rev}`;
+  $("#ver").textContent = `Thailand Trip v${VER} · content update ${T.rev}`; offlineCheck();
   renderPlan(); renderNext(); renderKit(); renderDocs(); renderGuide(); renderCheck();
   ls.set("tt-rev", T.rev);
 }
