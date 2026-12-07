@@ -43,6 +43,7 @@ h2{font-size:17px;margin:18px 2px 8px}
 .callout{border-left:4px solid var(--amber);background:var(--amber-l);border-radius:0 10px 10px 0;padding:10px 12px;font-size:14px;margin-bottom:10px}
 .upd{border-left-color:var(--teal);background:var(--teal-l)}
 .ck label{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:15px}.ck label:first-child{border-top:0}
+.mrow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}.mrow:first-of-type{border-top:0}.mrow .w{flex:1;min-width:0}.mrow small{display:block;color:var(--mut);font-size:13px}.mrow .a{font-weight:600;white-space:nowrap}.mrow .a.in{color:var(--teal)}.msum .mrow .a{font-size:16px}
 .ck input{width:20px;height:20px;margin-top:2px;accent-color:#1D9E75;flex-shrink:0}.ck label.done span{text-decoration:line-through;color:var(--mut)}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav button{flex:1;border:0;background:none;color:var(--mut);padding:9px 0 11px;font-size:12px;cursor:pointer}nav button i{display:block;font-style:normal;font-size:19px;line-height:1.25}
@@ -67,11 +68,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 4px;bord
  <div class="next" id="next">Unlocking…</div>
 </header>
 <main id="app">
- <section id="plan" class="on"></section><section id="kit"></section><section id="docs"></section><section id="guide"></section><section id="check"></section>
+ <section id="plan" class="on"></section><section id="kit"></section><section id="docs"></section><section id="guide"></section><section id="check"></section><section id="money"></section>
  <p class="small foot" id="ver"></p>
 </main>
 <nav>
- <button data-t="plan" class="on"><i>🗓️</i>Plan</button><button data-t="kit"><i>🛂</i>Airport</button><button data-t="docs"><i>📄</i>Documents</button><button data-t="guide"><i>🧭</i>Guide</button><button data-t="check"><i>✅</i>Checklist</button>
+ <button data-t="plan" class="on"><i>🗓️</i>Plan</button><button data-t="kit"><i>🛂</i>Airport</button><button data-t="docs"><i>📄</i>Documents</button><button data-t="guide"><i>🧭</i>Guide</button><button data-t="check"><i>✅</i>Checklist</button><button data-t="money"><i>💸</i>Money</button>
 </nav>
 <div id="viewer"><div id="vbar"><b id="vtitle"></b><button id="vzoom">Zoom</button><button id="vclose">Close</button></div><div id="vpages"></div></div>
 <div id="toast"></div>
@@ -79,7 +80,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 4px;bord
 <script>
 (() => {
 "use strict";
-const VER = 8;
+const VER = 9;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let T = null, DOCP = null;
@@ -144,10 +145,19 @@ async function offlineCheck() {
   const el = $("#ver"); if (el && !/offline/.test(el.textContent)) el.textContent += ok ? " · ✓ Ready offline" : " · Saving for offline… keep this open with signal for a minute";
   if (!ok) setTimeout(() => { const e = $("#ver"); if (e) { e.textContent = e.textContent.replace(/ · Saving.*$/, ""); offlineCheck(); } }, 15000);
 }
+function renderMoney() {
+  const M = T.money; if (!M) { $("#money").innerHTML = ""; return; }
+  const row = x => `<div class="mrow"><div class="w">${esc(x.what)}${x.note ? `<small>${esc(x.note)}</small>` : ""}</div><div class="a ${x.kind || ""}">${esc(x.amt)}</div></div>`;
+  let h = `<h2>Summary</h2><div class="card msum">${M.summary.map(row).join("")}</div>`;
+  if (M.owe.length) h += `<h2>Who owes whom</h2><div class="card">${M.owe.map(row).join("")}</div>`;
+  h += M.days.map(d => `<h2>${esc(d.h)}</h2><div class="card">${d.items.map(row).join("")}</div>`).join("");
+  if (M.todo.length) h += `<div class="callout"><b>Amounts to add</b><br>${M.todo.map(esc).join("<br>")}</div>`;
+  $("#money").innerHTML = h + `<p class="small">${esc(M.foot)}</p>`;
+}
 function render() {
   $("#upd").textContent = `Dave and Diane · last updated ${fmtUpd(T.updated)}`;
   $("#ver").textContent = `Thailand Trip v${VER} · content update ${T.rev}`; offlineCheck();
-  renderPlan(); renderNext(); renderKit(); renderDocs(); renderGuide(); renderCheck();
+  renderPlan(); renderNext(); renderKit(); renderDocs(); renderGuide(); renderCheck(); renderMoney();
   ls.set("tt-rev", T.rev);
 }
 
