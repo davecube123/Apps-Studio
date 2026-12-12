@@ -1,7 +1,7 @@
 // Offline support. Bump VERSION whenever app files change so installed copies update.
-const VERSION = "thailand-trip-v24";
+const VERSION = "thailand-trip-v25";
 // All apps share one origin and one cache storage: only ever delete this app's own old caches.
-const OWN = "thailand-trip-v24";
+const OWN = "thailand-trip-v25";
 // Every file the app needs offline. Add new files here.
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./lib/vault.js", "./data/vault.json", "./data/trip.enc.json", "./data/docs.enc.json", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png"];
 
