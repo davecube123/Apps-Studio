@@ -305,7 +305,7 @@
      PDFs show their original pages; EPUB and text are laid out as pages
      you turn. Books, quotes and notes stay on this device (IndexedDB).
      ===================================================================== */
-  const APP_VERSION = "17", APP_DATE = "4 Dec 2026";
+  const APP_VERSION = "18", APP_DATE = "13 Dec 2026";
   const $ = s => document.querySelector(s), DAY = 864e5;
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const clean = s => String(s || "").replace(/\s+/g, " ").trim();
@@ -325,7 +325,7 @@
 
   let library = [], quotes = [];
   const SKEY = "commonplace-settings";
-  const settings = Object.assign({ theme: "auto", size: 20, font: "serif", line: 1.62, align: "justify", margin: 26, flow: "vpages", indent: true }, (() => { try { return JSON.parse(localStorage.getItem(SKEY)) || {}; } catch (e) { return {}; } })());
+  const settings = Object.assign({ theme: "auto", size: 20, font: "serif", line: 1.62, align: "justify", margin: 26, flow: "vpages", indent: true, full: true }, (() => { try { return JSON.parse(localStorage.getItem(SKEY)) || {}; } catch (e) { return {}; } })());
   // Version 3 makes ReadEra-style vertical pages, justified and indented, the look for everyone once.
   if (!settings.v3) { Object.assign(settings, { v3: true, flow: "vpages", align: "justify", indent: true }); try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch (e) {} }
   const saveSettings = () => { try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch (e) {} };
@@ -997,7 +997,7 @@
     const content = R?.meta.id === id ? R.content : await dbGet("content:" + id);
     if (!content) { toast("Couldn't open the book"); return; }
     if (!R) R = { meta, content };
-    document.body.classList.add("reading"); document.body.classList.remove("calm"); hideQbar(); setBarColor();
+    document.body.classList.add("reading"); document.body.classList.remove("calm"); hideQbar(); setBarColor(); goFull();
     $("#rtitle").textContent = meta.title; document.querySelector(".banner")?.remove();
     if (isPdfView(meta)) await openPdf(at); else await openFlow(at); if (!R) return;
     meta.lastAt = Date.now(); nudge(); saveLib(); markBookmark();
@@ -1009,8 +1009,18 @@
   }
   function closeReader() {
     if (R) { savePos(true); R.io?.disconnect(); try { R.pdf?.destroy(); } catch (e) {} R.closed = true; R = null; }
-    document.body.classList.remove("reading", "calm"); hideQbar(); $("#text").innerHTML = ""; $("#pdfv").innerHTML = ""; document.querySelector(".banner")?.remove(); setBarColor();
+    leaveFull(); document.body.classList.remove("reading", "calm"); hideQbar(); $("#text").innerHTML = ""; $("#pdfv").innerHTML = ""; document.querySelector(".banner")?.remove(); setBarColor();
   }
+  /* Full screen while reading: hides the phone's status and navigation bars (where the browser allows it). */
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  function goFull() {
+    if (settings.full === false || fsEl() || !reading()) return; const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
+    try { const r = f?.call(d, { navigationUI: "hide" }); r?.catch?.(() => {}); } catch (e) {}
+  }
+  function leaveFull() { if (!fsEl()) return; try { const r = (document.exitFullscreen || document.webkitExitFullscreen)?.call(document); r?.catch?.(() => {}); } catch (e) {} }
+  addEventListener("pointerup", () => { if (reading()) goFull(); }, true); /* e.g. opened on launch with no tap yet: the first tap goes full screen */
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(t => document.addEventListener(t, () => setTimeout(() => {
+    if (R?.mode === "flow") relayout(); }, 250)));
   addEventListener("pagehide", () => savePos(true));
   document.addEventListener("visibilitychange", () => { if (document.hidden) savePos(true); });
   let posT;
@@ -1619,7 +1629,8 @@
       <div class="ghead caps" style="margin-left:0">Alignment</div>${seg("align", [["left", "Left"], ["justify", "Justified"]], settings.align)}
       <div class="ghead caps" style="margin-left:0">Paragraphs</div>${seg("indent", [["1", "Indented"], ["0", "Spaced"]], settings.indent === false ? "0" : "1")}
       <div class="ghead caps" style="margin-left:0">Layout</div>${seg("flow", [["vpages", "Pages ↕"], ["pages", "Pages ↔"], ["scroll", "Scroll"]], settings.flow)}` : `<p class="sub">PDFs show their original pages. Pinch to zoom.</p>`}
-      <div class="ghead caps" style="margin-left:0">Theme</div>${seg("theme", [["auto", "Auto"], ["light", "Light"], ["sepia", "Sepia"], ["dark", "Dark"]], settings.theme)}`);
+      <div class="ghead caps" style="margin-left:0">Theme</div>${seg("theme", [["auto", "Auto"], ["light", "Light"], ["sepia", "Sepia"], ["dark", "Dark"]], settings.theme)}
+      <div class="ghead caps" style="margin-left:0">Full screen</div>${seg("full", [["1", "On"], ["0", "Off"]], settings.full === false ? "0" : "1")}`);
   }
   function relayout(fn) {
     if (!R || R.mode !== "flow") { fn?.(); return; }
@@ -1713,6 +1724,7 @@
       const v = a === "line" || a === "margin" ? +d.v : a === "indent" ? d.v === "1" : d.v; el.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === el));
       if (reading()) relayout(() => { settings[a] = v; saveSettings(); }); else { settings[a] = v; saveSettings(); }
     }
+    else if (a === "full") { settings.full = d.v === "1"; saveSettings(); el.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === el)); settings.full ? goFull() : leaveFull(); }
     else if (a === "theme") { settings.theme = d.v; saveSettings(); applyTheme(); el.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === el)); }
     else if (a === "quote") { const i = selInfo(); if (!i) return; quoteSheet({ ...i, book: R.meta.id, page: i.kind === "pdf" ? i.page : pageAt(R.meta, i.ch, i.p, i.s), color: settings.lastColor || 1, tags: [], note: "" }); }
     else if (a === "copysel") { try { await navigator.clipboard.writeText(getSelection().toString()); toast("Copied"); } catch (err) { toast("Couldn't copy"); } }

@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION whenever app files change so installed copies update.
-const VERSION = "commonplace-v17";
+const VERSION = "commonplace-v18";
 // All apps share one origin and one cache storage: only ever delete this app's own old caches.
 const OWN = "commonplace-v";
 // The dictionary lives in its own cache, kept across app updates (it is large and rarely changes).
