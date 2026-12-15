@@ -305,7 +305,7 @@
      PDFs show their original pages; EPUB and text are laid out as pages
      you turn. Books, quotes and notes stay on this device (IndexedDB).
      ===================================================================== */
-  const APP_VERSION = "18", APP_DATE = "13 Dec 2026";
+  const APP_VERSION = "19", APP_DATE = "15 Dec 2026";
   const $ = s => document.querySelector(s), DAY = 864e5;
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const clean = s => String(s || "").replace(/\s+/g, " ").trim();
@@ -1018,9 +1018,18 @@
     try { const r = f?.call(d, { navigationUI: "hide" }); r?.catch?.(() => {}); } catch (e) {}
   }
   function leaveFull() { if (!fsEl()) return; try { const r = (document.exitFullscreen || document.webkitExitFullscreen)?.call(document); r?.catch?.(() => {}); } catch (e) {} }
-  addEventListener("pointerup", () => { if (reading()) goFull(); }, true); /* e.g. opened on launch with no tap yet: the first tap goes full screen */
+  addEventListener("pointerup", () => { if (reading() && !document.querySelector(".sheet-back")) goFull(); }, true); /* e.g. opened on launch with no tap yet: the first tap goes full screen */
   ["fullscreenchange", "webkitfullscreenchange"].forEach(t => document.addEventListener(t, () => setTimeout(() => {
-    if (R?.mode === "flow") relayout(); }, 250)));
+    if (R?.mode === "flow") vpaged() ? fitPages(true) : relayout(); }, 400)));
+  /* Vertical pages are cut to the screen's height. When that height changes for good (full screen on or off, the
+     phone's bars coming back after the keyboard), cut them again; ignore the keyboard, open sheets and, outside
+     full screen, the browser's address bar sliding in and out. */
+  function fitPages(force) {
+    if (!vpaged() || innerWidth !== R.vW) return false; const vv = window.visualViewport, d = Math.abs(innerHeight - R.vH);
+    if (d < 3 || document.querySelector(".sheet-back") || (vv && innerHeight - vv.height > 120)) return true;
+    if (!force && !fsEl() && d < 150) return true;
+    relayout(); return true;
+  }
   addEventListener("pagehide", () => savePos(true));
   document.addEventListener("visibilitychange", () => { if (document.hidden) savePos(true); });
   let posT;
@@ -1415,10 +1424,10 @@
   window.visualViewport?.addEventListener("scroll", fitSheet);
   document.addEventListener("focusin", e => { if (e.target.closest?.(".sheet")) setTimeout(fitSheet, 320); });
   function closeSheet(then) {
-    document.querySelector(".sheet-back")?.remove();
+    document.querySelector(".sheet-back")?.remove(); setTimeout(() => { if (R?.mode === "flow") fitPages(); }, 450);
     if (sheetEntry) { sheetEntry = false; afterBack = then || null; history.back(); } else then?.();
   }
-  addEventListener("popstate", () => { if (sheetEntry) { sheetEntry = false; document.querySelector(".sheet-back")?.remove(); } if (afterBack) { const f = afterBack; afterBack = null; f(); } });
+  addEventListener("popstate", () => { if (sheetEntry) { sheetEntry = false; document.querySelector(".sheet-back")?.remove(); setTimeout(() => { if (R?.mode === "flow") fitPages(); }, 450); } if (afterBack) { const f = afterBack; afterBack = null; f(); } });
 
   /* ---------- Dictionary: WordNet 3.1 (modern senses) and Webster's Unabridged 1913 (classic), offline ----------
      Both are split by first letter (dict/wn-a.json, dict/web-a.json …). A lookup loads only that letter's files;
@@ -1638,7 +1647,7 @@
   }
   document.fonts?.addEventListener?.("loadingdone", () => { if (R?.mode === "flow" && (paged() || vpaged())) relayout(); });
   let rsT; addEventListener("resize", () => { clearTimeout(rsT); rsT = setTimeout(() => {
-    if (!R) return; if (R.mode === "flow") { if (vpaged() && innerWidth === R.vW && Math.abs(innerHeight - R.vH) < 150) return; relayout(); }
+    if (!R) return; if (R.mode === "flow") { if (fitPages()) return; relayout(); }
     else if (R.pdf && innerWidth !== R.pdfW) { // pages already resized themselves; redraw them sharp at the new width
       const pg = R.lastPage || pdfCurrent(); R.pdfW = innerWidth; R.rendered = new Map(); goPdf({ page: pg }); R.io.disconnect(); $("#pdfv").querySelectorAll(".ppage").forEach(x => R.io.observe(x)); } }, 200); });
 
