@@ -119,6 +119,18 @@
     .shelfbtn .covers .cover .gen { display: none; }
     .tag-next { display: inline-block; font: 700 9.5px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: #fff; background: var(--tint); border-radius: 4px; padding: 2px 5px; margin-bottom: 3px; }
     .week { margin: 10px 2px 0; font-size: 13px; color: var(--label2); }
+    /* Today: the daily portion of an essential book */
+    .today { margin-top: 14px; padding: 14px 16px 15px; border-radius: 14px; }
+    .today .top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .today .mins { font: 700 13px var(--sans); color: var(--label2); font-variant-numeric: tabular-nums; }
+    .today .tbar { height: 6px; border-radius: 6px; background: var(--fill); overflow: hidden; margin: 8px 0 12px; } .today .tbar i { display: block; height: 100%; border-radius: 6px; background: var(--tint); transition: width .4s; }
+    .today .bk { display: flex; gap: 12px; align-items: center; } .today .bk .cv { width: 46px; flex: none; }
+    .today .bt { font: 650 17px/1.25 var(--sans); color: var(--label); } .today .bp { font-size: 13.5px; color: var(--label2); margin-top: 3px; line-height: 1.4; }
+    .today .acts { display: flex; gap: 8px; margin-top: 12px; } .today .acts .btn { flex: 1; }
+    .dots { display: flex; gap: 6px; align-items: center; margin-top: 12px; font-size: 12.5px; color: var(--label2); }
+    .dots i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 600 10px var(--sans); font-style: normal; background: var(--fill); color: var(--label3); }
+    .dots i.on { background: var(--tint); color: #fff; } .dots i.now { box-shadow: inset 0 0 0 1.5px var(--tint); } .dots span { margin-left: auto; }
+    .book .ess { position: absolute; top: 5px; right: 5px; z-index: 2; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: rgba(0,0,0,.45); color: #ffd36b; }
     .add { aspect-ratio: 2 / 3; border-radius: 9px; border: 1.5px dashed var(--label3); display: grid; place-items: center; text-align: center; color: var(--label2); cursor: pointer; font-size: 13px; padding: 6px; }
     .empty { text-align: center; padding: 50px 20px; }
 
@@ -305,7 +317,7 @@
      PDFs show their original pages; EPUB and text are laid out as pages
      you turn. Books, quotes and notes stay on this device (IndexedDB).
      ===================================================================== */
-  const APP_VERSION = "20", APP_DATE = "18 Dec 2026";
+  const APP_VERSION = "21", APP_DATE = "20 Dec 2026";
   const $ = s => document.querySelector(s), DAY = 864e5;
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const clean = s => String(s || "").replace(/\s+/g, " ").trim();
@@ -644,7 +656,7 @@
     const chapters = parsed.chapters.map(c => ({ title: c.title, paras: c.paras, ...(c.pg ? { pg: c.pg } : {}), ...(c.k ? { k: c.k } : {}) }));
     let start = 0;
     const meta = { id, kind: parsed.kind, title: parsed.title, author: parsed.author || "", cover: parsed.cover, addedAt: old?.addedAt || Date.now(), lastAt: old?.lastAt || 0,
-      state: old?.state || "shelf", next: old?.next || false, finishedAt: old?.finishedAt || 0, pos: old?.pos || (parsed.kind === "pdf" ? { page: 1, y: 0 } : { ch: 0, p: 0 }), pages: parsed.pages || 0, toc: parsed.toc || [], bookmarks: old?.bookmarks || [], hasFile: !!file,
+      state: old?.state || "shelf", next: old?.next || false, finishedAt: old?.finishedAt || 0, pos: old?.pos || (parsed.kind === "pdf" ? { page: 1, y: 0 } : { ch: 0, p: 0 }), pages: parsed.pages || 0, toc: parsed.toc || [], bookmarks: old?.bookmarks || [], hasFile: !!file, ...(old?.essential ? { essential: true } : {}), ...(old?.cols ? { cols: old.cols } : {}),
       chapters: chapters.map(c => { const plens = c.paras.map(p => p.length), m = { title: c.title, start, plens, ...(c.pg ? { pg: c.pg } : {}) }; start += plens.reduce((a, x) => a + x + 1, 0); return m; }) };
     meta.chars = start; meta.words = chapters.reduce((a, c) => a + c.paras.reduce((x, p) => x + wc(p), 0), 0);
     if (parsed.kind === "pdf" && meta.pos.page == null) meta.pos = { page: old ? pageAt(old, old.pos.ch || 0, old.pos.p || 0) : 1, y: 0 };
@@ -783,6 +795,94 @@
     const open = refresh && document.querySelector(".sheet-back:not(.top) .sheet");
     if (open) { const y = open.scrollTop; open.innerHTML = `<div class="grab"></div>${html}`; open.scrollTop = y; } else sheet(html);
   }
+  /* ---------- Today: essential books, a daily goal, a portion a day ----------
+     Mark your most essential books. Each day Commonplace picks one of them (the one you have gone longest
+     without opening, or always the same one until it is finished) and sets a portion: about your daily goal
+     in minutes at your own pace, ending at a chapter's end when one is near, otherwise at a paragraph's end.
+     A day counts when you finish the portion or read your goal's minutes in essential books. */
+  const goalMin = () => settings.goal || 30;
+  const essentials = () => library.filter(b => b.essential && !isDone(b));
+  const essSecs = (k = dayKey()) => (stats.ess || {})[k] || 0;
+  const doneDays = () => settings.doneDays || (settings.doneDays = []);
+  const dayDone = (k = dayKey()) => doneDays().includes(k);
+  function essOrder() {
+    const list = essentials();
+    if (settings.rot === "one") return list.sort((a, b) => (b.lastAt || 0) - (a.lastAt || 0)); /* stay with the one you are reading */
+    return list.sort((a, b) => (a.lastAt || 0) - (b.lastAt || 0)); /* rotate: the one waiting longest */
+  }
+  /* The portion from where you are now: { from, to, page, label } as character offsets. */
+  function portionFor(b) {
+    const from = offAt(b, b.pos || {}), total = Math.max(1, b.chars || 1), chars = goalMin() * wpm() / Math.max(1, bookWords(b)) * total;
+    if (isPdfView(b)) {
+      const per = total / Math.max(1, b.pages), p0 = b.pos?.page || 1, p1 = Math.min(b.pages, p0 + Math.max(1, Math.round(chars / Math.max(1, per))));
+      return { from, to: p1 >= b.pages ? total : offAt(b, { page: p1 }), label: p1 >= b.pages ? "to the end" : `to page ${p1}` };
+    }
+    const want = from + chars; let best = null;
+    b.chapters.forEach((c, i) => { const end = i + 1 < b.chapters.length ? b.chapters[i + 1].start - 1 : total;
+      if (end > from + chars * .7 && end < from + chars * 1.4 && (!best || Math.abs(end - want) < Math.abs(best.end - want))) best = { end, i }; });
+    if (best) { const c = b.chapters[best.i], t = (b.toc || []).filter(e => e.ch === best.i && !e.p).pop()?.title || c.title;
+      return { from, to: Math.min(total, best.end), label: best.end >= total - 2 ? "to the end" : `to the end of “${t || "the chapter"}”` }; }
+    if (want >= total) return { from, to: total, label: "to the end" };
+    for (let i = b.chapters.length - 1; i >= 0; i--) { const c = b.chapters[i]; if (c.start > want) continue;
+      let off = c.start; for (let p = 0; p < c.plens.length; p++) { const end = off + c.plens[p]; if (end >= want) return { from, to: end, label: `to page ${pageAt(b, i, p, c.plens[p])}` }; off = end + 1; }
+      break; }
+    return { from, to: Math.min(total, want), label: `to page ${Math.floor(want / CPP) + 1}` };
+  }
+  /* Today's plan, chosen once a day (or again when its book is gone, finished or no longer essential). */
+  function today() {
+    const k = dayKey(); let t = settings.today;
+    if (t && t.day === k && !t.done) { const b = library.find(x => x.id === t.id); if (b && isDone(b)) { t.done = true; saveSettings(); markDay("Book finished"); } }
+    const ok = t && t.day === k && library.some(b => b.id === t.id && b.essential && (t.done || !isDone(b)));
+    if (!ok) { const b = essOrder()[0]; if (!b) return null; t = settings.today = { day: k, id: b.id, ...portionFor(b), done: false }; saveSettings(); }
+    return t;
+  }
+  function switchToday() {
+    const t = today(); if (!t) return; const list = essOrder(); if (list.length < 2) return toast("Mark another essential book to switch");
+    const i = list.findIndex(b => b.id === t.id), b = list[(i + 1) % list.length];
+    settings.today = { day: dayKey(), id: b.id, ...portionFor(b), done: false }; saveSettings();
+  }
+  function markDay(why) {
+    const k = dayKey(); if (dayDone(k)) return; doneDays().push(k); settings.doneDays = doneDays().slice(-400); saveSettings();
+    const n = streak(); setTimeout(() => toast(`${why} ✓  ${n > 1 ? `${n} days in a row` : "Day 1 of your streak"}`, 3400), 200);
+  }
+  function streak() {
+    let n = 0; const d = new Date(); if (!dayDone(dayKey(d))) d.setDate(d.getDate() - 1); /* today still open: count up to yesterday */
+    while (dayDone(dayKey(d))) { n++; d.setDate(d.getDate() - 1); } return n;
+  }
+  /* While reading: has today's portion been reached? */
+  function checkToday(off) {
+    const t = settings.today; if (!R || !t || t.day !== dayKey() || t.done || R.meta.id !== t.id) return;
+    if (off >= t.to - Math.min(CPP / 2, (t.to - t.from) / 4) || isDone(R.meta)) { t.done = true; saveSettings(); markDay("Today's portion done"); }
+  }
+  function todayCard() {
+    if (!library.length) return "";
+    const t = today(), ess = essSecs() / 60, g = goalMin(), pct = Math.min(100, ess / g * 100), dd = dayDone();
+    const d0 = new Date(); d0.setDate(d0.getDate() - 6);
+    const dots = [...Array(7)].map((_, i) => { const d = new Date(d0); d.setDate(d0.getDate() + i); const k = dayKey(d);
+      return `<i class="${dayDone(k) ? "on" : ""} ${i === 6 ? "now" : ""}">${d.toLocaleDateString(undefined, { weekday: "narrow" })}</i>`; }).join("");
+    const st = streak(), foot = `<div class="dots">${dots}<span>${st ? `🔥 ${st} day${st === 1 ? "" : "s"}` : "No streak yet"}</span></div>`;
+    if (!t) return `<div class="group today"><div class="caps">Today</div><div class="bt" style="margin-top:6px">Choose your essential books</div>
+      <div class="bp">Press and hold a book and tap <b>Essential book</b>. Each day you'll get a ${g}-minute portion of one of them.</div>${foot}</div>`;
+    const b = library.find(x => x.id === t.id), left = Math.max(0, (t.to - offAt(b, b.pos || {})) / Math.max(1, b.chars) * bookWords(b) / wpm());
+    return `<div class="group today"><div class="top"><div class="caps">Today${dd ? " · done ✓" : ""}</div><div class="mins">${Math.round(ess)} of ${g} min</div></div>
+      <div class="tbar"><i style="width:${dd ? 100 : pct}%"></i></div>
+      <div class="bk"><div class="cv">${coverHTML(b)}</div><div class="grow"><div class="bt">${esc(b.title)}</div>
+        <div class="bp">${t.done ? "Today's portion is read. Anything more is a gift." : `Read ${esc(t.label)} · about ${dur(left || 1)} left`}</div></div></div>
+      <div class="acts"><button class="btn sm" data-act="readtoday">${t.done ? "Keep reading" : offAt(b, b.pos || {}) > t.from ? "Continue the portion" : "Read today's portion"}</button>${t.done ? "" : `<button class="btn gray sm" data-act="switchtoday" style="flex:0 0 auto">Other book</button>`}
+        <button class="btn gray sm" data-act="todaysheet" style="flex:0 0 auto" aria-label="Settings">⋯</button></div>${foot}</div>`;
+  }
+  function todaySheet() {
+    const g = goalMin(), list = essentials(), seg = (act, opts, cur) => `<div class="seg">${opts.map(([k, l]) => `<button class="${cur === k ? "on" : ""}" data-act="${act}" data-v="${k}">${l}</button>`).join("")}</div>`;
+    sheet(`<h2>Daily reading</h2><div class="sub">A portion of one essential book each day.</div>
+      <div class="ghead caps">Minutes a day</div>${seg("goal", [[15, "15"], [20, "20"], [30, "30"], [45, "45"], [60, "60"]], g)}
+      <div class="ghead caps">Which book each day</div>${seg("rot", [["rotate", "Take turns"], ["one", "One at a time"]], settings.rot === "one" ? "one" : "rotate")}
+      <p class="fine" style="margin:8px 2px 0">${settings.rot === "one" ? "Stay with the essential book you're reading until it's finished, then move to the next." : "Each day, the essential book you've gone longest without opening."} A day counts when you finish its portion, or read ${g} minutes in any essential book.</p>
+      <div class="ghead caps">Essential books</div>
+      ${list.length ? `<div class="group">${list.map(b => `<button class="cell" data-act="open" data-id="${b.id}"><div class="grow"><div class="trow2"><span>${esc(b.title)}</span><span class="when">${pctRead(b)}%</span></div><div class="fine">${dur(minsLeft(b))} left · about ${Math.max(1, Math.ceil(minsLeft(b) / g))} days of portions</div></div></button>`).join("")}</div>`
+        : `<p class="fine" style="margin:0 2px">None yet. Press and hold a book in the Library and tap <b>Essential book</b>.</p>`}`);
+  }
+  const refreshToday = () => { const c = $(".today"); if (c) c.outerHTML = todayCard(); };
+
   /* Learn the pace: every 15 seconds while a book is open, on screen and touched in the last 3 minutes. */
   let lastAct = 0, track = null;
   const nudge = () => { lastAct = Date.now(); };
@@ -801,6 +901,8 @@
     if (dw > 0 && dw < 1200 && track.wait <= 300) {
       stats.secs += track.wait; stats.words += dw;
       const k = dayKey(); stats.days[k] = (stats.days[k] || 0) + track.wait;
+      if (m.essential) { stats.ess ||= {}; stats.ess[k] = (stats.ess[k] || 0) + track.wait; for (const d of Object.keys(stats.ess)) if (Date.now() - new Date(d + "T00:00") > 60 * 864e5) delete stats.ess[d];
+        if (essSecs(k) >= goalMin() * 60) markDay(`${goalMin()} minutes read`); }
       for (const d of Object.keys(stats.days)) if (Date.now() - new Date(d + "T00:00") > 60 * 864e5) delete stats.days[d];
       saveStats();
     }
@@ -847,7 +949,7 @@
   const colChips = () => `<div class="chips scroll" style="margin-top:12px"><button class="chip ${!libCol ? "on" : ""}" data-act="libcol" data-v="">All books</button>${cols().map(c => `<button class="chip ${libCol === c.id ? "on" : ""}" data-act="libcol" data-v="${c.id}">${esc(c.name)} <span style="opacity:.55">${colCount(c.id)}</span></button>`).join("")}<button class="chip" data-act="newcol" style="background:none;border:1px dashed var(--label3)">＋ New collection</button></div>`;
   const qn = id => quotes.filter(x => x.book === id).length;
   function tile(b, small) {
-    return `<div class="book" data-act="open" data-id="${b.id}">${coverHTML(b)}<div class="bar"><i style="width:${b.lastAt ? pctRead(b) : 0}%"></i></div>
+    return `<div class="book" data-act="open" data-id="${b.id}" style="position:relative">${b.essential ? `<span class="ess" aria-label="Essential">★</span>` : ""}${coverHTML(b)}<div class="bar"><i style="width:${b.lastAt ? pctRead(b) : 0}%"></i></div>
         <div><div class="t">${esc(b.title)}</div><div class="m">${isDone(b) ? "Finished" : b.lastAt ? `${pctRead(b)}%` : "New"}${!small && qn(b.id) ? ` · ${qn(b.id)} quote${qn(b.id) === 1 ? "" : "s"}` : ""}</div>
         ${isDone(b) ? "" : `<div class="m left">${dur(minsLeft(b), true)} left</div>`}</div></div>`;
   }
@@ -860,7 +962,7 @@
     if (q) { const books = shelfOrder().filter(b => `${b.title} ${b.author}`.toLowerCase().includes(q));
       return books.length ? `<div class="shelf">${books.map(b => tile(b)).join("")}</div>` : `<p class="sub" style="text-align:center;margin-top:24px">No book matches “${esc(libQ.trim())}”.</p>`; }
     const all = shelfOrder();
-    return `<div class="shead"><h2>Books</h2><span class="cnt">${all.length} book${all.length === 1 ? "" : "s"}</span></div>
+    return `${todayCard()}<div class="shead"><h2>Books</h2><span class="cnt">${all.length} book${all.length === 1 ? "" : "s"}</span></div>
       <div class="shelf">${all.map(b => tile(b)).join("")}<div class="add" data-act="import">+<br>Add a book</div></div>
       ${weekLine()}${timeCard()}`;
   }
@@ -883,6 +985,7 @@
       ${needsReimport(b) ? `<p class="fine" style="margin:14px 2px 0">${b.kind === "pdf" ? "Added before version 2: re-import the file to see its original pages." : "Added before version 2: re-import the file for its full table of contents."} Your quotes and place are kept.</p>` : ""}
       <div class="group" style="margin-top:16px">
         <button class="cell" data-act="open" data-id="${id}"><span class="grow">${isDone(b) ? "Read again" : b.lastAt ? "Continue reading" : "Start reading"}</span></button>
+        <button class="cell" data-act="essential" data-id="${id}"><span class="grow">Essential book <span class="fine">${b.essential ? "· in your daily reading" : "· add to your daily reading"}</span></span><span style="font-size:20px;color:var(--tint)">${b.essential ? "★" : "☆"}</span></button>
         <button class="cell" data-act="colsheet" data-id="${id}"><span class="grow">Collections <span class="fine">${(b.cols || []).filter(c => colName(c)).map(colName).map(esc).join(", ") || "none yet"}</span></span></button>
         <button class="cell" data-act="gofilter" data-id="${id}"><span class="grow">Quotes from this book</span></button>
         ${!isDone(b) && b.lastAt ? `<button class="cell" data-act="markdone" data-id="${id}"><span class="grow">Mark as finished</span></button>` : ""}
@@ -1223,7 +1326,9 @@
   }
   function updateFoot() {
     if (!R) return; const tot = totalPages(R.meta); let pg, left = "", title = "";
-    if (R.mode === "pdf") { pg = pdfCurrent(); if (innerWidth === R.pdfW) R.lastPage = pg; /* not while the screen is rotating */ const e = [...(R.meta.toc || [])].reverse().find(t => t.page <= pg); title = e?.title || R.meta.title; left = `${R.n - pg} page${R.n - pg === 1 ? "" : "s"} left`; }
+    if (R.mode === "pdf") { pg = pdfCurrent(); if (innerWidth === R.pdfW) R.lastPage = pg; /* not while the screen is rotating */ const e = [...(R.meta.toc || [])].reverse().find(t => t.page <= pg); title = e?.title || R.meta.title; left = `${R.n - pg} page${R.n - pg === 1 ? "" : "s"} left`;
+      const t = settings.today, off = offAt(R.meta, { page: pg }); checkToday(off);
+      if (t && t.day === dayKey() && t.id === R.meta.id && !t.done) { const tp = Math.round(t.to / Math.max(1, R.meta.chars) * R.meta.pages) + 1; left = `Today: ${Math.max(1, tp - pg)} page${tp - pg === 1 ? "" : "s"} to go`; } }
     else {
       const loc = currentLoc(), c = R.content[loc.ch]; pg = R.forcePage || pageAt(R.meta, loc.ch, loc.p, loc.s || 0); title = chapterTitleAt(loc);
       // A screen often holds the end of one stable page and the start of the next: say so.
@@ -1231,6 +1336,8 @@
       R.pageLabel = pg2 > pg ? `Pages ${pg}–${pg2}` : `Page ${pg}`;
       const w = c.paras.slice(loc.p).reduce((a, t) => a + wc(t), 0), mins = Math.max(1, Math.round(w / 230));
       left = paged() && R.pages - 1 - R.page <= 0 ? "Last page of the chapter" : `${mins} min left in chapter`;
+      const t = settings.today, off = offAt(R.meta, endLoc || loc); checkToday(off);
+      if (t && t.day === dayKey() && t.id === R.meta.id && !t.done) left = `Today: ${dur(Math.max(1, (t.to - off) / Math.max(1, R.meta.chars) * bookWords(R.meta) / wpm()))} to go`;
     }
     $("#scrub").max = tot; $("#scrub").value = pg; $("#scrub").style.setProperty("--pct", (pg - 1) / Math.max(1, tot - 1) * 100 + "%");
     const lab = R.mode === "pdf" ? `Page ${pg}` : R.pageLabel;
@@ -1706,6 +1813,12 @@
     else if (a === "reimport") { replaceId = d.id; $("#file").click(); closeSheet(); } // the file picker must open within the tap
     else if (a === "sample") addSample().catch(() => toast("Couldn't load the sample"));
     else if (a === "open") tryOpen(d.id);
+    else if (a === "essential") { const b = library.find(x => x.id === d.id); b.essential = !b.essential; saveLib(); if (!b.essential && settings.today?.id === b.id && !settings.today.done) delete settings.today; saveSettings(); bookSheet(d.id); toast(b.essential ? "Added to your daily reading" : "Removed from your daily reading"); if (!reading()) render(); }
+    else if (a === "readtoday") { const t = today(); if (t) tryOpen(t.id); }
+    else if (a === "switchtoday") { switchToday(); refreshToday(); }
+    else if (a === "todaysheet") todaySheet();
+    else if (a === "goal") { settings.goal = +d.v; if (settings.today && !settings.today.done) delete settings.today; saveSettings(); todaySheet(); render(); }
+    else if (a === "rot") { settings.rot = d.v; if (settings.today && !settings.today.done) delete settings.today; saveSettings(); todaySheet(); render(); }
     else if (a === "markdone") { const b = library.find(x => x.id === d.id); b.done = true; b.finishedAt = Date.now(); saveLib(); closeSheet(); toast(`Finished “${b.title}”`); render(); }
     else if (a === "openlast") { settings.openLast = !settings.openLast; saveSettings(); render(); }
     else if (a === "close") { getSelection().removeAllRanges(); location.hash = "#/"; }
