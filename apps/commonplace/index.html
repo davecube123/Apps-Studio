@@ -307,7 +307,7 @@
     <a href="#/quotes" data-tab="quotes"><svg viewBox="0 0 24 24"><path d="M7 7h4v4c0 3-1.5 5-4 6M15 7h4v4c0 3-1.5 5-4 6"/></svg>Quotes</a>
     <a href="#/settings" data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Settings</a>
   </div></nav>
-  <input type="file" id="file" accept=".epub,.mobi,.azw3,.azw,.prc,.pdb,.pdf,.txt,.md,.markdown,application/epub+zip,application/x-mobipocket-ebook,application/vnd.amazon.ebook,application/pdf,text/plain" multiple hidden>
+  <input type="file" id="file" accept=".epub,.fb2,.fbz,.zip,.mobi,.azw3,.azw,.prc,.pdb,.pdf,.txt,.md,.markdown,application/epub+zip,application/x-mobipocket-ebook,application/x-fictionbook+xml,application/vnd.amazon.ebook,application/pdf,text/plain" multiple hidden>
 
   <script>
   "use strict";
@@ -317,7 +317,7 @@
      PDFs show their original pages; EPUB and text are laid out as pages
      you turn. Books, quotes and notes stay on this device (IndexedDB).
      ===================================================================== */
-  const APP_VERSION = "21", APP_DATE = "20 Dec 2026";
+  const APP_VERSION = "22", APP_DATE = "21 Dec 2026";
   const $ = s => document.querySelector(s), DAY = 864e5;
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const clean = s => String(s || "").replace(/\s+/g, " ").trim();
@@ -664,7 +664,55 @@
     if (old) library[library.indexOf(old)] = meta; else library.push(meta);
     await saveLib(); return meta;
   }
-  const parseAny = f => { const n = f.name.toLowerCase(); return n.endsWith(".epub") ? parseEpub(f) : n.endsWith(".pdf") ? parsePdf(f) : /\.(mobi|azw3?|prc|pdb)$/.test(n) ? parseMobi(f) : parseText(f); };
+  /* FictionBook (FB2): one XML file, often zipped (.fb2.zip, .fbz). Each top-level section becomes a chapter;
+     verse, epigraphs and quotes keep their lines; the cover comes from the embedded binary. */
+  async function parseFb2(file) {
+    let buf = new Uint8Array(await file.arrayBuffer()), name = file.name.replace(/\.(fb2\.zip|fbz|fb2)$/i, "");
+    if (buf[0] === 0x50 && buf[1] === 0x4b) { await needJSZip(); const zip = await JSZip.loadAsync(buf), f = Object.values(zip.files).find(x => !x.dir && /\.fb2$/i.test(x.name));
+      if (!f) throw new Error("there's no FB2 book inside this zip"); buf = await f.async("uint8array"); }
+    const head = new TextDecoder("latin1").decode(buf.subarray(0, 200)), m = /encoding=["']([\w-]+)["']/i.exec(head);
+    let enc = (m?.[1] || "utf-8").toLowerCase(); let txt; try { txt = new TextDecoder(enc).decode(buf); } catch (e) { txt = new TextDecoder("utf-8").decode(buf); }
+    let x = new DOMParser().parseFromString(txt, "application/xml");
+    if (x.getElementsByTagName("parsererror").length) x = new DOMParser().parseFromString(txt, "text/html");
+    const all = (el, n) => [...el.getElementsByTagNameNS ? el.getElementsByTagNameNS("*", n) : el.getElementsByTagName(n)], one = (el, n) => all(el, n)[0];
+    const kids = (el, n) => [...el.children].filter(c => c.localName.toLowerCase() === n);
+    const ti = one(x, "title-info") || x;
+    const title = clean(one(ti, "book-title")?.textContent) || name;
+    const author = all(ti, "author").map(a => clean(["first-name", "middle-name", "last-name"].map(k => one(a, k)?.textContent || "").join(" ")) || clean(one(a, "nickname")?.textContent)).filter(Boolean).join(", ");
+    let cover = null;
+    try { const img = one(one(ti, "coverpage") || x.createElement("x"), "image"), href = img && (img.getAttribute("l:href") || img.getAttribute("xlink:href") || img.getAttribute("href") || [...img.attributes].find(a => /href$/i.test(a.name))?.value);
+      const bin = href && all(x, "binary").find(b => b.getAttribute("id") === href.replace(/^#/, ""));
+      if (bin) cover = await shrinkImage(new Blob([Uint8Array.from(atob(bin.textContent.replace(/\s+/g, "")), c => c.charCodeAt(0))], { type: bin.getAttribute("content-type") || "image/jpeg" })); } catch (e) {}
+    const E = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+    const inline = el => [...el.childNodes].map(n => n.nodeType === 3 ? E(n.textContent) : n.nodeType !== 1 ? "" : /^(emphasis)$/i.test(n.localName) ? `<em>${inline(n)}</em>` : /^(strong)$/i.test(n.localName) ? `<b>${inline(n)}</b>` : inline(n)).join("");
+    const block = (el, depth) => [...el.children].map(c => { const t = c.localName.toLowerCase();
+      if (t === "title") return `<h${Math.min(6, depth + 2)}>${kids(c, "p").map(inline).join(" ") || E(clean(c.textContent))}</h${Math.min(6, depth + 2)}>`;
+      if (t === "p") return `<p>${inline(c)}</p>`;
+      if (t === "subtitle") return `<p><b>${inline(c)}</b></p>`;
+      if (t === "section") return block(c, depth + 1);
+      if (t === "poem" || t === "stanza") return block(c, depth);
+      if (t === "v") return `<p>${inline(c)}</p>`;
+      if (t === "epigraph" || t === "cite") return `<blockquote>${block(c, depth)}</blockquote>`;
+      if (t === "text-author") return `<p><em>${inline(c)}</em></p>`;
+      if (t === "table") return [...c.querySelectorAll("tr")].map(r => `<p>${[...r.children].map(inline).join(" · ")}</p>`).join("");
+      return ""; }).join("");
+    const docs = []; let n = 0;
+    for (const body of all(x, "body")) {
+      const notes = /notes|comments/i.test(body.getAttribute("name") || ""), secs = kids(body, "section");
+      const parts = notes ? [{ s: body }] : secs.length ? [...[...body.children].filter(c => c.localName.toLowerCase() !== "section").length ? [{ pre: body }] : [], ...secs.map(s => ({ s }))] : [{ s: body }];
+      for (const pt of parts) {
+        const html = pt.pre ? block({ children: [...pt.pre.children].filter(c => c.localName.toLowerCase() !== "section") }, 0) : (notes && !kids(pt.s, "title").length ? "<h2>Notes</h2>" : "") + block(pt.s, 0);
+        if (!html.replace(/<[^>]+>/g, "").trim()) continue;
+        const doc = new DOMParser().parseFromString(`<html><body>${html}</body></html>`, "text/html"); breaksToSpaces(doc);
+        docs.push({ path: String(n++), doc, ...docObjs(doc) });
+      }
+    }
+    const { chapters } = buildChapters(docs);
+    if (!chapters.length) throw new Error("no readable text found");
+    const final = splitLong(chapters);
+    return { kind: "fb2", title, author, cover, chapters: final, toc: final.map((c, i) => ({ title: c.title, level: 0, ch: i, p: 0 })) };
+  }
+  const parseAny = f => { const n = f.name.toLowerCase(); return /\.(fb2|fbz|zip)$/.test(n) ? parseFb2(f) : n.endsWith(".epub") ? parseEpub(f) : n.endsWith(".pdf") ? parsePdf(f) : /\.(mobi|azw3?|prc|pdb)$/.test(n) ? parseMobi(f) : parseText(f); };
   window.__cp = { parseAny }; /* for testing imports */
   window.__lu = w => { dictStack = []; return lookUp(w); }; /* for testing the dictionary */
   async function importFiles(files, replaceId) {
@@ -973,7 +1021,7 @@
         <div id="shelf">${shelfHTML()}</div>
         <p class="fine" style="text-align:center;margin-top:22px">Press and hold a book for its options.</p>`
       : `<div class="empty"><div style="font-size:56px">📖</div><h2 style="margin-top:12px">Your library is empty</h2>
-          <p class="sub">Add an EPUB, a Kindle MOBI or AZW3 (DRM-free), a PDF with selectable text, or a plain-text book. It stays on this device.</p>
+          <p class="sub">Add an EPUB, an FB2, a Kindle MOBI or AZW3 (DRM-free), a PDF with selectable text, or a plain-text book. It stays on this device.</p>
           <div class="row" style="justify-content:center;margin-top:18px;flex-wrap:wrap"><button class="btn" data-act="import">Add a book</button><button class="btn gray" data-act="sample">Try a sample</button></div>
           <p class="fine" style="margin-top:14px">The sample is the Tao Te Ching in James Legge's public-domain translation.</p></div>`}
       <p class="fine" style="text-align:center;margin-top:18px">Commonplace · version ${APP_VERSION} · ${APP_DATE}</p>`;
