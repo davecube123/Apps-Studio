@@ -71,6 +71,14 @@
   .krin input { font-size: 15px; padding: 7px 0; border-bottom: 1px solid var(--hair); font-variant-numeric: tabular-nums; } .krin input:focus { border-bottom-color: var(--ink); }
   .krblock { margin-top: 18px; } .krblock .t { font-size: 16px; padding: 7px 0; border-bottom: 1px solid var(--hair); } .krblock .t:focus { border-bottom-color: var(--ink); }
   .krhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .x { font-size: 13px; color: var(--muted); } .x:hover { color: var(--ink); }
+  details.how { margin-top: 10px; font-size: 14px; color: var(--ink2); }
+  details.how summary { list-style: none; cursor: pointer; color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; width: fit-content; }
+  details.how summary::-webkit-details-marker { display: none; } details.how[open] summary { color: var(--ink); }
+  .howbox { margin-top: 10px; padding: 14px 16px; border-radius: 12px; background: var(--field); line-height: 1.5; }
+  .howbox ul { margin: 4px 0 0; padding-left: 18px; } .howbox li { margin: 4px 0; }
+  .howbox .h { font: 600 11px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 14px; } .howbox .h:first-child { margin-top: 0; }
+  .howbox .ex { font-family: var(--serif); font-size: 16px; color: var(--ink); } .howbox s { color: var(--muted); }
+  .hint { font-size: 13px; color: var(--ink2); margin: 6px 0 0; padding-left: 10px; border-left: 2px solid var(--muted); } .hint:empty { display: none; }
   .res { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--hair); font-size: 15px; }
   .res b { font-weight: 600; white-space: nowrap; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; } .res .v { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13.5px; }
   .tag.hit::before { content: "● "; } .tag.partial::before { content: "◐ "; } .tag.miss::before { content: "○ "; }
@@ -94,7 +102,7 @@
 <script>
 (() => {
   "use strict";
-  const VER = 4;
+  const VER = 5;
   const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const toast = (m, ms = 2200) => { document.querySelectorAll(".toast").forEach(t => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms); };
   const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -229,16 +237,46 @@
         <div class="krin" style="grid-template-columns:1fr 1fr"><input type="date" data-d="start" value="${esc(draft.start)}" aria-label="Starts"><input type="date" data-d="end" value="${esc(draft.end)}" aria-label="Ends"></div></div>
       ${draft.objectives.map((o, oi) => `<div class="sec" data-oi="${oi}"><div class="krhead"><span class="eyebrow">${o.primary ? "The most important objective" : "Objective"}</span>
           <span>${o.primary ? "" : `<button class="x" data-act="dprimary" data-v="${oi}">Make it the most important</button>`}${draft.objectives.length > 1 ? `<button class="x" data-act="dremobj" data-v="${oi}" style="margin-left:12px">Remove</button>` : ""}</span></div>
-        <input class="in ${o.primary ? "big" : ""}" data-d="o.${oi}.title" value="${esc(o.title)}" placeholder="Where you want to be by the end">
-        <input class="tw" data-d="o.${oi}.toward" value="${esc(o.toward || "")}" placeholder="Direction (optional): where this leads, beyond the quarter" aria-label="Direction">
+        <input class="in ${o.primary ? "big" : ""}" data-d="o.${oi}.title" value="${esc(o.title)}" placeholder="Where you want to be by the end"><p class="hint" data-hint="o.${oi}.title">${esc(hintFor("o", o.title))}</p>
+        ${oi === 0 ? howHTML("objective") : ""}
+        <input class="tw" data-d="o.${oi}.toward" value="${esc(o.toward || "")}" placeholder="Direction (optional): where this leads" aria-label="Direction">${oi === 0 ? howHTML("direction") : ""}
+        ${oi === 0 ? `<div style="margin-top:14px">${howHTML("kr")}</div>` : ""}
         ${o.krs.map((k, ki) => `<div class="krblock"><div class="krhead"><span class="note">Key result ${ki + 1}</span>${o.krs.length > MIN_KR ? `<button class="x" data-act="dremkr" data-v="${oi}.${ki}">Remove</button>` : ""}</div>
-          <input class="t" data-d="o.${oi}.k.${ki}.title" value="${esc(k.title)}" placeholder="What you'll measure">
-          <div class="krin"><input inputmode="decimal" data-d="o.${oi}.k.${ki}.start" value="${esc(k.start ?? "")}" placeholder="Start" aria-label="Start number"><input inputmode="decimal" data-d="o.${oi}.k.${ki}.target" value="${esc(k.target ?? "")}" placeholder="Target" aria-label="Target number"><input data-d="o.${oi}.k.${ki}.unit" value="${esc(k.unit)}" placeholder="Unit" aria-label="Unit"></div></div>`).join("")}
+          <input class="t" data-d="o.${oi}.k.${ki}.title" value="${esc(k.title)}" placeholder="A number that proves it, e.g. Paying hotels">
+          <div class="krin"><input inputmode="decimal" data-d="o.${oi}.k.${ki}.start" value="${esc(k.start ?? "")}" placeholder="Start" aria-label="Start number"><input inputmode="decimal" data-d="o.${oi}.k.${ki}.target" value="${esc(k.target ?? "")}" placeholder="Target" aria-label="Target number"><input data-d="o.${oi}.k.${ki}.unit" value="${esc(k.unit)}" placeholder="Unit" aria-label="Unit"></div><p class="hint" data-hint="o.${oi}.k.${ki}">${esc(hintFor("k", k))}</p></div>`).join("")}
         ${o.krs.length < MAX_KR ? `<button class="add" data-act="daddkr" data-v="${oi}" style="margin-top:16px">+ Key result</button>` : `<p class="note" style="margin-top:14px">Three key results is the limit.</p>`}</div>`).join("")}
       ${draft.objectives.length < MAX_OBJ ? `<button class="add" data-act="daddobj">+ Another objective</button>` : ""}
       <p class="note" style="margin-top:30px">A target below the start means lower is better. A target equal to the start is a ceiling to stay at or under.</p>
       <button class="btn block" data-act="savesetup" style="margin-top:14px">${editing ? "Save" : "Start the quarter"}</button>
       ${editing ? `<button class="add" data-act="startreset" style="margin:26px auto 0">End the quarter now</button>` : ""}`;
+  }
+  /* the written guide, from the sealed content */
+  function howHTML(kind) {
+    const h = C.howto?.[kind]; if (!h) return "";
+    const li = xs => `<ul>${xs.map(x => `<li>${esc(x.line)}</li>`).join("")}</ul>`;
+    return `<details class="how"><summary>${esc(h.title)}, with examples</summary><div class="howbox">
+      <div class="h">Guidelines</div>${li(h.rules)}
+      ${h.good ? `<div class="h">Examples</div><ul>${h.good.map(x => `<li class="ex">${esc(x.line)}</li>`).join("")}</ul>` : ""}
+      ${h.example ? `<div class="h">Example</div><p class="ex" style="margin:4px 0 2px">${esc(h.example.objective)}</p>${li(h.example.krs)}` : ""}
+      ${h.fix ? `<div class="h">Make it stronger</div><ul>${h.fix.map(x => `<li><s>${esc(x.weak)}</s> → <span class="ex">${esc(x.line)}</span></li>`).join("")}</ul>` : ""}</div></details>`;
+  }
+  /* gentle hints while writing; they never block saving */
+  const TASKY = /^(launch|build|create|make|write|do|start|finish|complete|call|post|send|go|attend|hire|set up|setup|try|plan|work on|research|learn|read|update|design|organi[sz]e|fix|meet|contact)\b/i;
+  function hintFor(kind, x) {
+    if (kind === "o") { const t = String(x || "").trim(); if (!t) return "";
+      if (/\d/.test(t)) return "Numbers belong in the key results. Say the objective in words.";
+      if (t.length > 90) return "Shorter is stronger: one breath.";
+      return ""; }
+    const t = String(x.title || "").trim(); if (!t) return "";
+    if (TASKY.test(t)) return "This sounds like a task. What number changes when it's done? Measure that.";
+    if (num(x.target) != null && num(x.start) != null && !String(x.unit || "").trim() && num(x.target) !== num(x.start)) return "Add a unit (hotels, kg, ₱, guests) so the number reads clearly.";
+    return "";
+  }
+  function refreshHint(path) {
+    const m = path.match(/^o\.(\d+)\.(title|k\.(\d+)\.\w+)$/); if (!m || !draft) return;
+    const o = draft.objectives[+m[1]]; if (!o) return;
+    if (m[2] === "title") { const el = document.querySelector(`[data-hint="o.${m[1]}.title"]`); if (el) el.textContent = hintFor("o", o.title); }
+    else { const k = o.krs[+m[3]], el = document.querySelector(`[data-hint="o.${m[1]}.k.${m[3]}"]`); if (el && k) el.textContent = hintFor("k", k); }
   }
   function validate(d) {
     if (!String(d.name).trim()) return "Name the quarter.";
@@ -396,7 +434,7 @@
   document.addEventListener("input", e => {
     const t = e.target;
     if (t.dataset.lever && S?.quarter) { S.quarter.lever[t.dataset.lever] = t.value; save(); }
-    else if (t.dataset.d && draft) setPath(draft, t.dataset.d, t.value);
+    else if (t.dataset.d && draft) { setPath(draft, t.dataset.d, t.value); refreshHint(t.dataset.d); }
     else if (t.dataset.reset && resetDraft) resetDraft[t.dataset.reset] = t.value;
   });
   /* the inline number saves when you leave it or press Enter */
