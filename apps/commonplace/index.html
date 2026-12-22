@@ -317,7 +317,7 @@
      PDFs show their original pages; EPUB and text are laid out as pages
      you turn. Books, quotes and notes stay on this device (IndexedDB).
      ===================================================================== */
-  const APP_VERSION = "22", APP_DATE = "21 Dec 2026";
+  const APP_VERSION = "23", APP_DATE = "22 Dec 2026";
   const $ = s => document.querySelector(s), DAY = 864e5;
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const clean = s => String(s || "").replace(/\s+/g, " ").trim();
@@ -1165,8 +1165,10 @@
   /* Full screen while reading: hides the phone's status and navigation bars (where the browser allows it). */
   const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
   function goFull() {
-    if (settings.full === false || fsEl() || !reading()) return; const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
-    try { const r = f?.call(d, { navigationUI: "hide" }); r?.catch?.(() => {}); } catch (e) {}
+    /* Once per book opening: if the phone leaves full screen later (Chrome does, around text selection and the
+       keyboard), asking again would show Chrome's "swipe to exit full screen" notice every time. */
+    if (settings.full === false || fsEl() || !reading() || !R || R.fsDone) return; const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
+    const R0 = R; try { const r = f?.call(d, { navigationUI: "hide" }); if (r?.then) r.then(() => { R0.fsDone = true; }, () => {}); else R0.fsDone = true; } catch (e) {}
   }
   function leaveFull() { if (!fsEl()) return; try { const r = (document.exitFullscreen || document.webkitExitFullscreen)?.call(document); r?.catch?.(() => {}); } catch (e) {} }
   addEventListener("pointerup", () => { if (reading() && !document.querySelector(".sheet-back")) goFull(); }, true); /* e.g. opened on launch with no tap yet: the first tap goes full screen */
@@ -1894,7 +1896,7 @@
       const v = a === "line" || a === "margin" ? +d.v : a === "indent" ? d.v === "1" : d.v; el.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === el));
       if (reading()) relayout(() => { settings[a] = v; saveSettings(); }); else { settings[a] = v; saveSettings(); }
     }
-    else if (a === "full") { settings.full = d.v === "1"; saveSettings(); el.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === el)); settings.full ? goFull() : leaveFull(); }
+    else if (a === "full") { settings.full = d.v === "1"; saveSettings(); if (R) R.fsDone = false; el.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === el)); settings.full ? goFull() : leaveFull(); }
     else if (a === "theme") { settings.theme = d.v; saveSettings(); applyTheme(); el.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === el)); }
     else if (a === "quote") { const i = selInfo(); if (!i) return; quoteSheet({ ...i, book: R.meta.id, page: i.kind === "pdf" ? i.page : pageAt(R.meta, i.ch, i.p, i.s), color: settings.lastColor || 1, tags: [], note: "" }); }
     else if (a === "copysel") { try { await navigator.clipboard.writeText(getSelection().toString()); toast("Copied"); } catch (err) { toast("Couldn't copy"); } }
