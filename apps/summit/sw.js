@@ -1,9 +1,9 @@
 // Offline support. Bump VERSION whenever app files change so installed copies update.
-const VERSION = "banks-v1";
+const VERSION = "summit-v1";
 // All apps share one origin and one cache storage: only ever delete this app's own old caches.
-const OWN = "banks-v";
+const OWN = "summit-v";
 // Every file the app needs offline. Add new files here.
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./lib/vault.js", "./data/vault.json", "./data/plan.enc.json", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png"];
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./lib/vault.js", "./data/vault.json", "./data/summit.enc.json", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
