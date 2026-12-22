@@ -48,6 +48,12 @@
   .kr .pct { font-size: 13px; color: var(--muted); }
   .step { width: 32px; height: 32px; border-radius: 50%; color: var(--muted); font-size: 18px; line-height: 1; display: grid; place-items: center; align-self: center; flex: none; }
   .step:hover { color: var(--ink); background: var(--field); }
+  .kr .step { opacity: 0; visibility: hidden; transition: opacity .15s, visibility .15s; } .kr.open .step { opacity: 1; visibility: visible; }
+  .kr .row, .kr .bar { cursor: pointer; }
+  .whyline { display: block; width: 100%; text-align: left; margin-top: 18px; font: italic 400 16px/1.45 var(--serif); color: var(--ink2); }
+  .whyline span { font: 600 11px var(--sans); font-style: normal; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-right: 8px; }
+  .rw { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--hair); } .rw:first-of-type { border-top: 0; padding-top: 0; }
+  .rw .why { font: 400 21px/1.4 var(--serif); margin: 8px 0 6px; }
   .bar { position: relative; height: 4px; background: var(--track); border-radius: 4px; margin-top: 10px; }
   .bar i { position: absolute; inset: 0 auto 0 0; background: var(--ink); border-radius: 4px; transition: width .6s cubic-bezier(.2,.8,.2,1); }
   .bar u { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--muted); opacity: .7; }
@@ -111,7 +117,7 @@
 <script>
 (() => {
   "use strict";
-  const VER = 11;
+  const VER = 13;
   const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const toast = (m, ms = 2200) => { document.querySelectorAll(".toast").forEach(t => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms); };
   const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -129,7 +135,7 @@
   /* ---------- Schema ----------
      State     { v: 3, quarter: Quarter | null, archive: Archived[], used: [starter ids], ui: { theme } }
      Quarter   { id, name, start, end, objectives: Objective[1..3], lever: { week, text, blocker }, pulses: PulseLog[] }
-     Objective { id, title, toward, primary, krs: KeyResult[2..3] }   exactly one is primary; toward = the long-term direction it serves
+     Objective { id, title, why, toward, primary, krs: KeyResult[2..3] }   exactly one is primary; toward = the long-term direction it serves
      KeyResult { id, title, start, target, current, unit }       target < start: lower is better; target = start: a ceiling
      PulseLog  { at, week, lever, done, blocker, plan, values: { krId: current } }   done = the lever happened   one per week, logging again replaces it
      Archived  = Quarter + { closedAt, lesson, results: { krId: "hit" | "partial" | "miss" } }
@@ -210,6 +216,8 @@
     if (qr.lever.week !== wk) qr.lever = { week: wk, text: "", blocker: "", done: false };
     const thisWeek = qr.pulses.find(p => p.week === wk), last = qr.pulses[qr.pulses.length - 1];
     return `<div class="top"><div><span class="qname">${esc(qr.name)}</span> <span class="days">· ${esc(ti.label)}</span></div><button class="menu" data-act="menu" aria-label="Menu">•••</button></div>
+      ${(() => { const ws = byPrimary(qr.objectives).filter(o => (o.why || "").trim()); if (!ws.length) return "";
+        const o = ws[Math.floor(day0(new Date()) / 864e5) % ws.length]; return `<button class="whyline" data-act="remember" aria-label="Remember why">“${esc(o.why)}”</button>`; })()}
       ${ti.ended ? `<p class="note" style="margin-top:12px">The quarter is over. <button class="link" data-act="startreset">Reflect and reset</button></p>` : ""}
       ${(() => { const r = C.starter?.retire || [], hit = qr.objectives.filter(o => r.includes(o.title)); if (!hit.length || hit.length === qr.objectives.length || S.ui.noRetire) return "";
         return `<div class="sec" style="border:0;margin-top:22px;padding:16px 18px;border-radius:14px;background:var(--field)"><p style="margin:0 0 12px;font-size:15px">${esc(C.starter.name.replace(/ Q\d.*$/, ""))} is set up as ${hit.length + 1} objectives. Make it one goal, so the other slots are free for your other goals?</p>
@@ -254,6 +262,7 @@
     return `<div class="sec" data-oi="${oi}"><div class="krhead"><span class="eyebrow">${o.primary ? "The most important objective" : "Objective"}</span>${C.howto ? `<button class="x guide" data-act="how" data-v="objective">Guide</button>` : ""}</div>
       <input class="in ${o.primary ? "big" : ""}" data-d="o.${oi}.title" value="${esc(o.title)}" placeholder="Where you want to be by the end"><p class="hint" data-hint="o.${oi}.title">${esc(hintFor("o", o.title))}</p>
       <input class="tw" data-d="o.${oi}.toward" value="${esc(o.toward || "")}" placeholder="Direction (optional): where this leads" aria-label="Direction">
+      <input class="tw" data-d="o.${oi}.why" value="${esc(o.why || "")}" maxlength="200" placeholder="Why it matters to you (optional)" aria-label="Why it matters">
       <div class="krhead" style="margin-top:28px"><span class="eyebrow">Key results</span>${C.howto ? `<button class="x guide" data-act="how" data-v="kr">Guide</button>` : ""}</div>
       ${o.krs.map((k, ki) => `<div class="krc"><div class="krt"><input class="t" data-d="o.${oi}.k.${ki}.title" value="${esc(k.title)}" placeholder="${ki ? "Another number that proves it" : "A number that proves it, e.g. Paying hotels"}">${o.krs.length > MIN_KR ? `<button class="x" data-act="dremkr" data-v="${oi}.${ki}" aria-label="Remove this key result">×</button>` : ""}</div>
         <div class="krn"><span>from</span><input class="n" inputmode="decimal" data-d="o.${oi}.k.${ki}.start" value="${esc(k.start ?? "")}" aria-label="Start"><span>to</span><input class="n" inputmode="decimal" data-d="o.${oi}.k.${ki}.target" value="${esc(k.target ?? "")}" placeholder="?" aria-label="Target"><input class="u" data-d="o.${oi}.k.${ki}.unit" value="${esc(k.unit)}" placeholder="unit" aria-label="Unit"><span class="kind" data-kind="${oi}.${ki}">${kindOf(k)}</span></div>
@@ -346,6 +355,7 @@
       <button class="mi" data-act="archivelist">Archive<small>${S.archive.length} quarter${S.archive.length === 1 ? "" : "s"}</small></button>
       <button class="mi" data-act="exportmd">Export Markdown</button><button class="mi" data-act="exportjson">Export JSON</button><button class="mi" data-act="import">Import JSON</button>
       ${S.legacy ? `<button class="mi" data-act="exportlegacy">Download the earlier Summit data<small>from before the redesign</small></button>` : ""}
+      ${S.quarter ? `<button class="mi" data-act="remember">Remember why<small>for a hard day</small></button>` : ""}
       <button class="mi" data-act="guide">How Summit works</button>
       <button class="mi" data-act="quickpin">${Vault.hasPin ? "Change or remove the quick PIN" : "Set a quick PIN"}</button><button class="mi" data-act="lock">Lock now</button>
       ${isStandalone() ? "" : `<button class="mi" data-act="install">Install Summit</button>`}
@@ -365,6 +375,18 @@
       ${a.pulses.length ? `<div class="eyebrow" style="margin-top:22px">Weekly pulses · ${a.pulses.length}</div>${pulsesHTML(a.pulses)}` : ""}
       <button class="btn ghost block" data-act="archivelist" style="margin-top:20px">Back</button>`);
   }
+  /* for a hard day: your own reasons, where it leads, what has already moved, and one thing to do */
+  function rememberSheet() {
+    const qr = S.quarter, moved = k => { if (isCeiling(k) || k.current == null) return null; const d = Math.round((+k.current - (+k.start || 0)) * 100) / 100; return d && (d > 0) === (+k.target > +k.start) ? `${esc(k.title)}: ${d > 0 ? "+" : "−"}${valueOf(k, Math.abs(d))}` : null; };
+    sheet(`<div class="eyebrow">On a hard day</div><h2 style="margin-top:6px">Remember why</h2>
+      ${byPrimary(qr.objectives).map(o => { const m = o.krs.map(moved).filter(Boolean);
+        return `<div class="rw"><div class="eyebrow">${esc(o.title)}</div>
+          ${o.why ? `<p class="why">“${esc(o.why)}”</p>` : `<p class="note" style="margin:8px 0">No reason written yet. <button class="link" data-act="editobj" data-v="${esc(o.id)}">Write why it matters</button></p>`}
+          ${o.toward ? `<p class="note" style="margin:0 0 6px">Toward ${esc(o.toward)}</p>` : ""}
+          <p class="note" style="margin:0">${m.length ? `Moved since ${esc(shortRange(qr.start, qr.start).split(" – ")[0])}:<br>${m.join("<br>")}` : "Nothing has moved yet. This week is where it starts."}</p></div>`; }).join("")}
+      ${qr.lever.text ? `<div class="rw"><div class="eyebrow">One thing for today</div><p class="why" style="font-size:19px">${esc(qr.lever.text)}</p></div>` : ""}
+      <button class="btn block" data-act="close" style="margin-top:26px">Back to it</button>`);
+  }
   const guideSheet = () => sheet(`<h2>How Summit works</h2>${(C.guide || []).map(g => `<p style="margin:16px 0 2px;font-weight:600">${esc(g.title)}</p><p style="margin:0;color:var(--ink2)">${esc(g.line)}</p>`).join("")}<button class="btn block" data-act="close" style="margin-top:22px">Got it</button>`);
 
   /* ---------- Export ---------- */
@@ -372,7 +394,7 @@
   function quarterMD(q, archived) {
     const L = [`## ${q.name}`, "", `${longDate(q.start)} to ${longDate(q.end)}`, ""];
     for (const o of byPrimary(q.objectives)) {
-      L.push(`### ${o.title}${o.primary ? " (most important)" : ""}`, ""); if (o.toward) L.push(`*Toward:* ${o.toward}`, "");
+      L.push(`### ${o.title}${o.primary ? " (most important)" : ""}`, ""); if (o.why) L.push(`*Why:* ${o.why}`, ""); if (o.toward) L.push(`*Toward:* ${o.toward}`, "");
       for (const k of o.krs) L.push(`- ${k.title}: ${krLine(k)}${isCeiling(k) ? "" : ` (${Math.round(progress(k) * 100)}%)`}${archived ? `, **${RLABEL[q.results[k.id]]}**` : ""}`);
       L.push("");
     }
@@ -414,12 +436,17 @@
   const cloneQ = q => ({ name: q.name, start: q.start, end: q.end, objectives: q.objectives.map(o => ({ ...o, krs: o.krs.map(k => ({ ...k })) })) });
   const readDraft = () => document.querySelectorAll("[data-d]").forEach(i => setPath(draft, i.dataset.d, i.value));
   const toSetup = () => { closeSheet(); view = "setup"; render(); scrollTo(0, 0); };
+  /* − and + show only on the key result you tap (its number, bar or percentage) */
+  const openKR = el => document.querySelectorAll(".kr.open").forEach(x => { if (x !== el) x.classList.remove("open"); }) || el?.classList.add("open");
+  document.addEventListener("click", e => { const kr = e.target.closest(".kr"); openKR(kr && !e.target.closest('[data-act="editkr"]') ? kr : null); }, true);
+  document.addEventListener("focusin", e => { if (e.target.matches?.("input.num")) openKR(e.target.closest(".kr")); });
   document.addEventListener("click", async e => {
     const el = e.target.closest("[data-act]"); if (!el) return; const a = el.dataset.act, v = el.dataset.v;
     if (a === "close") closeSheet();
     else if (a === "menu") menuSheet();
     else if (a === "theme") { S.ui.theme = v; applyTheme(); save(); menuSheet(); }
     else if (a === "guide") guideSheet();
+    else if (a === "remember") rememberSheet();
     else if (a === "lock") { closeSheet(); await saveNow(); Vault.lock(); }
     else if (a === "quickpin") { closeSheet(); Vault.managePin(); }
     else if (a === "install") showInstall(true);
@@ -460,7 +487,7 @@
     else if (a === "ddates") { readDraft(); draft.showDates = true; render(); }
     else if (a === "cancelsetup") { draft = null; view = "main"; render(); }
     else if (a === "starter") { draft = cloneQ(C.starter.quarter); draft.objectives.forEach(o => { o.id = uid("o"); o.krs.forEach(k => { k.id = uid("k"); }); }); draft.fromStarter = C.starter.id; render(); toast(`${C.starter.name} filled in. Check it, then start.`); }
-    else if (a === "fromlast") { const l = S.archive[S.archive.length - 1]; draft = { ...followingQuarter(l), objectives: l.objectives.map(o => ({ id: uid("o"), title: o.title, toward: o.toward || "", primary: o.primary, krs: o.krs.map(k => ({ id: uid("k"), title: k.title, start: k.current ?? k.start, target: k.target, unit: k.unit, current: k.current ?? k.start })) })) }; render(); }
+    else if (a === "fromlast") { const l = S.archive[S.archive.length - 1]; draft = { ...followingQuarter(l), objectives: l.objectives.map(o => ({ id: uid("o"), title: o.title, toward: o.toward || "", why: o.why || "", primary: o.primary, krs: o.krs.map(k => ({ id: uid("k"), title: k.title, start: k.current ?? k.start, target: k.target, unit: k.unit, current: k.current ?? k.start })) })) }; render(); }
     else if (a === "daddkr") { readDraft(); const o = draft.objectives[+v]; if (o.krs.length < MAX_KR) o.krs.push(blankKR()); render(); }
     else if (a === "dremkr") { readDraft(); const [oi, ki] = v.split(".").map(Number), o = draft.objectives[oi]; if (o.krs.length > MIN_KR) o.krs.splice(ki, 1); render(); }
     else if (a === "daddobj") { readDraft(); if (draft.objectives.length < MAX_OBJ) draft.objectives.push(blankObj(false)); render(); }
@@ -469,7 +496,7 @@
     else if (a === "dprimary") { readDraft(); draft.objectives.forEach((o, i) => { o.primary = i === +v; }); render(); }
     else if (a === "savesetup") {
       readDraft(); const err = validate(draft); if (err) return toast(err);
-      const objectives = draft.objectives.map(o => ({ id: o.id, title: o.title.trim(), toward: String(o.toward || "").trim(), primary: !!o.primary, krs: o.krs.map(k => { const old = S.quarter && findKR(k.id), start = num(k.start), target = num(k.target);
+      const objectives = draft.objectives.map(o => ({ id: o.id, title: o.title.trim(), toward: String(o.toward || "").trim(), why: String(o.why || "").trim(), primary: !!o.primary, krs: o.krs.map(k => { const old = S.quarter && findKR(k.id), start = num(k.start), target = num(k.target);
         return { id: k.id, title: k.title.trim(), start, target, unit: String(k.unit || "").trim(), current: old ? old.current : k.current != null ? num(k.current) : start === target ? null : start }; }) }));
       if (!objectives.some(o => o.primary)) objectives[0].primary = true;
       const editing = !!S.quarter;
@@ -511,7 +538,8 @@
   Vault.unlock().then(() => Vault.load("data/summit.enc.json")).then(async content => {
     C = content; SK = await crypto.subtle.importKey("raw", unb64(content._stateKey), { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
     const stored = await store.get("state"); let old = null; if (stored) { try { old = await unseal(stored); } catch (e) { old = null; } }
-    S = { ...fresh(), ...migrate(old) }; S.ui ||= { theme: "auto" }; if (S.used.includes("*") && C.starter) S.used = [...S.used.filter(x => x !== "*"), C.starter.id]; await saveNow();
+    S = { ...fresh(), ...migrate(old) }; S.ui ||= { theme: "auto" };
+    if (S.legacy && S.quarter && !S.ui.whyBack) { for (const o of S.quarter.objectives) { if (o.why) continue; const L = (S.legacy.objectives || []).find(x => (x.title === o.title || Object.values(x.focus || {}).includes(o.title)) && (x.why || "").trim()); if (L) o.why = L.why.trim(); } S.ui.whyBack = true; } if (S.used.includes("*") && C.starter) S.used = [...S.used.filter(x => x !== "*"), C.starter.id]; await saveNow();
     applyTheme(); render(); setTimeout(() => showInstall(false), 4000);
   }).catch(() => { $("#app").innerHTML = `<p style="margin-top:40vh;text-align:center">Couldn't load Summit. Check your connection and reload.</p>`; });
 })();
