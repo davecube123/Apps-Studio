@@ -104,7 +104,7 @@
 <script>
 (() => {
   "use strict";
-  const VER = 7;
+  const VER = 8;
   const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const toast = (m, ms = 2200) => { document.querySelectorAll(".toast").forEach(t => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms); };
   const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -124,7 +124,7 @@
      Quarter   { id, name, start, end, objectives: Objective[1..3], lever: { week, text, blocker }, pulses: PulseLog[] }
      Objective { id, title, toward, primary, krs: KeyResult[2..3] }   exactly one is primary; toward = the long-term direction it serves
      KeyResult { id, title, start, target, current, unit }       target < start: lower is better; target = start: a ceiling
-     PulseLog  { at, week, lever, done, blocker, values: { krId: current } }   done = the lever happened   one per week, logging again replaces it
+     PulseLog  { at, week, lever, done, blocker, plan, values: { krId: current } }   done = the lever happened   one per week, logging again replaces it
      Archived  = Quarter + { closedAt, lesson, results: { krId: "hit" | "partial" | "miss" } }
      All of it is encrypted on this phone with the key carried by the sealed content file. */
   const MAX_OBJ = 3, MIN_KR = 2, MAX_KR = 3;
@@ -212,7 +212,8 @@
       ${qr.objectives.length < MAX_OBJ ? `<button class="add" data-act="addobj">+ Another objective</button>` : ""}
       <section class="pulse"><div class="eyebrow">Weekly pulse · week of ${esc(nice(wk))}</div>
         <div class="field"><label for="lever">This week's single lever</label><div class="lrow"><input id="lever" class="${qr.lever.done ? "done" : ""}" data-lever="text" maxlength="120" value="${esc(qr.lever.text)}" placeholder="The one action that moves the numbers most" enterkeyhint="next"><button class="tick ${qr.lever.done ? "on" : ""}" data-act="ltick" aria-pressed="${!!qr.lever.done}" aria-label="Lever done">${qr.lever.done ? "✓" : ""}</button></div></div>
-        <div class="field"><label for="blocker">Current blocker (optional)</label><input id="blocker" data-lever="blocker" maxlength="120" value="${esc(qr.lever.blocker)}" placeholder="What's in the way" enterkeyhint="done"></div>
+        <div class="field"><label for="blocker">Current blocker (optional)</label><input id="blocker" data-lever="blocker" maxlength="120" value="${esc(qr.lever.blocker)}" placeholder="What's in the way" enterkeyhint="next"></div>
+        <div class="field" id="planf" ${String(qr.lever.blocker || "").trim() ? "" : "hidden"}><label for="plan">If it shows up, I will…</label><input id="plan" data-lever="plan" maxlength="120" value="${esc(qr.lever.plan || "")}" placeholder="The one thing you'll do the moment it appears" enterkeyhint="done"></div>
         <div class="foot">${qr.pulses.length ? `<button class="past" data-act="pulses">${thisWeek ? `Logged ${esc(nice(thisWeek.at))}` : `Last pulse ${esc(nice(last.at))}`} · ${qr.pulses.length} so far</button>` : `<span>No pulse yet</span>`}
           <button class="btn" data-act="pulse">${thisWeek ? "Log again" : "Log weekly pulse"}</button></div></section>`;
   }
@@ -223,7 +224,7 @@
     if (!prev || k.current == null) return pc; const d = Math.round((+k.current - +prev.values[k.id]) * 100) / 100;
     return d ? `${pc} · ${d > 0 ? "+" : "−"}${valueOf(k, Math.abs(d))}` : pc;
   }
-  const pulsesHTML = ps => ps.map(p => `<div class="res"><span>${p.done === true ? "✓ " : p.done === false && p.lever ? "○ " : ""}${esc(p.lever || "No lever named")}${p.blocker ? `<div class="v">Blocker: ${esc(p.blocker)}</div>` : ""}</span><span class="v">${esc(nice(p.week))}</span></div>`).join("");
+  const pulsesHTML = ps => ps.map(p => `<div class="res"><span>${p.done === true ? "✓ " : p.done === false && p.lever ? "○ " : ""}${esc(p.lever || "No lever named")}${p.blocker ? `<div class="v">Blocker: ${esc(p.blocker)}${p.plan ? `<br>If it shows up: ${esc(p.plan)}` : ""}</div>` : ""}</span><span class="v">${esc(nice(p.week))}</span></div>`).join("");
   const numW = v => `calc(${Math.max(1, String(v ?? "–").length) * 0.56}em + 10px)`;
   function krHTML(k, ti) {
     const p = progress(k), ceil = isCeiling(k), down = +k.target < +k.start;
@@ -351,8 +352,8 @@
       L.push("");
     }
     if (archived && q.lesson) L.push(`**Lesson:** ${q.lesson}`, "");
-    if (!archived && q.lever.text) L.push(`**This week's lever:** ${q.lever.text}${q.lever.blocker ? `  \n**Blocker:** ${q.lever.blocker}` : ""}`, "");
-    if (q.pulses.length) { L.push("### Weekly pulses", ""); for (const p of q.pulses) L.push(`- ${p.done ? "[x]" : "[ ]"} Week of ${p.week}: ${p.lever || "no lever named"}${p.blocker ? ` (blocker: ${p.blocker})` : ""}`); L.push(""); }
+    if (!archived && q.lever.text) L.push(`**This week's lever:** ${q.lever.text}${q.lever.blocker ? `  \n**Blocker:** ${q.lever.blocker}` : ""}${q.lever.plan ? `  \n**If it shows up:** ${q.lever.plan}` : ""}`, "");
+    if (q.pulses.length) { L.push("### Weekly pulses", ""); for (const p of q.pulses) L.push(`- ${p.done ? "[x]" : "[ ]"} Week of ${p.week}: ${p.lever || "no lever named"}${p.blocker ? ` (blocker: ${p.blocker}${p.plan ? `; if it shows up: ${p.plan}` : ""})` : ""}`); L.push(""); }
     return L.join("\n");
   }
   const markdown = () => [`# Summit`, "", `Exported ${longDate(dk())}`, "", ...(S.quarter ? [quarterMD(S.quarter, false)] : []), ...(S.archive.length ? ["# Archive", "", ...[...S.archive].reverse().map(a => quarterMD(a, true))] : [])].join("\n");
@@ -411,7 +412,7 @@
     else if (a === "pulses") { const qr = S.quarter; sheet(`<div class="eyebrow">${esc(qr.name)}</div><h2 style="margin-top:6px">Weekly pulses</h2><p class="lede">Week, lever (✓ done, ○ not), blocker.</p>${pulsesHTML([...qr.pulses].reverse())}<button class="btn ghost block" data-act="close" style="margin-top:20px">Close</button>`); }
     else if (a === "pulse") {
       const qr = S.quarter, wk = dk(monday(new Date())), values = Object.fromEntries(qr.objectives.flatMap(o => o.krs.map(k => [k.id, k.current])));
-      const rec = { at: new Date().toISOString(), week: wk, lever: qr.lever.text.trim(), done: !!qr.lever.done, blocker: qr.lever.blocker.trim(), values };
+      const rec = { at: new Date().toISOString(), week: wk, lever: qr.lever.text.trim(), done: !!qr.lever.done, blocker: qr.lever.blocker.trim(), plan: qr.lever.blocker.trim() ? String(qr.lever.plan || "").trim() : "", values };
       const i = qr.pulses.findIndex(p => p.week === wk); if (i >= 0) qr.pulses[i] = rec; else qr.pulses.push(rec);
       commit(rec.lever ? "Pulse logged" : "Pulse logged. Name a lever next time.");
     }
@@ -450,13 +451,13 @@
   });
   document.addEventListener("input", e => {
     const t = e.target;
-    if (t.dataset.lever && S?.quarter) { S.quarter.lever[t.dataset.lever] = t.value; save(); }
+    if (t.dataset.lever && S?.quarter) { S.quarter.lever[t.dataset.lever] = t.value; save(); if (t.id === "blocker") { const f = $("#planf"); if (f) f.hidden = !t.value.trim(); } }
     else if (t.dataset.d && draft) { setPath(draft, t.dataset.d, t.value); refreshHint(t.dataset.d); }
     else if (t.dataset.reset && resetDraft) resetDraft[t.dataset.reset] = t.value;
   });
   /* the inline number saves when you leave it or press Enter */
   document.addEventListener("change", e => { const t = e.target; if (!t.dataset.cur) return; const v = t.value.trim().replace(/,/g, ""); if (v !== "" && isNaN(+v)) { t.value = findKR(t.dataset.cur)?.current ?? ""; return toast("Numbers only"); } setCurrent(t.dataset.cur, v === "" ? null : +v); });
-  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches?.("input.num, [data-lever]")) { e.preventDefault(); if (e.target.id === "lever") $("#blocker")?.focus(); else e.target.blur(); } });
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches?.("input.num, [data-lever]")) { e.preventDefault(); if (e.target.id === "lever") $("#blocker")?.focus(); else if (e.target.id === "blocker" && e.target.value.trim()) $("#plan")?.focus(); else e.target.blur(); } });
   $("#importfile").addEventListener("change", async e => {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return;
     try { const j = JSON.parse(await f.text()); if (j.app !== "summit" || j.v !== 3 || !Array.isArray(j.archive)) throw 0;
