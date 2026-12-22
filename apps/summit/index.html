@@ -41,7 +41,7 @@
   .obj.primary .kr { margin-top: 30px; }
   .kr .kt { font-size: 15px; line-height: 1.4; color: var(--ink2); }
   .kr .row { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; font-variant-numeric: tabular-nums; }
-  .kr .num { width: 5.4ch; flex: none; font: 500 26px/1.1 var(--serif); padding: 2px 4px; margin-left: -4px; border-radius: 8px; transition: background .15s; }
+  .kr .num { width: 2.6ch; max-width: 9ch; flex: none; margin-right: 2px; font: 500 26px/1.1 var(--serif); padding: 2px 4px; margin-left: -4px; border-radius: 8px; transition: background .15s; }
   .kr .num:hover, .kr .num:focus { background: var(--field); }
   .kr .of { color: var(--muted); font-size: 14.5px; flex: 1; min-width: 0; }
   .kr .pct { font-size: 13px; color: var(--muted); }
@@ -71,12 +71,10 @@
   .krin input { font-size: 15px; padding: 7px 0; border-bottom: 1px solid var(--hair); font-variant-numeric: tabular-nums; } .krin input:focus { border-bottom-color: var(--ink); }
   .krblock { margin-top: 18px; } .krblock .t { font-size: 16px; padding: 7px 0; border-bottom: 1px solid var(--hair); } .krblock .t:focus { border-bottom-color: var(--ink); }
   .krhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .x { font-size: 13px; color: var(--muted); } .x:hover { color: var(--ink); }
-  details.how { margin-top: 10px; font-size: 14px; color: var(--ink2); }
-  details.how summary { list-style: none; cursor: pointer; color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; width: fit-content; }
-  details.how summary::-webkit-details-marker { display: none; } details.how[open] summary { color: var(--ink); }
-  .howbox { margin-top: 10px; padding: 14px 16px; border-radius: 12px; background: var(--field); line-height: 1.5; }
+  .how { font-size: 15px; color: var(--ink2); } .x.guide { text-decoration: underline; text-underline-offset: 3px; margin-right: 12px; }
+  .howbox { margin-top: 12px; line-height: 1.5; }
   .howbox ul { margin: 4px 0 0; padding-left: 18px; } .howbox li { margin: 4px 0; }
-  .howbox .h { font: 600 11px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 14px; } .howbox .h:first-child { margin-top: 0; }
+  .howbox .h { font: 600 11px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 14px; } .howbox .h:first-child { margin-top: 0; } .howbox .h { margin-top: 20px; }
   .howbox .ex { font-family: var(--serif); font-size: 16px; color: var(--ink); } .howbox s { color: var(--muted); }
   .hint { font-size: 13px; color: var(--ink2); margin: 6px 0 0; padding-left: 10px; border-left: 2px solid var(--muted); } .hint:empty { display: none; }
   .res { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--hair); font-size: 15px; }
@@ -89,7 +87,7 @@
   .mi { display: block; width: 100%; text-align: left; padding: 13px 0; border-bottom: 1px solid var(--hair); font-size: 16px; } .mi small { color: var(--muted); font-size: 13px; margin-left: 6px; }
   .seg { display: flex; gap: 6px; margin-top: 8px; } .seg button { flex: 1; padding: 8px; border-radius: 999px; font-size: 14px; color: var(--muted); box-shadow: inset 0 0 0 1px var(--hair); } .seg button.on { background: var(--ink); color: var(--bg); box-shadow: none; }
   @keyframes up { from { transform: translateY(24px); opacity: 0; } } @keyframes fade { from { opacity: 0; } }
-  .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 24px); z-index: 90; background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; max-width: 90vw; text-align: center; }
+  .toast { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 16px); z-index: 90; background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; max-width: 90vw; text-align: center; }
   .isteps { padding-left: 20px; margin: 6px 0 4px; } .isteps li { margin: 6px 0; font-size: 15px; } .ic2 { width: 18px; height: 18px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .dots3 { font-weight: 700; letter-spacing: 1px; }
   .ver { text-align: center; font-size: 12px; color: var(--muted); margin-top: 22px; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
@@ -102,7 +100,7 @@
 <script>
 (() => {
   "use strict";
-  const VER = 5;
+  const VER = 6;
   const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const toast = (m, ms = 2200) => { document.querySelectorAll(".toast").forEach(t => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms); };
   const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -205,7 +203,7 @@
       ${byPrimary(qr.objectives).map(o => `<section class="obj ${o.primary ? "primary" : ""}">
         <div class="eyebrow">${o.primary ? "The objective" : "Also"}</div>
         <button class="title" data-act="editobj" data-v="${esc(o.id)}">${esc(o.title)}</button>
-        <button class="toward" data-act="editobj" data-v="${esc(o.id)}">${o.toward ? `<b>Toward</b> ${esc(o.toward)}` : `+ Direction: where this leads`}</button>
+        ${o.toward ? `<button class="toward" data-act="editobj" data-v="${esc(o.id)}"><b>Toward</b> ${esc(o.toward)}</button>` : ""}
         ${o.krs.map(k => krHTML(k, ti)).join("")}</section>`).join("")}
       ${qr.objectives.length < MAX_OBJ ? `<button class="add" data-act="addobj">+ Another objective</button>` : ""}
       <section class="pulse"><div class="eyebrow">Weekly pulse · week of ${esc(nice(wk))}</div>
@@ -214,10 +212,11 @@
         <div class="foot"><span>${thisWeek ? `Logged ${esc(nice(thisWeek.at))}` : last ? `Last pulse ${esc(nice(last.at))}` : "No pulse yet"}</span>
           <button class="btn" data-act="pulse">${thisWeek ? "Log again" : "Log weekly pulse"}</button></div></section>`;
   }
+  const numW = v => `calc(${Math.max(1, String(v ?? "–").length) * 0.56}em + 10px)`;
   function krHTML(k, ti) {
     const p = progress(k), ceil = isCeiling(k), down = +k.target < +k.start;
     return `<div class="kr" data-kr="${esc(k.id)}"><div class="kt">${esc(k.title)}</div>
-      <div class="row"><input class="num" inputmode="decimal" enterkeyhint="done" data-cur="${esc(k.id)}" value="${k.current == null ? "" : esc(k.current)}" placeholder="–" aria-label="Now: ${esc(k.title)}">
+      <div class="row"><input class="num" style="width:${numW(k.current)}" inputmode="decimal" enterkeyhint="done" data-cur="${esc(k.id)}" value="${k.current == null ? "" : esc(k.current)}" placeholder="–" aria-label="Now: ${esc(k.title)}">
         <span class="of">${ceil ? `at most ${esc(valueOf(k, k.target) + unitOf(k))}` : `/ ${esc(valueOf(k, k.target) + unitOf(k))}${down ? ` · from ${esc(valueOf(k, k.start))}` : ""}`}</span>
         <span class="pct">${Math.round(p * 100)}%</span>
         <button class="step" data-act="step" data-v="${esc(k.id)}" data-d="-1" aria-label="One less">−</button><button class="step" data-act="step" data-v="${esc(k.id)}" data-d="1" aria-label="One more">+</button></div>
@@ -234,31 +233,31 @@
       ${editing ? "" : `<h1>What matters most this quarter?</h1><p class="lede">Up to three objectives, one of them the most important. Two or three key results each: numbers that prove it.</p>`}
       ${!editing && (starter || lastQ) ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${starter ? `<button class="btn ghost" data-act="starter">Load ${esc(starter.name)}</button>` : ""}${lastQ ? `<button class="btn ghost" data-act="fromlast">Carry on from ${esc(lastQ.name)}</button>` : ""}</div>` : ""}
       <div class="sec"><div class="eyebrow">Quarter</div><input class="in" data-d="name" value="${esc(draft.name)}" aria-label="Quarter name">
-        <div class="krin" style="grid-template-columns:1fr 1fr"><input type="date" data-d="start" value="${esc(draft.start)}" aria-label="Starts"><input type="date" data-d="end" value="${esc(draft.end)}" aria-label="Ends"></div></div>
+        ${draft.showDates ? `<div class="krin" style="grid-template-columns:1fr 1fr"><input type="date" data-d="start" value="${esc(draft.start)}" aria-label="Starts"><input type="date" data-d="end" value="${esc(draft.end)}" aria-label="Ends"></div>`
+          : `<p class="note" style="margin:8px 0 0">${esc(shortRange(draft.start, draft.end))} · <button class="x" data-act="ddates" style="text-decoration:underline;text-underline-offset:3px">Change dates</button></p>`}</div>
       ${draft.objectives.map((o, oi) => `<div class="sec" data-oi="${oi}"><div class="krhead"><span class="eyebrow">${o.primary ? "The most important objective" : "Objective"}</span>
-          <span>${o.primary ? "" : `<button class="x" data-act="dprimary" data-v="${oi}">Make it the most important</button>`}${draft.objectives.length > 1 ? `<button class="x" data-act="dremobj" data-v="${oi}" style="margin-left:12px">Remove</button>` : ""}</span></div>
+          <span>${oi === 0 && C.howto ? `<button class="x guide" data-act="how" data-v="objective">Guide</button>` : ""}${o.primary ? "" : `<button class="x" data-act="dprimary" data-v="${oi}">Make most important</button>`}${draft.objectives.length > 1 ? `<button class="x" data-act="dremobj" data-v="${oi}" style="margin-left:12px">Remove</button>` : ""}</span></div>
         <input class="in ${o.primary ? "big" : ""}" data-d="o.${oi}.title" value="${esc(o.title)}" placeholder="Where you want to be by the end"><p class="hint" data-hint="o.${oi}.title">${esc(hintFor("o", o.title))}</p>
-        ${oi === 0 ? howHTML("objective") : ""}
-        <input class="tw" data-d="o.${oi}.toward" value="${esc(o.toward || "")}" placeholder="Direction (optional): where this leads" aria-label="Direction">${oi === 0 ? howHTML("direction") : ""}
-        ${oi === 0 ? `<div style="margin-top:14px">${howHTML("kr")}</div>` : ""}
-        ${o.krs.map((k, ki) => `<div class="krblock"><div class="krhead"><span class="note">Key result ${ki + 1}</span>${o.krs.length > MIN_KR ? `<button class="x" data-act="dremkr" data-v="${oi}.${ki}">Remove</button>` : ""}</div>
+        <input class="tw" data-d="o.${oi}.toward" value="${esc(o.toward || "")}" placeholder="Direction (optional): where this leads" aria-label="Direction">
+        ${o.krs.map((k, ki) => `<div class="krblock"><div class="krhead"><span class="note">Key result ${ki + 1}</span>${oi === 0 && ki === 0 && C.howto ? `<button class="x guide" data-act="how" data-v="kr">Guide</button>` : ""}${o.krs.length > MIN_KR ? `<button class="x" data-act="dremkr" data-v="${oi}.${ki}">Remove</button>` : ""}</div>
           <input class="t" data-d="o.${oi}.k.${ki}.title" value="${esc(k.title)}" placeholder="A number that proves it, e.g. Paying hotels">
           <div class="krin"><input inputmode="decimal" data-d="o.${oi}.k.${ki}.start" value="${esc(k.start ?? "")}" placeholder="Start" aria-label="Start number"><input inputmode="decimal" data-d="o.${oi}.k.${ki}.target" value="${esc(k.target ?? "")}" placeholder="Target" aria-label="Target number"><input data-d="o.${oi}.k.${ki}.unit" value="${esc(k.unit)}" placeholder="Unit" aria-label="Unit"></div><p class="hint" data-hint="o.${oi}.k.${ki}">${esc(hintFor("k", k))}</p></div>`).join("")}
         ${o.krs.length < MAX_KR ? `<button class="add" data-act="daddkr" data-v="${oi}" style="margin-top:16px">+ Key result</button>` : `<p class="note" style="margin-top:14px">Three key results is the limit.</p>`}</div>`).join("")}
       ${draft.objectives.length < MAX_OBJ ? `<button class="add" data-act="daddobj">+ Another objective</button>` : ""}
-      <p class="note" style="margin-top:30px">A target below the start means lower is better. A target equal to the start is a ceiling to stay at or under.</p>
-      <button class="btn block" data-act="savesetup" style="margin-top:14px">${editing ? "Save" : "Start the quarter"}</button>
+      <button class="btn block" data-act="savesetup" style="margin-top:40px">${editing ? "Save" : "Start the quarter"}</button>
       ${editing ? `<button class="add" data-act="startreset" style="margin:26px auto 0">End the quarter now</button>` : ""}`;
   }
   /* the written guide, from the sealed content */
+  const shortRange = (a, b) => { const o = { day: "numeric", month: "short" }; return `${parseDay(a).toLocaleDateString("en-GB", o)} – ${parseDay(b).toLocaleDateString("en-GB", { ...o, year: "numeric" })}`; };
+  const howSheet = kind => sheet(`${howHTML(kind)}${kind === "objective" ? howHTML("direction") : ""}<button class="btn block" data-act="close" style="margin-top:22px">Got it</button>`);
   function howHTML(kind) {
     const h = C.howto?.[kind]; if (!h) return "";
     const li = xs => `<ul>${xs.map(x => `<li>${esc(x.line)}</li>`).join("")}</ul>`;
-    return `<details class="how"><summary>${esc(h.title)}, with examples</summary><div class="howbox">
+    return `<div class="how"><h2 style="margin-top:${kind === "direction" ? 26 : 0}px">${esc(h.title)}</h2><div class="howbox">
       <div class="h">Guidelines</div>${li(h.rules)}
       ${h.good ? `<div class="h">Examples</div><ul>${h.good.map(x => `<li class="ex">${esc(x.line)}</li>`).join("")}</ul>` : ""}
       ${h.example ? `<div class="h">Example</div><p class="ex" style="margin:4px 0 2px">${esc(h.example.objective)}</p>${li(h.example.krs)}` : ""}
-      ${h.fix ? `<div class="h">Make it stronger</div><ul>${h.fix.map(x => `<li><s>${esc(x.weak)}</s> → <span class="ex">${esc(x.line)}</span></li>`).join("")}</ul>` : ""}</div></details>`;
+      ${h.fix ? `<div class="h">Make it stronger</div><ul>${h.fix.map(x => `<li><s>${esc(x.weak)}</s> → <span class="ex">${esc(x.line)}</span></li>`).join("")}</ul>` : ""}</div></div>`;
   }
   /* gentle hints while writing; they never block saving */
   const TASKY = /^(launch|build|create|make|write|do|start|finish|complete|call|post|send|go|attend|hire|set up|setup|try|plan|work on|research|learn|read|update|design|organi[sz]e|fix|meet|contact)\b/i;
@@ -270,6 +269,8 @@
     const t = String(x.title || "").trim(); if (!t) return "";
     if (TASKY.test(t)) return "This sounds like a task. What number changes when it's done? Measure that.";
     if (num(x.target) != null && num(x.start) != null && !String(x.unit || "").trim() && num(x.target) !== num(x.start)) return "Add a unit (hotels, kg, ₱, guests) so the number reads clearly.";
+    if (num(x.target) != null && num(x.start) != null && num(x.target) < num(x.start)) return "Lower is better: progress counts down from the start.";
+    if (num(x.target) != null && num(x.start) != null && num(x.target) === num(x.start)) return "A ceiling: stay at or under this number.";
     return "";
   }
   function refreshHint(path) {
@@ -369,7 +370,7 @@
     const k = findKR(id); if (!k) return; k.current = v; save();
     const el = document.querySelector(`[data-kr="${CSS.escape(id)}"]`); if (!el) return; const p = progress(k), pc = Math.round(p * 100);
     el.querySelector(".bar i").style.width = p * 100 + "%"; el.querySelector(".pct").textContent = pc + "%"; el.querySelector(".bar").setAttribute("aria-label", pc + " percent");
-    const n = el.querySelector(".num"); if (document.activeElement !== n) n.value = v == null ? "" : v; n.classList.remove("bump"); void n.offsetWidth; n.classList.add("bump");
+    const n = el.querySelector(".num"); if (document.activeElement !== n) n.value = v == null ? "" : v; n.style.width = numW(v); n.classList.remove("bump"); void n.offsetWidth; n.classList.add("bump");
   }
   function setPath(obj, path, val) { const ks = path.split("."); let o = obj; for (let i = 0; i < ks.length - 1; i++) o = o[ks[i] === "o" ? "objectives" : ks[i] === "k" ? "krs" : ks[i]]; o[ks[ks.length - 1]] = val; }
   const cloneQ = q => ({ name: q.name, start: q.start, end: q.end, objectives: q.objectives.map(o => ({ ...o, krs: o.krs.map(k => ({ ...k })) })) });
@@ -405,6 +406,8 @@
       const i = a === "editobj" ? draft.objectives.findIndex(o => o.id === v) : a === "addobj" ? draft.objectives.length - 1 : -1;
       if (i >= 0) { const inp = document.querySelector(`[data-d="o.${i}.title"]`); inp?.scrollIntoView({ block: "center" }); if (a === "addobj") inp?.focus(); }
     }
+    else if (a === "how") howSheet(v);
+    else if (a === "ddates") { readDraft(); draft.showDates = true; render(); }
     else if (a === "cancelsetup") { draft = null; view = "main"; render(); }
     else if (a === "starter") { draft = cloneQ(C.starter.quarter); draft.objectives.forEach(o => { o.id = uid("o"); o.krs.forEach(k => { k.id = uid("k"); }); }); draft.fromStarter = C.starter.id; render(); toast(`${C.starter.name} filled in. Check it, then start.`); }
     else if (a === "fromlast") { const l = S.archive[S.archive.length - 1]; draft = { ...followingQuarter(l), objectives: l.objectives.map(o => ({ id: uid("o"), title: o.title, toward: o.toward || "", primary: o.primary, krs: o.krs.map(k => ({ id: uid("k"), title: k.title, start: k.current ?? k.start, target: k.target, unit: k.unit, current: k.current ?? k.start })) })) }; render(); }
