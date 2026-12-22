@@ -59,6 +59,10 @@
   .field input { font: 400 18px/1.4 var(--serif); padding: 6px 0; border-bottom: 1px solid var(--hair); } .field input:focus { border-bottom-color: var(--ink); }
   .btn { display: inline-flex; align-items: center; justify-content: center; padding: 12px 20px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 600; font-size: 15px; transition: transform .12s; }
   .btn:active { transform: scale(.97); } .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--hair); } .btn.block { width: 100%; }
+  .tick { width: 26px; height: 26px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--muted); display: grid; place-items: center; color: var(--bg); font-size: 14px; transition: background .15s, box-shadow .15s; }
+  .tick.on { background: var(--ink); box-shadow: none; } .tick:active { transform: scale(.92); }
+  .lrow { display: flex; align-items: center; gap: 12px; } .lrow input.done { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+  .foot .past { font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
   .pulse .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; } .pulse .foot span { font-size: 13px; color: var(--muted); }
   .note { font-size: 13px; color: var(--muted); }
   .link { text-decoration: underline; text-underline-offset: 3px; color: var(--ink); font-size: 13px; }
@@ -100,7 +104,7 @@
 <script>
 (() => {
   "use strict";
-  const VER = 6;
+  const VER = 8;
   const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const toast = (m, ms = 2200) => { document.querySelectorAll(".toast").forEach(t => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms); };
   const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -120,7 +124,7 @@
      Quarter   { id, name, start, end, objectives: Objective[1..3], lever: { week, text, blocker }, pulses: PulseLog[] }
      Objective { id, title, toward, primary, krs: KeyResult[2..3] }   exactly one is primary; toward = the long-term direction it serves
      KeyResult { id, title, start, target, current, unit }       target < start: lower is better; target = start: a ceiling
-     PulseLog  { at, week, lever, blocker, values: { krId: current } }   one per week, logging again replaces it
+     PulseLog  { at, week, lever, done, blocker, plan, values: { krId: current } }   done = the lever happened   one per week, logging again replaces it
      Archived  = Quarter + { closedAt, lesson, results: { krId: "hit" | "partial" | "miss" } }
      All of it is encrypted on this phone with the key carried by the sealed content file. */
   const MAX_OBJ = 3, MIN_KR = 2, MAX_KR = 3;
@@ -196,7 +200,7 @@
   /* Weekly Pulse: the main canvas */
   function viewMain() {
     const qr = S.quarter, ti = timeInfo(qr), wk = dk(monday(new Date()));
-    if (qr.lever.week !== wk) qr.lever = { week: wk, text: "", blocker: "" };
+    if (qr.lever.week !== wk) qr.lever = { week: wk, text: "", blocker: "", done: false };
     const thisWeek = qr.pulses.find(p => p.week === wk), last = qr.pulses[qr.pulses.length - 1];
     return `<div class="top"><div><span class="qname">${esc(qr.name)}</span> <span class="days">· ${esc(ti.label)}</span></div><button class="menu" data-act="menu" aria-label="Menu">•••</button></div>
       ${ti.ended ? `<p class="note" style="margin-top:12px">The quarter is over. <button class="link" data-act="startreset">Reflect and reset</button></p>` : ""}
@@ -207,18 +211,27 @@
         ${o.krs.map(k => krHTML(k, ti)).join("")}</section>`).join("")}
       ${qr.objectives.length < MAX_OBJ ? `<button class="add" data-act="addobj">+ Another objective</button>` : ""}
       <section class="pulse"><div class="eyebrow">Weekly pulse · week of ${esc(nice(wk))}</div>
-        <div class="field"><label for="lever">This week's single lever</label><input id="lever" data-lever="text" maxlength="120" value="${esc(qr.lever.text)}" placeholder="The one action that moves the numbers most" enterkeyhint="next"></div>
-        <div class="field"><label for="blocker">Current blocker (optional)</label><input id="blocker" data-lever="blocker" maxlength="120" value="${esc(qr.lever.blocker)}" placeholder="What's in the way" enterkeyhint="done"></div>
-        <div class="foot"><span>${thisWeek ? `Logged ${esc(nice(thisWeek.at))}` : last ? `Last pulse ${esc(nice(last.at))}` : "No pulse yet"}</span>
+        <div class="field"><label for="lever">This week's single lever</label><div class="lrow"><input id="lever" class="${qr.lever.done ? "done" : ""}" data-lever="text" maxlength="120" value="${esc(qr.lever.text)}" placeholder="The one action that moves the numbers most" enterkeyhint="next"><button class="tick ${qr.lever.done ? "on" : ""}" data-act="ltick" aria-pressed="${!!qr.lever.done}" aria-label="Lever done">${qr.lever.done ? "✓" : ""}</button></div></div>
+        <div class="field"><label for="blocker">Current blocker (optional)</label><input id="blocker" data-lever="blocker" maxlength="120" value="${esc(qr.lever.blocker)}" placeholder="What's in the way" enterkeyhint="next"></div>
+        <div class="field" id="planf" ${String(qr.lever.blocker || "").trim() ? "" : "hidden"}><label for="plan">If it shows up, I will…</label><input id="plan" data-lever="plan" maxlength="120" value="${esc(qr.lever.plan || "")}" placeholder="The one thing you'll do the moment it appears" enterkeyhint="done"></div>
+        <div class="foot">${qr.pulses.length ? `<button class="past" data-act="pulses">${thisWeek ? `Logged ${esc(nice(thisWeek.at))}` : `Last pulse ${esc(nice(last.at))}`} · ${qr.pulses.length} so far</button>` : `<span>No pulse yet</span>`}
           <button class="btn" data-act="pulse">${thisWeek ? "Log again" : "Log weekly pulse"}</button></div></section>`;
   }
+  /* what moved since the last pulse of an earlier week */
+  function pctText(k) {
+    const pc = Math.round(progress(k) * 100) + "%", qr = S.quarter, wk = dk(monday(new Date()));
+    const prev = qr && [...qr.pulses].reverse().find(p => p.week < wk && p.values?.[k.id] != null);
+    if (!prev || k.current == null) return pc; const d = Math.round((+k.current - +prev.values[k.id]) * 100) / 100;
+    return d ? `${pc} · ${d > 0 ? "+" : "−"}${valueOf(k, Math.abs(d))}` : pc;
+  }
+  const pulsesHTML = ps => ps.map(p => `<div class="res"><span>${p.done === true ? "✓ " : p.done === false && p.lever ? "○ " : ""}${esc(p.lever || "No lever named")}${p.blocker ? `<div class="v">Blocker: ${esc(p.blocker)}${p.plan ? `<br>If it shows up: ${esc(p.plan)}` : ""}</div>` : ""}</span><span class="v">${esc(nice(p.week))}</span></div>`).join("");
   const numW = v => `calc(${Math.max(1, String(v ?? "–").length) * 0.56}em + 10px)`;
   function krHTML(k, ti) {
     const p = progress(k), ceil = isCeiling(k), down = +k.target < +k.start;
     return `<div class="kr" data-kr="${esc(k.id)}"><div class="kt">${esc(k.title)}</div>
       <div class="row"><input class="num" style="width:${numW(k.current)}" inputmode="decimal" enterkeyhint="done" data-cur="${esc(k.id)}" value="${k.current == null ? "" : esc(k.current)}" placeholder="–" aria-label="Now: ${esc(k.title)}">
         <span class="of">${ceil ? `at most ${esc(valueOf(k, k.target) + unitOf(k))}` : `/ ${esc(valueOf(k, k.target) + unitOf(k))}${down ? ` · from ${esc(valueOf(k, k.start))}` : ""}`}</span>
-        <span class="pct">${Math.round(p * 100)}%</span>
+        <span class="pct">${esc(pctText(k))}</span>
         <button class="step" data-act="step" data-v="${esc(k.id)}" data-d="-1" aria-label="One less">−</button><button class="step" data-act="step" data-v="${esc(k.id)}" data-d="1" aria-label="One more">+</button></div>
       <div class="bar" role="img" aria-label="${Math.round(p * 100)} percent"><i style="width:${p * 100}%"></i>${!ceil && !ti.ended && !ti.before ? `<u style="left:${ti.pace * 100}%" title="Even pace through the quarter"></u>` : ""}</div></div>`;
   }
@@ -324,7 +337,7 @@
     sheet(`<div class="eyebrow">${esc(longDate(a.start))} to ${esc(longDate(a.end))}</div><h2 style="margin-top:6px">${esc(a.name)}</h2>
       ${byPrimary(a.objectives).map(o => `<p style="font:400 19px/1.3 var(--serif);margin:18px 0 2px">${esc(o.title)}</p>${o.toward ? `<p class="note" style="margin:0">Toward ${esc(o.toward)}</p>` : ""}${o.krs.map(k => `<div class="res"><span>${esc(k.title)}<div class="v">${esc(krLine(k))}</div></span><b class="tag ${a.results[k.id]}">${RLABEL[a.results[k.id]]}</b></div>`).join("")}`).join("")}
       ${a.lesson ? `<div class="eyebrow" style="margin-top:22px">Lesson</div><p style="font:400 18px/1.4 var(--serif);margin:6px 0 0">${esc(a.lesson)}</p>` : ""}
-      ${a.pulses.length ? `<div class="eyebrow" style="margin-top:22px">Weekly pulses · ${a.pulses.length}</div>${a.pulses.map(p => `<div class="res"><span>${esc(p.lever || "No lever named")}${p.blocker ? `<div class="v">Blocker: ${esc(p.blocker)}</div>` : ""}</span><span class="v">${esc(nice(p.at))}</span></div>`).join("")}` : ""}
+      ${a.pulses.length ? `<div class="eyebrow" style="margin-top:22px">Weekly pulses · ${a.pulses.length}</div>${pulsesHTML(a.pulses)}` : ""}
       <button class="btn ghost block" data-act="archivelist" style="margin-top:20px">Back</button>`);
   }
   const guideSheet = () => sheet(`<h2>How Summit works</h2>${(C.guide || []).map(g => `<p style="margin:16px 0 2px;font-weight:600">${esc(g.title)}</p><p style="margin:0;color:var(--ink2)">${esc(g.line)}</p>`).join("")}<button class="btn block" data-act="close" style="margin-top:22px">Got it</button>`);
@@ -339,8 +352,8 @@
       L.push("");
     }
     if (archived && q.lesson) L.push(`**Lesson:** ${q.lesson}`, "");
-    if (!archived && q.lever.text) L.push(`**This week's lever:** ${q.lever.text}${q.lever.blocker ? `  \n**Blocker:** ${q.lever.blocker}` : ""}`, "");
-    if (q.pulses.length) { L.push("### Weekly pulses", ""); for (const p of q.pulses) L.push(`- ${dk(new Date(p.at))}: ${p.lever || "no lever named"}${p.blocker ? ` (blocker: ${p.blocker})` : ""}`); L.push(""); }
+    if (!archived && q.lever.text) L.push(`**This week's lever:** ${q.lever.text}${q.lever.blocker ? `  \n**Blocker:** ${q.lever.blocker}` : ""}${q.lever.plan ? `  \n**If it shows up:** ${q.lever.plan}` : ""}`, "");
+    if (q.pulses.length) { L.push("### Weekly pulses", ""); for (const p of q.pulses) L.push(`- ${p.done ? "[x]" : "[ ]"} Week of ${p.week}: ${p.lever || "no lever named"}${p.blocker ? ` (blocker: ${p.blocker}${p.plan ? `; if it shows up: ${p.plan}` : ""})` : ""}`); L.push(""); }
     return L.join("\n");
   }
   const markdown = () => [`# Summit`, "", `Exported ${longDate(dk())}`, "", ...(S.quarter ? [quarterMD(S.quarter, false)] : []), ...(S.archive.length ? ["# Archive", "", ...[...S.archive].reverse().map(a => quarterMD(a, true))] : [])].join("\n");
@@ -369,7 +382,7 @@
   function setCurrent(id, v) {
     const k = findKR(id); if (!k) return; k.current = v; save();
     const el = document.querySelector(`[data-kr="${CSS.escape(id)}"]`); if (!el) return; const p = progress(k), pc = Math.round(p * 100);
-    el.querySelector(".bar i").style.width = p * 100 + "%"; el.querySelector(".pct").textContent = pc + "%"; el.querySelector(".bar").setAttribute("aria-label", pc + " percent");
+    el.querySelector(".bar i").style.width = p * 100 + "%"; el.querySelector(".pct").textContent = pctText(k); el.querySelector(".bar").setAttribute("aria-label", pc + " percent");
     const n = el.querySelector(".num"); if (document.activeElement !== n) n.value = v == null ? "" : v; n.style.width = numW(v); n.classList.remove("bump"); void n.offsetWidth; n.classList.add("bump");
   }
   function setPath(obj, path, val) { const ks = path.split("."); let o = obj; for (let i = 0; i < ks.length - 1; i++) o = o[ks[i] === "o" ? "objectives" : ks[i] === "k" ? "krs" : ks[i]]; o[ks[ks.length - 1]] = val; }
@@ -395,9 +408,11 @@
     else if (a === "archivelist") archiveList();
     else if (a === "archiveview") archiveView(v);
     else if (a === "step") { const k = findKR(v); if (!k) return; const base = k.current ?? (isCeiling(k) ? 0 : +k.start || 0); setCurrent(v, Math.round((base + +el.dataset.d) * 1000) / 1000); }
+    else if (a === "ltick") { const L2 = S.quarter.lever; L2.done = !L2.done; const pw = S.quarter.pulses.find(x => x.week === L2.week); if (pw) pw.done = L2.done; commit(L2.done ? "Lever done" : ""); }
+    else if (a === "pulses") { const qr = S.quarter; sheet(`<div class="eyebrow">${esc(qr.name)}</div><h2 style="margin-top:6px">Weekly pulses</h2><p class="lede">Week, lever (✓ done, ○ not), blocker.</p>${pulsesHTML([...qr.pulses].reverse())}<button class="btn ghost block" data-act="close" style="margin-top:20px">Close</button>`); }
     else if (a === "pulse") {
       const qr = S.quarter, wk = dk(monday(new Date())), values = Object.fromEntries(qr.objectives.flatMap(o => o.krs.map(k => [k.id, k.current])));
-      const rec = { at: new Date().toISOString(), week: wk, lever: qr.lever.text.trim(), blocker: qr.lever.blocker.trim(), values };
+      const rec = { at: new Date().toISOString(), week: wk, lever: qr.lever.text.trim(), done: !!qr.lever.done, blocker: qr.lever.blocker.trim(), plan: qr.lever.blocker.trim() ? String(qr.lever.plan || "").trim() : "", values };
       const i = qr.pulses.findIndex(p => p.week === wk); if (i >= 0) qr.pulses[i] = rec; else qr.pulses.push(rec);
       commit(rec.lever ? "Pulse logged" : "Pulse logged. Name a lever next time.");
     }
@@ -436,13 +451,13 @@
   });
   document.addEventListener("input", e => {
     const t = e.target;
-    if (t.dataset.lever && S?.quarter) { S.quarter.lever[t.dataset.lever] = t.value; save(); }
+    if (t.dataset.lever && S?.quarter) { S.quarter.lever[t.dataset.lever] = t.value; save(); if (t.id === "blocker") { const f = $("#planf"); if (f) f.hidden = !t.value.trim(); } }
     else if (t.dataset.d && draft) { setPath(draft, t.dataset.d, t.value); refreshHint(t.dataset.d); }
     else if (t.dataset.reset && resetDraft) resetDraft[t.dataset.reset] = t.value;
   });
   /* the inline number saves when you leave it or press Enter */
   document.addEventListener("change", e => { const t = e.target; if (!t.dataset.cur) return; const v = t.value.trim().replace(/,/g, ""); if (v !== "" && isNaN(+v)) { t.value = findKR(t.dataset.cur)?.current ?? ""; return toast("Numbers only"); } setCurrent(t.dataset.cur, v === "" ? null : +v); });
-  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches?.("input.num, [data-lever]")) { e.preventDefault(); if (e.target.id === "lever") $("#blocker")?.focus(); else e.target.blur(); } });
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches?.("input.num, [data-lever]")) { e.preventDefault(); if (e.target.id === "lever") $("#blocker")?.focus(); else if (e.target.id === "blocker" && e.target.value.trim()) $("#plan")?.focus(); else e.target.blur(); } });
   $("#importfile").addEventListener("change", async e => {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return;
     try { const j = JSON.parse(await f.text()); if (j.app !== "summit" || j.v !== 3 || !Array.isArray(j.archive)) throw 0;
