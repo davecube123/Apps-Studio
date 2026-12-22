@@ -33,6 +33,9 @@
   .obj { margin-top: 44px; }
   .obj .title { display: block; width: 100%; text-align: left; font: 400 21px/1.3 var(--serif); letter-spacing: -.005em; margin: 6px 0 0; }
   .obj.primary .title { font-size: 34px; line-height: 1.15; letter-spacing: -.015em; }
+  .toward { display: block; width: 100%; text-align: left; margin-top: 8px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+  .toward b { font-weight: 600; letter-spacing: .02em; color: var(--ink2); }
+  .tw { font-size: 15px; padding: 7px 0; border-bottom: 1px solid var(--hair); margin-top: 4px; } .tw:focus { border-bottom-color: var(--ink); }
   .obj + .obj { padding-top: 36px; border-top: 1px solid var(--hair); }
   .kr { margin-top: 26px; }
   .obj.primary .kr { margin-top: 30px; }
@@ -91,7 +94,7 @@
 <script>
 (() => {
   "use strict";
-  const VER = 3;
+  const VER = 4;
   const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const toast = (m, ms = 2200) => { document.querySelectorAll(".toast").forEach(t => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms); };
   const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -109,7 +112,7 @@
   /* ---------- Schema ----------
      State     { v: 3, quarter: Quarter | null, archive: Archived[], used: [starter ids], ui: { theme } }
      Quarter   { id, name, start, end, objectives: Objective[1..3], lever: { week, text, blocker }, pulses: PulseLog[] }
-     Objective { id, title, primary, krs: KeyResult[2..3] }      exactly one objective is primary
+     Objective { id, title, toward, primary, krs: KeyResult[2..3] }   exactly one is primary; toward = the long-term direction it serves
      KeyResult { id, title, start, target, current, unit }       target < start: lower is better; target = start: a ceiling
      PulseLog  { at, week, lever, blocker, values: { krId: current } }   one per week, logging again replaces it
      Archived  = Quarter + { closedAt, lesson, results: { krId: "hit" | "partial" | "miss" } }
@@ -194,6 +197,7 @@
       ${byPrimary(qr.objectives).map(o => `<section class="obj ${o.primary ? "primary" : ""}">
         <div class="eyebrow">${o.primary ? "The objective" : "Also"}</div>
         <button class="title" data-act="editobj" data-v="${esc(o.id)}">${esc(o.title)}</button>
+        <button class="toward" data-act="editobj" data-v="${esc(o.id)}">${o.toward ? `<b>Toward</b> ${esc(o.toward)}` : `+ Direction: where this leads`}</button>
         ${o.krs.map(k => krHTML(k, ti)).join("")}</section>`).join("")}
       ${qr.objectives.length < MAX_OBJ ? `<button class="add" data-act="addobj">+ Another objective</button>` : ""}
       <section class="pulse"><div class="eyebrow">Weekly pulse · week of ${esc(nice(wk))}</div>
@@ -226,6 +230,7 @@
       ${draft.objectives.map((o, oi) => `<div class="sec" data-oi="${oi}"><div class="krhead"><span class="eyebrow">${o.primary ? "The most important objective" : "Objective"}</span>
           <span>${o.primary ? "" : `<button class="x" data-act="dprimary" data-v="${oi}">Make it the most important</button>`}${draft.objectives.length > 1 ? `<button class="x" data-act="dremobj" data-v="${oi}" style="margin-left:12px">Remove</button>` : ""}</span></div>
         <input class="in ${o.primary ? "big" : ""}" data-d="o.${oi}.title" value="${esc(o.title)}" placeholder="Where you want to be by the end">
+        <input class="tw" data-d="o.${oi}.toward" value="${esc(o.toward || "")}" placeholder="Direction (optional): where this leads, beyond the quarter" aria-label="Direction">
         ${o.krs.map((k, ki) => `<div class="krblock"><div class="krhead"><span class="note">Key result ${ki + 1}</span>${o.krs.length > MIN_KR ? `<button class="x" data-act="dremkr" data-v="${oi}.${ki}">Remove</button>` : ""}</div>
           <input class="t" data-d="o.${oi}.k.${ki}.title" value="${esc(k.title)}" placeholder="What you'll measure">
           <div class="krin"><input inputmode="decimal" data-d="o.${oi}.k.${ki}.start" value="${esc(k.start ?? "")}" placeholder="Start" aria-label="Start number"><input inputmode="decimal" data-d="o.${oi}.k.${ki}.target" value="${esc(k.target ?? "")}" placeholder="Target" aria-label="Target number"><input data-d="o.${oi}.k.${ki}.unit" value="${esc(k.unit)}" placeholder="Unit" aria-label="Unit"></div></div>`).join("")}
@@ -248,7 +253,7 @@
     const qr = S.quarter; resetDraft ||= { lesson: "" };
     return `<div class="top"><span class="qname">${esc(qr.name)} · reset</span><button class="menu" data-act="cancelreset" aria-label="Cancel">✕</button></div>
       <h1>How did the quarter go?</h1><p class="lede">Hit: target reached. Partial: halfway or more. Miss: less than halfway.</p>
-      ${byPrimary(qr.objectives).map(o => `<div class="sec"><div class="eyebrow">${o.primary ? "The objective" : "Also"}</div><p style="font:400 20px/1.3 var(--serif);margin:6px 0 4px">${esc(o.title)}</p>
+      ${byPrimary(qr.objectives).map(o => `<div class="sec"><div class="eyebrow">${o.primary ? "The objective" : "Also"}</div><p style="font:400 20px/1.3 var(--serif);margin:6px 0 4px">${esc(o.title)}</p>${o.toward ? `<p class="note" style="margin:0 0 4px">Toward ${esc(o.toward)}</p>` : ""}
         ${o.krs.map(k => { const r = result(k); return `<div class="res"><span>${esc(k.title)}<div class="v">${esc(krLine(k))}</div></span><b class="tag ${r}">${RLABEL[r]}</b></div>`; }).join("")}</div>`).join("")}
       <div class="sec"><div class="eyebrow">One lesson learned</div><input class="in" data-reset="lesson" value="${esc(resetDraft.lesson)}" placeholder="Next quarter I will…"></div>
       <button class="btn block" data-act="archive" style="margin-top:30px">Archive quarter &amp; start next</button>`;
@@ -278,7 +283,7 @@
   function archiveView(id) {
     const a = S.archive.find(x => x.id === id); if (!a) return;
     sheet(`<div class="eyebrow">${esc(longDate(a.start))} to ${esc(longDate(a.end))}</div><h2 style="margin-top:6px">${esc(a.name)}</h2>
-      ${byPrimary(a.objectives).map(o => `<p style="font:400 19px/1.3 var(--serif);margin:18px 0 2px">${esc(o.title)}</p>${o.krs.map(k => `<div class="res"><span>${esc(k.title)}<div class="v">${esc(krLine(k))}</div></span><b class="tag ${a.results[k.id]}">${RLABEL[a.results[k.id]]}</b></div>`).join("")}`).join("")}
+      ${byPrimary(a.objectives).map(o => `<p style="font:400 19px/1.3 var(--serif);margin:18px 0 2px">${esc(o.title)}</p>${o.toward ? `<p class="note" style="margin:0">Toward ${esc(o.toward)}</p>` : ""}${o.krs.map(k => `<div class="res"><span>${esc(k.title)}<div class="v">${esc(krLine(k))}</div></span><b class="tag ${a.results[k.id]}">${RLABEL[a.results[k.id]]}</b></div>`).join("")}`).join("")}
       ${a.lesson ? `<div class="eyebrow" style="margin-top:22px">Lesson</div><p style="font:400 18px/1.4 var(--serif);margin:6px 0 0">${esc(a.lesson)}</p>` : ""}
       ${a.pulses.length ? `<div class="eyebrow" style="margin-top:22px">Weekly pulses · ${a.pulses.length}</div>${a.pulses.map(p => `<div class="res"><span>${esc(p.lever || "No lever named")}${p.blocker ? `<div class="v">Blocker: ${esc(p.blocker)}</div>` : ""}</span><span class="v">${esc(nice(p.at))}</span></div>`).join("")}` : ""}
       <button class="btn ghost block" data-act="archivelist" style="margin-top:20px">Back</button>`);
@@ -290,7 +295,7 @@
   function quarterMD(q, archived) {
     const L = [`## ${q.name}`, "", `${longDate(q.start)} to ${longDate(q.end)}`, ""];
     for (const o of byPrimary(q.objectives)) {
-      L.push(`### ${o.title}${o.primary ? " (most important)" : ""}`, "");
+      L.push(`### ${o.title}${o.primary ? " (most important)" : ""}`, ""); if (o.toward) L.push(`*Toward:* ${o.toward}`, "");
       for (const k of o.krs) L.push(`- ${k.title}: ${krLine(k)}${isCeiling(k) ? "" : ` (${Math.round(progress(k) * 100)}%)`}${archived ? `, **${RLABEL[q.results[k.id]]}**` : ""}`);
       L.push("");
     }
@@ -364,7 +369,7 @@
     }
     else if (a === "cancelsetup") { draft = null; view = "main"; render(); }
     else if (a === "starter") { draft = cloneQ(C.starter.quarter); draft.objectives.forEach(o => { o.id = uid("o"); o.krs.forEach(k => { k.id = uid("k"); }); }); draft.fromStarter = C.starter.id; render(); toast(`${C.starter.name} filled in. Check it, then start.`); }
-    else if (a === "fromlast") { const l = S.archive[S.archive.length - 1]; draft = { ...followingQuarter(l), objectives: l.objectives.map(o => ({ id: uid("o"), title: o.title, primary: o.primary, krs: o.krs.map(k => ({ id: uid("k"), title: k.title, start: k.current ?? k.start, target: k.target, unit: k.unit, current: k.current ?? k.start })) })) }; render(); }
+    else if (a === "fromlast") { const l = S.archive[S.archive.length - 1]; draft = { ...followingQuarter(l), objectives: l.objectives.map(o => ({ id: uid("o"), title: o.title, toward: o.toward || "", primary: o.primary, krs: o.krs.map(k => ({ id: uid("k"), title: k.title, start: k.current ?? k.start, target: k.target, unit: k.unit, current: k.current ?? k.start })) })) }; render(); }
     else if (a === "daddkr") { readDraft(); const o = draft.objectives[+v]; if (o.krs.length < MAX_KR) o.krs.push(blankKR()); render(); }
     else if (a === "dremkr") { readDraft(); const [oi, ki] = v.split(".").map(Number), o = draft.objectives[oi]; if (o.krs.length > MIN_KR) o.krs.splice(ki, 1); render(); }
     else if (a === "daddobj") { readDraft(); if (draft.objectives.length < MAX_OBJ) draft.objectives.push(blankObj(false)); render(); }
@@ -372,7 +377,7 @@
     else if (a === "dprimary") { readDraft(); draft.objectives.forEach((o, i) => { o.primary = i === +v; }); render(); }
     else if (a === "savesetup") {
       readDraft(); const err = validate(draft); if (err) return toast(err);
-      const objectives = draft.objectives.map(o => ({ id: o.id, title: o.title.trim(), primary: !!o.primary, krs: o.krs.map(k => { const old = S.quarter && findKR(k.id), start = num(k.start), target = num(k.target);
+      const objectives = draft.objectives.map(o => ({ id: o.id, title: o.title.trim(), toward: String(o.toward || "").trim(), primary: !!o.primary, krs: o.krs.map(k => { const old = S.quarter && findKR(k.id), start = num(k.start), target = num(k.target);
         return { id: k.id, title: k.title.trim(), start, target, unit: String(k.unit || "").trim(), current: old ? old.current : k.current != null ? num(k.current) : start === target ? null : start }; }) }));
       if (!objectives.some(o => o.primary)) objectives[0].primary = true;
       const editing = !!S.quarter;
