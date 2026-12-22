@@ -107,7 +107,7 @@
 <script>
 (() => {
   "use strict";
-  const VER = 1;
+  const VER = 2;
   const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const toast = (m, ms = 2400) => { document.querySelectorAll(".toast").forEach(t => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms); };
   const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -123,7 +123,7 @@
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const DAYN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], DAYF = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   const AREAS = [["personal", "Personal"], ["work", "Work"]];
-  const TYPES = [["number", "Number target"], ["milestones", "Milestones"], ["habit", "Habit (times per week)"], ["yesno", "Yes or no"]];
+  const TYPES = [["number", "Number target"], ["milestones", "Milestones"], ["habit", "Habit (times per week)"], ["yesno", "Yes or no"], ["limit", "Limit (stay at or under)"]];
 
   /* ---------- State: everything you enter, encrypted on this phone ----------
      The sealed content file carries a random key (_stateKey). Once unlocked, the state is encrypted with it (AES-GCM)
@@ -146,7 +146,7 @@
   const save = () => { clearTimeout(saveT); saveT = setTimeout(saveNow, 400); };
   async function saveNow() { clearTimeout(saveT); if (!S || !SK) return; try { await store.set("state", await seal(S)); } catch (e) { toast("Couldn't save on this phone"); } }
   function fresh() { const n = new Date(); return { v: 1, year: n.getMonth() === 11 ? n.getFullYear() + 1 : n.getFullYear(), reviewDay: 5, objectives: [], krs: [], weeks: {}, reviews: [], grades: {}, ui: { theme: "auto", area: "all" } }; }
-  function norm() { S.objectives ||= []; S.krs ||= []; S.weeks ||= {}; S.reviews ||= []; S.grades ||= {}; S.ui ||= {}; S.ui.theme ||= "auto"; S.ui.area ||= "all"; if (S.reviewDay == null) S.reviewDay = 5; }
+  function norm() { S.objectives ||= []; S.krs ||= []; S.weeks ||= {}; S.reviews ||= []; S.grades ||= {}; S.ui ||= {}; S.ui.theme ||= "auto"; S.ui.area ||= "all"; if (S.reviewDay == null) S.reviewDay = 5; S.loaded ||= []; S.scorecard ||= []; S.checkpoints ||= []; S.alarms ||= []; }
 
   /* ---------- Periods: the year (p = 0) and its quarters (p = 1..4) ---------- */
   const Y = () => S.year;
@@ -175,10 +175,23 @@
     const hits = ws.filter(isHit), past = ws.filter(w => addDays(parseDay(w), 6) < t || isHit(w)).length;
     return { hit: hits.length, total: ws.length, past };
   }
-  const paceOf = k => { if (k.type === "habit") { const h = habitWeeks(k); return h.total ? h.past / h.total : 0; } return elapsed(k.q); };
+  /* a key result can be due before its period ends; its pace and end follow the due date */
+  const kb = k => { const [s, e] = bounds(k.q), d = k.due ? parseDay(k.due) : null; return [s, d && d >= s && d < e ? d : e]; };
+  const kEl = (k, d = new Date()) => { const [s, e] = kb(k); return clamp((day0(d) - s + 864e5 / 2) / (addDays(e, 1) - s)); };
+  const kEnded = k => day0(new Date()) > kb(k)[1];
+  /* expected value on a date along the key result's own path (milestones), else a straight line */
+  function pathAt(k, d) {
+    const P = (k.path || []).map(([t, v]) => [parseDay(t), +v]); if (P.length < 2) return null; const x = day0(d);
+    if (x <= P[0][0]) return P[0][1]; for (let i = 1; i < P.length; i++) if (x <= P[i][0]) { const [t0, v0] = P[i - 1], [t1, v1] = P[i]; return v0 + (v1 - v0) * (x - t0) / (t1 - t0); }
+    return P[P.length - 1][1];
+  }
+  const numScore = (k, c) => { const a = +k.start || 0, b = +k.target; if (b === a) return c >= b ? 1 : 0; return clamp((c - a) / (b - a)); };
+  const paceOf = k => { if (k.type === "habit") { const h = habitWeeks(k); return h.total ? h.past / h.total : 0; } if (k.type === "limit") return 1;
+    if (k.type === "number" && k.path) { const v = pathAt(k, new Date()); if (v != null) return numScore(k, v); } return kEl(k); };
   function score(k) {
     if (k.grade != null) return k.grade;
-    if (k.type === "number") { const a = +k.start || 0, b = +k.target, c = k.current == null ? a : +k.current; if (b === a) return c >= b ? 1 : 0; return clamp((c - a) / (b - a)); }
+    if (k.type === "number") return numScore(k, k.current == null ? +k.start || 0 : +k.current);
+    if (k.type === "limit") return k.current == null || +k.current <= +k.target ? 1 : 0;
     if (k.type === "milestones") { const st = k.steps || []; return st.length ? st.filter(x => x.done).length / st.length : 0; }
     if (k.type === "habit") { const h = habitWeeks(k); return h.total ? h.hit / h.total : 0; }
     return k.done ? 1 : 0;
@@ -187,9 +200,11 @@
   /* status against pace: within 0.10 of pace is on track, within 0.25 at risk, further behind */
   function status(k) {
     const sc = score(k);
+    if (k.type === "limit" && k.grade == null) { if (!started(k.q)) return ["none", "Not started"]; if (sc < 1) return ["bad", "Behind"]; return kEnded(k) ? ["done", "Done"] : ["good", "On track"]; }
     if (sc >= 1) return ["done", "Done"];
     if (!started(k.q)) return ["none", "Not started"];
-    if (k.type === "yesno") { if (ended(k.q)) return ["bad", "Behind"]; const c = lastConf(k); return c == null || c >= 7 ? ["good", "On track"] : c >= 4 ? ["warn", "At risk"] : ["bad", "Behind"]; }
+    if (kEnded(k)) return k.commit === "stretch" && sc >= 0.6 ? ["done", "Done"] : ["bad", "Behind"];
+    if (k.type === "yesno") { const c = lastConf(k); return c == null || c >= 7 ? ["good", "On track"] : c >= 4 ? ["warn", "At risk"] : ["bad", "Behind"]; }
     const d = sc - paceOf(k); return d >= -0.1 ? ["good", "On track"] : d >= -0.25 ? ["warn", "At risk"] : ["bad", "Behind"];
   }
   const stHTML = k => { const [c, l] = status(k); return `<span class="st ${c}"><i></i>${l}</span>`; };
@@ -197,25 +212,29 @@
   /* the year's score for an objective blends its yearly key results with each quarter that has key results */
   const objScore = (o, p) => p ? mean(krsOf(o.id, p).map(score)) : mean([...krsOf(o.id, 0).map(score), ...[1, 2, 3, 4].map(q => objScore(o, q)).filter(x => x != null)]);
   const periodScore = p => mean(S.objectives.filter(areaOk).map(o => objScore(o, p)).filter(x => x != null));
+  const money = (k, n) => n == null ? "–" : (k.money ? "₱" : "") + fmt(n);
   function valueText(k) {
-    if (k.type === "number") return `${fmt(k.current ?? k.start ?? 0)} / ${fmt(k.target)}${k.unit ? " " + esc(k.unit) : ""}`;
+    if (k.type === "number") return `${money(k, k.current ?? k.start ?? 0)} / ${money(k, k.target)}${k.unit ? " " + esc(k.unit) : ""}`;
+    if (k.type === "limit") return `${k.current == null ? "Not measured yet" : money(k, k.current) + (k.unit ? " " + esc(k.unit) : "")} · at most ${money(k, k.target)}${k.unit ? " " + esc(k.unit) : ""}`;
     if (k.type === "milestones") { const st = k.steps || []; return `${st.filter(x => x.done).length} of ${st.length} steps`; }
     if (k.type === "habit") { const h = habitWeeks(k); return `${h.hit} of ${h.total} weeks hit · ${k.perWeek || 1}× a week`; }
     return k.done ? "Done" : "Not yet";
   }
   /* record today's score so the charts can draw the climb */
   function snap(k) { const s = Math.round(score(k) * 1000) / 1000, t = dk(); k.log ||= []; const L = k.log; if (L.length && L[L.length - 1][0] === t) L[L.length - 1][1] = s; else L.push([t, s]); k.touched = t; }
+  /* key results that count the same thing (a quarter's "Paying hotels" and the year's) share one number */
+  function setCur(k, v) { k.current = v; snap(k); for (const x of S.krs) if (x !== k && (x.link === k.id || k.link === x.id) && (x.type === "number" || x.type === "limit")) { x.current = v; snap(x); } }
   function setConf(k, c) { k.conf ||= []; const t = dk(); if (k.conf.length && k.conf[k.conf.length - 1][0] === t) k.conf[k.conf.length - 1][1] = c; else k.conf.push([t, c]); }
   /* straight-line forecast from the first and last logged scores this period */
   function forecast(k) {
-    if (k.type === "yesno" || k.grade != null || ended(k.q)) return null; const [s, e] = bounds(k.q), L = (k.log || []).filter(([d]) => parseDay(d) >= s && parseDay(d) <= e);
+    if (k.type === "yesno" || k.type === "limit" || k.grade != null || kEnded(k)) return null; const [s, e] = kb(k), L = (k.log || []).filter(([d]) => parseDay(d) >= s && parseDay(d) <= e);
     if (L.length < 2) return null; const [d0, v0] = L[0], [d1, v1] = L[L.length - 1], days = (parseDay(d1) - parseDay(d0)) / 864e5; if (days < 3) return null;
     return clamp(v1 + (v1 - v0) / days * ((e - parseDay(d1)) / 864e5));
   }
 
   /* ---------- Charts: one axis, pace dashed, your score solid, hover for values ---------- */
   function climb(k) {
-    const W = 320, H = 150, L = 30, R = 44, T = 10, B = 22, w = W - L - R, h = H - T - B, [s, e] = bounds(k.q), span = (addDays(e, 1) - s);
+    const W = 320, H = 150, L = 30, R = 44, T = 10, B = 22, w = W - L - R, h = H - T - B, [s, e] = kb(k), span = (addDays(e, 1) - s);
     const X = d => L + clamp((d - s) / span) * w, Yv = v => T + (1 - v) * h;
     const log = (k.log || []).filter(([d]) => parseDay(d) >= s && parseDay(d) <= e);
     const pts = []; if (!log.length || parseDay(log[0][0]) > s) pts.push([s, log.length ? 0 : score(k)]);
@@ -228,8 +247,8 @@
       ${[0, .5, 1].map(v => `<line x1="${L}" x2="${L + w}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${Yv(v) + 3}" text-anchor="end">${v.toFixed(1)}</text>`).join("")}
       <line x1="${L}" x2="${L + w}" y1="${Yv(.7)}" y2="${Yv(.7)}" stroke="var(--grid)" stroke-dasharray="2 3"/><text x="${L - 6}" y="${Yv(.7) + 3}" text-anchor="end">0.7</text>
       ${tx != null ? `<line x1="${tx}" x2="${tx}" y1="${T}" y2="${T + h}" stroke="var(--muted)" stroke-opacity=".35"/>` : ""}
-      <line x1="${L}" y1="${Yv(0)}" x2="${L + w}" y2="${Yv(1)}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
-      <text x="${L + w + 6}" y="${Yv(1) + 3}" class="lbl">Pace</text>
+      ${k.type === "limit" ? "" : k.type === "number" && (k.path || []).length > 1 ? `<path d="${[s, ...k.path.map(([t]) => parseDay(t)).filter(t => t > s && t <= e), e].map((t, i) => `${i ? "L" : "M"}${X(t).toFixed(1)},${Yv(numScore(k, pathAt(k, t))).toFixed(1)}`).join("")}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4"/><text x="${L + w + 6}" y="${Yv(numScore(k, pathAt(k, e))) + 3}" class="lbl">Pace</text>`
+        : `<line x1="${L}" y1="${Yv(0)}" x2="${L + w}" y2="${Yv(1)}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4"/><text x="${L + w + 6}" y="${Yv(1) + 3}" class="lbl">Pace</text>`}
       <path d="${path}" fill="none" stroke="${oc(objById(k.oid))}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
       <circle cx="${X(last[0])}" cy="${Yv(last[1])}" r="4.5" fill="${oc(objById(k.oid))}" stroke="var(--card)" stroke-width="2"/>
       <text x="${X(last[0]) + 8}" y="${Yv(last[1]) + 4}" class="lbl">${f1(last[1])}</text>
@@ -267,6 +286,7 @@
     peak: `<svg viewBox="0 0 24 24"><path d="M2 20 9.5 7l4 6 2.5-3.5L22 20z"/><path d="M9.5 7V3l4 1.5-4 1.5"/></svg>`,
     week: `<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14l2 2 4-4"/></svg>`,
     review: `<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg>`,
+    compass: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>`,
     gear: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>`
   };
   const TABS = [["", "Overview", IC.peak], ["week", "Week", IC.week], ["review", "Review", IC.review]];
@@ -279,7 +299,16 @@
     $("#app").innerHTML = r === "week" ? viewWeek() : r === "review" ? viewReview() : viewOverview();
     scrollTo(0, same ? y : 0); render.last = r;
   }
-  const head = (title, sub) => `<div class="row between"><div class="grow"><h1>${title}</h1>${sub ? `<div class="muted small">${sub}</div>` : ""}</div><button class="icon-btn" data-act="settings" aria-label="Settings">${IC.gear}</button></div>`;
+  const head = (title, sub) => `<div class="row between"><div class="grow"><h1>${title}</h1>${sub ? `<div class="muted small">${sub}</div>` : ""}</div>${S.compass ? `<button class="icon-btn" data-act="compass" aria-label="Compass">${IC.compass}</button>` : ""}<button class="icon-btn" data-act="settings" aria-label="Settings">${IC.gear}</button></div>`;
+  /* checkpoints from the plan: a dated test on a key result's number, and alarms that apply any month */
+  function courseNotes() {
+    const out = [], t = day0(new Date());
+    for (const c of S.checkpoints) { const k = krById(c.kr); if (!k) continue; const d = parseDay(c.date), v = (k.current ?? k.start ?? 0) - (c.minus || 0), days = (d - t) / 864e5;
+      if (days < 0 && days >= -21 && v < c.below) out.push(["warn", `${short(d)} checkpoint missed: ${c.label} ${fmt(v)}, below ${fmt(c.below)}. ${c.action}.`]);
+      else if (days >= 0 && days <= 21) out.push(["cue", `Checkpoint on ${short(d)}: ${c.label} at ${fmt(c.below)} or more (now ${fmt(v)}). If not: ${c.action.charAt(0).toLowerCase() + c.action.slice(1)}.`]); }
+    for (const a of S.alarms) { const k = krById(a.kr); if (k && k.current != null && +k.current > a.above) out.push(["warn", `${a.label}: ${fmt(+k.current)}, above ${fmt(a.above)}. ${a.action}.`]); }
+    return out;
+  }
   const whereNow = () => { const q = curQ(), now = new Date(); if (now < bounds(1)[0]) return `${Y()} starts in ${Math.ceil((bounds(1)[0] - day0(now)) / 864e5)} days`; if (now > bounds(4)[1]) return `${Y()} is over`; return `${Y()} · Q${q} · week ${weekNo(q)} of ${weeksIn(q).length}`; };
   const areaSeg = () => S.objectives.some(o => o.area === "work") && S.objectives.some(o => o.area === "personal") ? `<div class="seg" style="margin-top:10px">${[["all", "All"], ...AREAS].map(([k, l]) => `<button class="${S.ui.area === k ? "on" : ""}" data-act="area" data-v="${k}">${l}</button>`).join("")}</div>` : "";
   function warnings(p) {
@@ -299,6 +328,7 @@
         <p class="small">An objective is where you want to stand by the end of ${Y()}, in words that move you. Then give it two to four key results for the quarter: outcomes you can measure.</p>
         <p class="small muted">Three objectives at most for personal life, three at most for work. Fewer is stronger.</p>
         <button class="btn pri block" data-act="addobj">+ Objective</button></div>
+      ${(C.starters || []).filter(x => !S.loaded.includes(x.id)).map(x => `<div class="card"><b>Or start from a ready plan</b><p class="small muted" style="margin:4px 0 10px">${esc(x.name)}: ${x.objectives.length} objectives, ${x.krs.length} key results, the weekly scorecard and your compass.</p><button class="btn block" data-act="loadplan" data-v="${esc(x.id)}">Load ${esc(x.name)}</button></div>`).join("")}
       <button class="link" data-act="guide" style="display:block;margin:16px auto 0">How Summit works</button>`;
     const sc = periodScore(p), krs = p ? krsIn(p) : S.krs.filter(k => objById(k.oid) && areaOk(objById(k.oid)) && started(k.q)), sts = krs.map(k => status(k)[0]), onT = sts.filter(s => s === "good" || s === "done").length;
     const confs = krs.map(lastConf).filter(c => c != null), pace = p ? elapsed(p) : elapsed(0);
@@ -310,7 +340,9 @@
     const cards = objs.filter(o => !o.archived).map(o => objCard(o, p)).join("");
     const prev = p > 1 ? S.krs.filter(k => k.q === p - 1 && score(k) < 1 && objById(k.oid)) : [];
     const carry = p && !krs.length && prev.length ? `<div class="card cue"><b>No key results for Q${p} yet</b><p class="small muted" style="margin:4px 0 8px">${prev.length} key result${prev.length === 1 ? "" : "s"} from Q${p - 1} ${prev.length === 1 ? "is" : "are"} unfinished.</p><button class="btn sm" data-act="carry" data-v="${p}">Carry them into Q${p}</button></div>` : "";
-    return `${head("Summit", whereNow())}${per}${areaSeg()}${tiles}
+    const theme = p && S.compass?.themes?.[p];
+    return `${head("Summit", whereNow())}${per}${theme ? `<p class="small" style="margin:12px 2px 0"><b>${pName(p)}:</b> ${esc(theme)}</p>` : ""}${areaSeg()}${tiles}
+      ${courseNotes().map(([c, x]) => c === "warn" ? `<div class="warnbox">${esc(x)}</div>` : `<div class="card cue small">${esc(x)}</div>`).join("")}
       ${needReview ? `<div class="card cue"><div class="row between"><span><b>Time for the weekly review</b><div class="tiny muted">Ten minutes: numbers, confidence, next week's priorities.</div></span><a class="btn sm pri" href="#/review">Review</a></div></div>` : ""}
       ${warnings(p).map(x => `<div class="warnbox">${esc(x)}</div>`).join("")}${carry}${cards}
       <button class="btn block" data-act="addobj" style="margin-top:14px">+ Objective</button>
@@ -321,7 +353,7 @@
     const ks = krsOf(o.id, p), os = objScore(o, p), area = AREAS.find(a => a[0] === o.area)?.[1] || "";
     const qb = p === 0 ? `<div class="qbars">${[1, 2, 3, 4].map(q => { const s = objScore(o, q); return `<div><div class="col"><i style="height:${(s ?? 0) * 100}%"></i></div><b>${s == null ? "–" : f1(s)}</b>Q${q}</div>`; }).join("")}</div>` : "";
     return `<div class="card obj" style="--oc:${oc(o)}">
-      <button class="ohead" data-act="editobj" data-v="${esc(o.id)}"><span class="grow"><span class="tiny muted">${esc(area)}</span><div class="ot">${esc(o.title)}</div>${o.why ? `<div class="why">${esc(o.why)}</div>` : ""}</span>
+      <button class="ohead" data-act="editobj" data-v="${esc(o.id)}"><span class="grow"><span class="tiny muted">${esc(area)}${o.kind ? ` · ${o.kind === "stretch" ? "Stretch" : "Committed"}` : ""}</span><div class="ot">${esc(o.title)}</div>${o.why ? `<div class="why">${esc(o.why)}</div>` : ""}${p && o.focus?.[p] ? `<div class="why" style="color:var(--ink2)"><b>${pName(p)} focus:</b> ${esc(o.focus[p])}</div>` : ""}</span>
         <span class="osc">${os == null ? "–" : f1(os)}<small>${pName(p)}</small></span></button>${qb}
       ${ks.map(krRow).join("")}
       <button class="link" data-act="addkr" data-v="${esc(o.id)}|${p}" style="margin-top:10px">+ Key result${p ? ` for Q${p}` : " for the year"}</button></div>`;
@@ -329,8 +361,8 @@
   function krRow(k) {
     const s = score(k), pace = started(k.q) ? paceOf(k) : 0, c = lastConf(k);
     return `<button class="kr" data-act="kr" data-v="${esc(k.id)}"><div class="kt">${esc(k.title)}</div>
-      <div class="bar" role="img" aria-label="Score ${f1(s)}, pace ${f1(pace)}"><i style="width:${s * 100}%"></i>${k.type !== "yesno" && started(k.q) && !ended(k.q) ? `<u style="left:calc(${pace * 100}% - 1px)"></u>` : ""}</div>
-      <div class="kmeta"><span>${valueText(k)}</span><span class="row" style="gap:10px">${c != null ? `<span>Confidence ${c}</span>` : ""}${stHTML(k)}<b style="color:var(--ink)">${f1(s)}</b></span></div></button>`;
+      <div class="bar" role="img" aria-label="Score ${f1(s)}, pace ${f1(pace)}"><i style="width:${s * 100}%"></i>${k.type !== "yesno" && k.type !== "limit" && started(k.q) && !kEnded(k) ? `<u style="left:calc(${pace * 100}% - 1px)"></u>` : ""}</div>
+      <div class="kmeta"><span>${valueText(k)}${k.due && kb(k)[1] < bounds(k.q)[1] ? ` · by ${short(parseDay(k.due))}` : ""}${k.commit ? ` · ${k.commit === "stretch" ? "Stretch" : "Committed"}` : ""}</span><span class="row" style="gap:10px">${c != null ? `<span>Confidence ${c}</span>` : ""}${stHTML(k)}<b style="color:var(--ink)">${f1(s)}</b></span></div></button>`;
   }
 
   /* Key result sheet: log progress, rate confidence, see the climb */
@@ -338,7 +370,7 @@
     const k = krById(id); if (!k) return; const o = objById(k.oid), s = score(k), fc = forecast(k), c = lastConf(k);
     let log = "";
     if (k.grade != null) log = `<p class="small muted">Graded ${f1(k.grade)} at the end of ${pName(k.q)}.${k.gradeNote ? ` ${esc(k.gradeNote)}` : ""}</p><button class="link" data-act="ungrade" data-v="${esc(id)}">Remove the grade</button>`;
-    else if (k.type === "number") log = `<label>Now (start ${fmt(k.start ?? 0)}, target ${fmt(k.target)}${k.unit ? " " + esc(k.unit) : ""})</label>
+    else if (k.type === "number" || k.type === "limit") log = `<label>${k.type === "limit" ? `Now (at most ${money(k, k.target)}${k.unit ? " " + esc(k.unit) : ""})` : `Now (start ${money(k, k.start ?? 0)}, target ${money(k, k.target)}${k.unit ? " " + esc(k.unit) : ""})`}</label>
       <div class="row"><button class="pm" data-act="nstep" data-v="-1" aria-label="Less">−</button><input type="number" inputmode="decimal" step="any" id="ncur" value="${k.current ?? ""}" placeholder="${fmt(k.start ?? 0)}"><button class="pm plus" data-act="nstep" data-v="1" aria-label="More">+</button></div>
       <button class="btn pri block" data-act="nsave" data-v="${esc(id)}" style="margin-top:8px">Save</button>`;
     else if (k.type === "milestones") log = `<label>Steps</label><div class="card" style="margin-top:0">${(k.steps || []).map(x => `<button class="step ${x.done ? "on" : ""}" data-act="mstep" data-v="${esc(id)}" data-s="${esc(x.id)}"><span class="box">${x.done ? "✓" : ""}</span><span class="grow">${esc(x.t)}</span></button>`).join("") || `<p class="small muted" style="margin:0">No steps yet.</p>`}</div>
@@ -347,8 +379,8 @@
     else log = `<div class="seg" style="margin-top:12px"><button class="${!k.done ? "on" : ""}" data-act="yn" data-v="${esc(id)}" data-n="0">Not yet</button><button class="${k.done ? "on" : ""}" data-act="yn" data-v="${esc(id)}" data-n="1">Done</button></div>`;
     const hist = [...(k.log || [])].reverse().slice(0, 8);
     sheet(`<div class="tiny muted" style="--oc:${oc(o)}"><span class="tag" style="margin:0">${esc(o?.title)}</span> · ${pName(k.q)} ${Y()}</div>
-      <h2 style="margin-top:4px">${esc(k.title)}</h2>
-      <div class="row" style="gap:14px;align-items:baseline"><b style="font:700 30px var(--sans);font-variant-numeric:tabular-nums">${f1(s)}</b>${stHTML(k)}<span class="tiny muted">${started(k.q) && !ended(k.q) ? `Pace ${f1(paceOf(k))}` : ""}${fc != null ? ` · heading for ${f1(fc)}` : ""}</span></div>
+      <h2 style="margin-top:4px">${esc(k.title)}</h2>${k.note || k.commit || k.due ? `<p class="small muted" style="margin:-2px 0 8px">${[k.commit ? (k.commit === "stretch" ? "Stretch: 0.6 to 0.7 is a success" : "Committed: must reach 1.0") : "", k.due ? `due ${short(parseDay(k.due))}` : "", k.note ? esc(k.note) : ""].filter(Boolean).join(" · ")}</p>` : ""}
+      <div class="row" style="gap:14px;align-items:baseline"><b style="font:700 30px var(--sans);font-variant-numeric:tabular-nums">${f1(s)}</b>${stHTML(k)}<span class="tiny muted">${started(k.q) && !kEnded(k) && k.type !== "limit" ? `Pace ${f1(paceOf(k))}` : ""}${fc != null ? ` · heading for ${f1(fc)}` : ""}</span></div>
       ${climb(k)}
       ${log}
       ${k.grade == null && started(k.q) ? `<label>Confidence you'll hit it (1 to 10)</label><div class="nums">${[...Array(10)].map((_, i) => `<button class="${c === i + 1 ? "on" : ""}" data-act="kconf" data-v="${esc(id)}" data-n="${i + 1}">${i + 1}</button>`).join("")}</div>` : ""}
@@ -371,7 +403,7 @@
         <div class="grow"><div class="tt">${esc(x.t)}</div>${k ? `<div class="tag" style="--oc:${oc(o)}">${esc(k.title)}</div>` : ""}</div><button class="tiny muted" data-act="pdel" data-v="${i}" aria-label="Remove">✕</button></div>`; }).join("");
     const quick = active.map(k => { const o = objById(k.oid);
       let ctl = "";
-      if (k.type === "number") ctl = `<div class="qk"><button class="pm" data-act="qn" data-v="${esc(k.id)}" data-d="-1" aria-label="Less">−</button><span class="v">${fmt(k.current ?? k.start ?? 0)}</span><button class="pm plus" data-act="qn" data-v="${esc(k.id)}" data-d="1" aria-label="More">+</button><span class="tiny muted grow">of ${fmt(k.target)}${k.unit ? " " + esc(k.unit) : ""}</span><button class="link" data-act="kr" data-v="${esc(k.id)}">Set</button></div>`;
+      if (k.type === "number" || k.type === "limit") ctl = `<div class="qk"><button class="pm" data-act="qn" data-v="${esc(k.id)}" data-d="-1" aria-label="Less">−</button><span class="v">${k.type === "limit" && k.current == null ? "–" : money(k, k.current ?? k.start ?? 0)}</span><button class="pm plus" data-act="qn" data-v="${esc(k.id)}" data-d="1" aria-label="More">+</button><span class="tiny muted grow">${k.type === "limit" ? "at most" : "of"} ${money(k, k.target)}${k.unit ? " " + esc(k.unit) : ""}</span><button class="link" data-act="kr" data-v="${esc(k.id)}">Set</button></div>`;
       else if (k.type === "habit") ctl = habitDays(k);
       else if (k.type === "milestones") { const nx = (k.steps || []).find(x => !x.done); ctl = nx ? `<button class="step" data-act="mstep" data-v="${esc(k.id)}" data-s="${esc(nx.id)}" style="border:0"><span class="box"></span><span class="grow small">Next: ${esc(nx.t)}</span></button>` : `<p class="tiny muted" style="margin:6px 0 0">All steps done.</p>`; }
       else ctl = `<div class="seg" style="margin-top:8px"><button class="${!k.done ? "on" : ""}" data-act="yn" data-v="${esc(k.id)}" data-n="0">Not yet</button><button class="${k.done ? "on" : ""}" data-act="yn" data-v="${esc(k.id)}" data-n="1">Done</button></div>`;
@@ -407,6 +439,8 @@
       <h3>1 · Update the numbers</h3><div class="card">${krs.map(k => { const o = objById(k.oid), c = d.conf[k.id] ?? lastConf(k);
         return `<div class="li" style="display:block;--oc:${oc(o)}"><button class="row between" data-act="kr" data-v="${esc(k.id)}" style="width:100%;text-align:left"><span class="grow"><span class="small" style="font-weight:600">${esc(k.title)}</span><div class="tiny muted">${valueText(k)} · tap to update</div></span><span class="row" style="gap:8px">${stHTML(k)}<b class="small">${f1(score(k))}</b></span></button>
           <div class="tiny muted" style="margin:8px 0 4px">Confidence</div><div class="nums">${[...Array(10)].map((_, i) => `<button class="${c === i + 1 ? "on" : ""}" data-act="rconf" data-v="${esc(k.id)}" data-n="${i + 1}">${i + 1}</button>`).join("")}</div></div>`; }).join("") || `<p class="small muted" style="margin:0">No key results running yet.</p>`}</div>
+      ${S.scorecard.length ? `<h3>Weekly scorecard</h3><div class="card"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${S.scorecard.map(m => { const last = lastSc(m.id, wk);
+        return `<div><label class="tiny muted" style="font-weight:600;display:block;margin-bottom:4px">${esc(m.label)}${m.unit ? ` (${esc(m.unit)})` : ""}</label><input type="number" inputmode="decimal" step="any" data-sc="${esc(m.id)}" value="${esc(d.sc?.[m.id] ?? "")}" placeholder="${last != null ? "last " + fmt(last) : ""}"></div>`; }).join("")}</div></div>` : ""}
       <h3>2 · Reflect</h3><div class="card">
         <label class="small muted" style="font-weight:600">Wins this week</label><textarea data-draft="wins" placeholder="What moved forward?">${esc(d.wins)}</textarea>
         <label class="small muted" style="font-weight:600;display:block;margin-top:10px">What got in the way</label><textarea data-draft="blockers" placeholder="Be honest, briefly">${esc(d.blockers)}</textarea>
@@ -415,6 +449,7 @@
       <button class="btn pri block" data-act="savereview" style="margin-top:20px">${W.reviewed ? "Save the review again" : "Save this week's review"}</button>
       ${gp == null ? `<button class="link" data-act="startgrade" style="display:block;margin:16px auto 0">Grade a quarter now</button>` : ""}`;
   }
+  const lastSc = (id, before) => { const r = [...S.reviews].filter(x => x.week < before && x.sc?.[id] != null).sort((a, b) => a.week < b.week ? 1 : -1)[0]; return r ? r.sc[id] : null; };
   function gradeHTML(p) {
     const ks = S.krs.filter(k => k.q === p && objById(k.oid)), g = S.ui.gdraft || (S.ui.gdraft = {});
     return `<div class="card cue" style="margin-top:14px"><h2>Grade ${pName(p)} ${Y()}</h2><p class="small muted">Once and for good: one honest score per key result. The suggestion is what Summit measured; 0.7 is a good result for a stretch.</p>
@@ -431,6 +466,7 @@
     const grades = Object.entries(S.grades).sort().reverse();
     return `${per}<h3>Score against pace · ${pName(p)}</h3><div class="card">${lineChart(rows, "score", 1, "Score", "pace")}</div>
       <h3>Average confidence · ${pName(p)}</h3><div class="card">${lineChart(rows.filter(r => r.conf != null), "conf", 10, "Confidence")}</div>
+      ${S.scorecard.length && rows.some(r => r.sc) ? (() => { const rs = rows.filter(r => r.sc).slice(-4); return `<h3>Scorecard · last ${rs.length} week${rs.length === 1 ? "" : "s"}</h3><div class="card" style="overflow-x:auto"><table class="tbl"><tr><td></td>${rs.map(r => `<td class="tiny muted" style="text-align:right">${esc(short(parseDay(r.week)))}</td>`).join("")}</tr>${S.scorecard.map(m => `<tr><td>${esc(m.label)}</td>${rs.map(r => `<td style="text-align:right">${r.sc[m.id] != null ? (m.unit === "₱" ? "₱" : "") + fmt(r.sc[m.id]) + (m.unit === "%" ? "%" : "") : "–"}</td>`).join("")}</tr>`).join("")}</table></div>`; })() : ""}
       <h3>Weekly reviews</h3><div class="card">${rows.length ? [...rows].reverse().map(r => `<div class="hist"><div class="row between"><b class="small">${esc(nice(r.date))}</b><span class="tiny muted">score ${f1(r.score)} · pace ${f1(r.pace)}${r.conf != null ? ` · confidence ${r.conf}` : ""}</span></div>
         ${r.wins ? `<div class="small" style="margin-top:4px">Wins: ${esc(r.wins)}</div>` : ""}${r.blockers ? `<div class="small muted">In the way: ${esc(r.blockers)}</div>` : ""}${r.lesson ? `<div class="small muted">Lesson: ${esc(r.lesson)}</div>` : ""}</div>`).join("") : `<p class="small muted" style="margin:0">Saved weekly reviews appear here.</p>`}</div>
       ${grades.length ? `<h3>Grades</h3><div class="card">${grades.map(([key, g]) => `<div class="hist"><b class="small">${esc(key.replace("-", " ").replace(" Y", " year"))}</b> <span class="tiny muted">score ${f1(g.score)} · ${esc(nice(g.date))}</span>
@@ -451,9 +487,10 @@
   }
   const readForm = () => Object.fromEntries(FORM.fields.map(f => { const el = $("#f_" + f.k); if (f.type === "number") return [f.k, el.value === "" ? null : +el.value]; return [f.k, el.value.trim()]; }));
   function editObj(id) {
-    const o = id ? objById(id) : { title: "", why: "", area: S.ui.area === "work" ? "work" : "personal" };
-    form(id ? "Objective" : "New objective", [{ k: "title", label: `Where I want to stand by the end of ${Y()}`, ph: "e.g. Strong, rested and fit" }, { k: "why", label: "Why it matters (optional)", type: "textarea" }, { k: "area", label: "Area", type: "select", options: AREAS }], o,
-      v => { if (!v.title) return "Write the objective.";
+    const o = id ? objById(id) : { title: "", why: "", area: S.ui.area === "work" ? "work" : "personal" }, fq = viewP || curQ();
+    form(id ? "Objective" : "New objective", [{ k: "title", label: `Where I want to stand by the end of ${Y()}`, ph: "e.g. Strong, rested and fit" }, { k: "why", label: "Why it matters (optional)", type: "textarea" }, { k: "area", label: "Area", type: "select", options: AREAS },
+      { k: "kind", label: "Kind", type: "select", options: [["", "Not set"], ["stretch", "Stretch"], ["committed", "Committed"]] }, { k: "focusQ", label: `Q${fq} focus (optional)`, ph: "What this objective means this quarter" }], { ...o, focusQ: o.focus?.[fq] || "" },
+      v => { if (!v.title) return "Write the objective."; const fv = v.focusQ; delete v.focusQ; v.focus = { ...(o.focus || {}) }; if (fv) v.focus[fq] = fv; else delete v.focus[fq];
         if (id) Object.assign(o, v); else { const used = new Set(S.objectives.map(x => x.slot)); let slot = 0; while (used.has(slot) && slot < 5) slot++; S.objectives.push({ id: uid("O"), slot, ...v }); }
         if (S.objectives.filter(x => x.area === v.area && !x.archived).length > 3) toast("More than three in one area: Summit will warn"); },
       id && (() => { if (!confirm("Delete this objective and all its key results?")) return false; S.objectives = S.objectives.filter(x => x !== o); S.krs = S.krs.filter(k => k.oid !== id); }),
@@ -467,12 +504,14 @@
       { k: "title", label: "The measurable outcome", ph: "e.g. Run 5 km in under 28 minutes" },
       { k: "type", label: "Kind", type: "select", options: TYPES },
       { k: "q", label: "Period", type: "select", options: [[1, "Q1"], [2, "Q2"], [3, "Q3"], [4, "Q4"], [0, `The whole of ${Y()}`]] },
-      { k: "start", label: "Start value", type: "number", show: typed("number") }, { k: "target", label: "Target", type: "number", show: typed("number") }, { k: "unit", label: "Unit (optional)", ph: "km, ₱, clients…", show: typed("number") },
+      { k: "commit", label: "Commitment", type: "select", options: [["", "Not set"], ["stretch", "Stretch (0.6 to 0.7 is a success)"], ["committed", "Committed (must reach 1.0)"]] },
+      { k: "due", label: "Due before the period ends (optional)", type: "date" },
+      { k: "start", label: "Start value", type: "number", show: typed("number") }, { k: "target", label: "Target (for a limit: the most allowed)", type: "number", show: v => ["number", "limit"].includes(v.type || k.type) }, { k: "unit", label: "Unit (optional)", ph: "km, ₱, clients…", show: v => ["number", "limit"].includes(v.type || k.type) },
       { k: "perWeek", label: "Times per week", type: "number", show: typed("habit") },
       ...(id ? [] : [{ k: "stepsText", label: "Steps, one per line", type: "textarea", show: typed("milestones") }])
     ], k,
       v => { if (!v.title) return "Write the key result."; v.q = +v.q;
-        if (v.type === "number" && (v.target == null || isNaN(v.target))) return "Give it a target.";
+        if ((v.type === "number" || v.type === "limit") && (v.target == null || isNaN(v.target))) return "Give it a target."; v.due = v.due || null;
         if (v.type === "habit") v.perWeek = clamp(Math.round(v.perWeek || 1), 1, 7); else v.perWeek = k.perWeek ?? 3;
         const steps = (v.stepsText || "").split("\n").map(s => s.trim()).filter(Boolean).map(t => ({ id: uid("s"), t, done: false })); delete v.stepsText;
         if (id) { Object.assign(k, v); snap(k); }
@@ -491,12 +530,40 @@
       <label>Plan year</label><div class="row"><button class="pm" data-act="year" data-v="-1" aria-label="Earlier">−</button><b style="font-size:20px;min-width:60px;text-align:center">${Y()}</b><button class="pm" data-act="year" data-v="1" aria-label="Later">+</button></div>
       <label>Review day</label><select id="rday">${[1, 2, 3, 4, 5, 6, 0].map(d => `<option value="${d}" ${S.reviewDay % 7 === d ? "selected" : ""}>${DAYF[d]}</option>`).join("")}</select>
       <label>Appearance</label><div class="seg">${[["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]].map(([k, l]) => `<button class="${th === k ? "on" : ""}" data-act="theme" data-v="${k}">${l}</button>`).join("")}</div>
+      ${(C.starters || []).length ? `<label>Ready plans</label>${C.starters.map(x => `<button class="btn block" data-act="loadplan" data-v="${esc(x.id)}" ${S.loaded.includes(x.id) ? "disabled style=\"opacity:.5\"" : ""}>${S.loaded.includes(x.id) ? `${esc(x.name)} is loaded` : `Load ${esc(x.name)}`}</button>`).join("")}` : ""}
       <label>Help</label><button class="btn block" data-act="guide">How Summit works</button>
       <label>This phone</label><button class="btn block" data-act="quickpin">${Vault.hasPin ? "Change or remove the quick PIN" : "Set a quick PIN"}</button>
       <button class="btn block" data-act="lock" style="margin-top:8px">Lock now</button>
       <label>Backup (encrypted, opens only with your passcode)</label><div class="row"><button class="btn grow" data-act="export">Export</button><button class="btn grow" data-act="import">Import</button></div>
       ${isStandalone() ? "" : `<button class="btn pri block" data-act="install" style="margin-top:16px">Install Summit</button>`}
       <p class="tiny muted" style="text-align:center;margin-top:18px">Summit v${VER} · everything stays on this phone, encrypted.</p>`);
+  }
+  function compassSheet() {
+    const c = S.compass || {};
+    sheet(`<h2>Compass</h2><div class="guide">${c.purpose ? `<b>Purpose</b><p>${esc(c.purpose)}</p>` : ""}${c.vision ? `<b>Vision${c.visionDate ? `, ${esc(nice(c.visionDate))}` : ""}</b><p>${esc(c.vision)}</p>` : ""}
+      ${[1, 2, 3, 4].filter(q => c.themes?.[q]).map(q => `<b>Q${q} theme</b><p>${esc(c.themes[q])}</p>`).join("")}
+      ${S.checkpoints.length ? `<b>Checkpoints</b>${S.checkpoints.map(x => `<p>${esc(nice(x.date))}: ${esc(x.label)} below ${fmt(x.below)} → ${esc(x.action)}.</p>`).join("")}` : ""}
+      ${S.alarms.map(x => `<p>Any month: ${esc(x.label)} above ${fmt(x.above)} → ${esc(x.action)}.</p>`).join("")}
+      ${(c.sections || []).map(sec => `<b>${esc(sec.title)}</b>${sec.items.map(i => `<p>${esc(i)}</p>`).join("")}`).join("")}</div>
+      <div class="acts"><button class="btn" data-act="editcompass">Edit</button><button class="btn pri" data-act="close">Done</button></div>`);
+  }
+  function editCompass() {
+    const c = S.compass || (S.compass = { sections: [] }), secs = c.sections || (c.sections = []);
+    const fields = [{ k: "purpose", label: "Purpose", type: "textarea" }, { k: "vision", label: "Vision", type: "textarea" }, ...[1, 2, 3, 4].map(q => ({ k: "t" + q, label: `Q${q} theme` })), ...secs.map((x, i) => ({ k: "s" + i, label: `${esc(x.title)}, one per line`, type: "textarea" })),
+      { k: "scard", label: "Weekly scorecard, one per line: label | unit", type: "textarea" }];
+    form("Edit the compass", fields, { purpose: c.purpose, vision: c.vision, ...Object.fromEntries([1, 2, 3, 4].map(q => ["t" + q, c.themes?.[q] || ""])), ...Object.fromEntries(secs.map((x, i) => ["s" + i, x.items.join("\n")])), scard: S.scorecard.map(m => `${m.label}${m.unit ? " | " + m.unit : ""}`).join("\n") },
+      v => { c.purpose = v.purpose; c.vision = v.vision; c.themes = Object.fromEntries([1, 2, 3, 4].filter(q => v["t" + q]).map(q => [q, v["t" + q]])); secs.forEach((x, i) => { x.items = v["s" + i].split("\n").map(t => t.trim()).filter(Boolean); });
+        const old = Object.fromEntries(S.scorecard.map(m => [m.label, m])); S.scorecard = v.scard.split("\n").map(l => l.split("|").map(t => t.trim())).filter(x => x[0]).map(([label, unit]) => old[label] ? { ...old[label], unit: unit || "" } : { id: uid("m"), label, unit: unit || "" }); });
+  }
+  function loadPlan(id) {
+    const x = (C.starters || []).find(s2 => s2.id === id); if (!x || S.loaded.includes(id)) return;
+    if (S.objectives.length && !confirm(`Add ${x.name} next to what you already have?`)) return;
+    const d = JSON.parse(JSON.stringify(x)), used = new Set(S.objectives.map(o => o.slot));
+    S.year = d.year; S.reviewDay = d.reviewDay ?? S.reviewDay; viewP = null;
+    for (const o of d.objectives) { let slot = o.slot ?? 0; while (used.has(slot) && slot < 5) slot++; used.add(slot); S.objectives.push({ ...o, slot }); }
+    for (const k of d.krs) { const n = { steps: [], days: [], done: false, log: [], conf: [], grade: null, created: `${d.year}-01-01`, ...k }; S.krs.push(n); if (started(n.q)) snap(n); }
+    S.compass = d.compass; S.scorecard = [...S.scorecard, ...(d.scorecard || [])]; S.checkpoints = [...S.checkpoints, ...(d.checkpoints || [])]; S.alarms = [...S.alarms, ...(d.alarms || [])]; S.loaded.push(id);
+    closeSheet(); commit(`${x.name} loaded. The compass is the round button at the top.`);
   }
   const guideSheet = () => sheet(`<h2>How Summit works</h2><div class="guide">${(C.guide || []).map(g => `<b>${esc(g.title)}</b><p>${esc(g.line)}</p>`).join("")}</div><button class="btn pri block" data-act="close" style="margin-top:10px">Got it</button>`);
 
@@ -527,6 +594,9 @@
     if (a === "close") closeSheet();
     else if (a === "settings") settingsSheet();
     else if (a === "guide") guideSheet();
+    else if (a === "compass") compassSheet();
+    else if (a === "editcompass") editCompass();
+    else if (a === "loadplan") loadPlan(v);
     else if (a === "theme") { S.ui.theme = v; applyTheme(); save(); settingsSheet(); }
     else if (a === "year") { S.year += +v; viewP = null; save(); render(); settingsSheet(); }
     else if (a === "lock") { closeSheet(); await saveNow(); Vault.lock(); }
@@ -552,8 +622,8 @@
     else if (a === "kr") krSheet(v);
     /* logging */
     else if (a === "nstep") { const i = $("#ncur"), k = krById($('[data-act="nsave"]').dataset.v); i.value = Math.round(((i.value === "" ? +(k.start || 0) : +i.value) + +v) * 1000) / 1000; }
-    else if (a === "nsave") { const k = krById(v), val = $("#ncur").value; k.current = val === "" ? null : +val; snap(k); save(); render(); reopenKR(v); toast("Saved"); }
-    else if (a === "qn") { const k = krById(v); k.current = Math.round(((k.current ?? +(k.start || 0)) + +el.dataset.d) * 1000) / 1000; snap(k); commit(); }
+    else if (a === "nsave") { const k = krById(v), val = $("#ncur").value; setCur(k, val === "" ? null : +val); save(); render(); reopenKR(v); toast("Saved"); }
+    else if (a === "qn") { const k = krById(v); setCur(k, Math.round(((k.current ?? +(k.start || 0)) + +el.dataset.d) * 1000) / 1000); commit(); }
     else if (a === "mstep") { const k = krById(v), s = (k.steps || []).find(x => x.id === el.dataset.s); s.done = !s.done; snap(k); save(); render(); if ($(".sheet")) reopenKR(v); if (s.done) toast(score(k) >= 1 ? "All steps done" : "Step done"); }
     else if (a === "addstep") { const t = $("#newstep").value.trim(); if (!t) return; const k = krById(v); (k.steps ||= []).push({ id: uid("s"), t, done: false }); snap(k); save(); render(); reopenKR(v); setTimeout(() => $("#newstep")?.focus(), 0); }
     else if (a === "hday") { const k = krById(v), d = el.dataset.d; k.days ||= []; k.days = k.days.includes(d) ? k.days.filter(x => x !== d) : [...k.days, d].sort(); snap(k); save(); render(); if ($(".sheet")) reopenKR(v); }
@@ -570,7 +640,7 @@
     else if (a === "savereview") {
       const wk = wkKey(), W = week(wk), d = W.draft || {}, p = curQ(), nk = dk(addDays(parseDay(wk), 7));
       week(nk).prios = week(nk).prios.filter(x => x.t.trim()).map(x => ({ ...x, t: x.t.trim() }));
-      const rec = { id: uid("R"), week: wk, date: dk(), year: Y(), q: p, ...reviewRecord(p), wins: (d.wins || "").trim(), blockers: (d.blockers || "").trim(), lesson: (d.lesson || "").trim() };
+      const rec = { id: uid("R"), week: wk, date: dk(), year: Y(), q: p, ...reviewRecord(p), wins: (d.wins || "").trim(), blockers: (d.blockers || "").trim(), lesson: (d.lesson || "").trim(), sc: Object.fromEntries(Object.entries(d.sc || {}).filter(([, x]) => x !== "" && x != null).map(([k2, x]) => [k2, +x])) };
       const i = S.reviews.findIndex(r => r.week === wk && r.year === Y()); if (i >= 0) S.reviews[i] = rec; else S.reviews.push(rec);
       W.reviewed = dk(); revTab = "hist"; commit("Review saved. Next week's priorities are on the Week tab from Monday.");
     }
@@ -596,6 +666,7 @@
     const t = e.target;
     if (t.dataset.draft) { const W = week(wkKey()); W.draft ||= { conf: {} }; W.draft[t.dataset.draft] = t.value; save(); }
     else if (t.dataset.prio) { const [k, i, f] = t.dataset.prio.split("|"), N = week(k); while (N.prios.length <= +i) N.prios.push({ t: "", kr: "", done: false }); N.prios[+i][f] = t.value; save(); }
+    else if (t.dataset.sc) { const W = week(wkKey()); W.draft ||= { conf: {} }; (W.draft.sc ||= {})[t.dataset.sc] = t.value; save(); }
     else if (t.dataset.gnote) { (S.ui.gnotes ||= {})[t.dataset.gnote] = t.value; save(); }
     else if (t.dataset.gall != null) { S.ui.gall = t.value; save(); }
   });
