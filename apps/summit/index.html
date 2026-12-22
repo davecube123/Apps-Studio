@@ -5,129 +5,116 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Summit</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#131416" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Summit">
 <style>
-  :root { color-scheme: light; --bg: #f6f5f2; --card: #ffffff; --card2: #eeede9; --ink: #1d1f22; --ink2: #3c4045; --muted: #6a6f75; --line: rgba(0,0,0,.08); --grid: rgba(0,0,0,.07);
-    --accent: #257de0; --on: #fff; --shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 18px rgba(0,0,0,.05);
-    --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17;
-    --good: #0aac23; --warn: #fbb315; --serious: #f18a59; --crit: #dc3c3d;
-    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #131416; --card: #1b1d20; --card2: #25282c; --ink: #ecebe8; --ink2: #cfd0cd; --muted: #9a9ea3; --line: rgba(255,255,255,.08); --grid: rgba(255,255,255,.08);
-    --accent: #338ced; --on: #0d1117; --shadow: none; --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; } }
-  :root[data-theme="dark"] { color-scheme: dark; --bg: #131416; --card: #1b1d20; --card2: #25282c; --ink: #ecebe8; --ink2: #cfd0cd; --muted: #9a9ea3; --line: rgba(255,255,255,.08); --grid: rgba(255,255,255,.08);
-    --accent: #338ced; --on: #0d1117; --shadow: none; --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; }
+  :root { color-scheme: light; --bg: #faf8f4; --ink: #141414; --ink2: #3a3a38; --muted: #77756f; --hair: rgba(20,20,20,.12); --track: rgba(20,20,20,.08); --field: rgba(20,20,20,.045);
+    --serif: "Iowan Old Style", "Charter", "Palatino Linotype", Palatino, Georgia, serif; --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #111110; --ink: #f1eee8; --ink2: #cfccc5; --muted: #8f8c86; --hair: rgba(241,238,232,.14); --track: rgba(241,238,232,.10); --field: rgba(241,238,232,.06); } }
+  :root[data-theme="dark"] { color-scheme: dark; --bg: #111110; --ink: #f1eee8; --ink2: #cfccc5; --muted: #8f8c86; --hair: rgba(241,238,232,.14); --track: rgba(241,238,232,.10); --field: rgba(241,238,232,.06); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   [hidden] { display: none !important; }
-  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans); }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-  input, textarea, select { font: 16px/1.45 var(--sans); color: var(--ink); background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; width: 100%; outline: none; }
-  textarea { min-height: 64px; resize: vertical; } input:focus, textarea:focus, select:focus { border-color: var(--accent); }
-  main { max-width: 640px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 96px); }
-  h1 { font: 680 28px/1.15 var(--sans); letter-spacing: -.02em; margin: 2px 0 4px; }
-  h2 { font: 650 20px/1.25 var(--sans); margin: 0 0 6px; }
-  h3 { font: 700 11.5px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 26px 2px 8px; display: flex; justify-content: space-between; align-items: center; }
-  h3 .link { letter-spacing: 0; text-transform: none; }
-  p { margin: 0 0 10px; } .muted { color: var(--muted); } .small { font-size: 14px; } .tiny { font-size: 12.5px; }
-  .row { display: flex; align-items: center; gap: 10px; } .between { justify-content: space-between; } .grow { flex: 1; min-width: 0; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; margin-top: 10px; box-shadow: var(--shadow); }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border-radius: 12px; background: var(--card2); font-weight: 600; font-size: 15px; }
-  .btn.pri { background: var(--accent); color: var(--on); } .btn.block { width: 100%; } .btn.sm { padding: 7px 12px; font-size: 14px; border-radius: 10px; }
-  .link { color: var(--accent); font-weight: 600; font-size: 14px; }
-  .chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: var(--card2); font-size: 12.5px; font-weight: 600; color: var(--ink2); white-space: nowrap; }
-  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-  .seg { display: flex; background: var(--card2); border-radius: 12px; padding: 3px; gap: 3px; } .seg button { flex: 1; padding: 7px 4px; border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--muted); }
-  .seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
-  .nums { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; } .nums button { padding: 8px 0; border-radius: 9px; background: var(--card2); font-weight: 650; font-size: 14px; color: var(--muted); }
-  .nums button.on { background: var(--accent); color: var(--on); }
-  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    border-top: 1px solid var(--line); padding: 6px 4px calc(env(safe-area-inset-bottom) + 6px); display: flex; justify-content: center; }
-  nav.tabs .in { display: flex; width: 100%; max-width: 420px; } nav.tabs a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font: 600 10.5px var(--sans); color: var(--muted); text-decoration: none; padding: 2px 0; }
-  nav.tabs svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } nav.tabs a.on { color: var(--accent); }
-  .icon-btn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--card2); flex: none; } .icon-btn svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  /* stat tiles */
-  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; box-shadow: var(--shadow); }
-  .tile b { display: block; font: 700 24px/1.1 var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -.02em; } .tile span { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink2); margin-top: 2px; } .tile small { display: block; font-size: 11.5px; color: var(--muted); }
-  /* objectives and key results */
-  .obj { border-left: 4px solid var(--oc); } .obj .ohead { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; }
-  .obj .ot { font: 650 17.5px/1.3 var(--sans); } .obj .why { font-size: 13px; color: var(--muted); margin-top: 2px; }
-  .obj .osc { font: 700 22px/1 var(--sans); font-variant-numeric: tabular-nums; text-align: right; } .obj .osc small { display: block; font: 600 11px var(--sans); color: var(--muted); margin-top: 3px; }
-  .kr { display: block; width: 100%; text-align: left; padding: 11px 0 4px; border-top: 1px solid var(--line); margin-top: 10px; }
-  .kr .kt { font-size: 15px; line-height: 1.38; }
-  .bar { position: relative; height: 8px; border-radius: 8px; background: var(--card2); margin-top: 8px; } .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; background: var(--oc, var(--accent)); min-width: 0; }
-  .bar u { position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: 2px; background: var(--ink2); opacity: .55; }
-  .kmeta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .st { display: inline-flex; align-items: center; gap: 5px; font: 650 12px var(--sans); color: var(--ink2); white-space: nowrap; } .st i { width: 9px; height: 9px; border-radius: 50%; background: var(--sc); flex: none; }
-  .st.good { --sc: var(--good); } .st.warn { --sc: var(--warn); } .st.bad { --sc: var(--crit); } .st.done { --sc: var(--accent); } .st.none { --sc: var(--muted); }
-  .warnbox { background: color-mix(in srgb, var(--warn) 14%, var(--card)); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); border-radius: 14px; padding: 10px 14px; margin-top: 10px; font-size: 14px; color: var(--ink2); }
-  .cue { border-left: 4px solid var(--accent); }
-  .qbars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; align-items: end; }
-  .qbars div { text-align: center; font-size: 12px; color: var(--muted); } .qbars .col { height: 54px; background: var(--card2); border-radius: 6px; position: relative; overflow: hidden; margin-bottom: 4px; }
-  .qbars .col i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--oc); border-radius: 4px 4px 0 0; } .qbars b { display: block; color: var(--ink); font-size: 13px; font-variant-numeric: tabular-nums; }
-  /* week */
-  .li { display: flex; gap: 12px; align-items: flex-start; padding: 11px 0; border-top: 1px solid var(--line); } .li:first-child { border-top: 0; }
-  .tick { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--muted); flex: none; margin-top: 1px; display: grid; place-items: center; font-size: 13px; color: var(--on); }
-  .tick.on { background: var(--accent); border-color: var(--accent); } .li.done .tt { color: var(--muted); text-decoration: line-through; }
-  .tt { font-size: 15.5px; line-height: 1.38; text-align: left; }
-  .tag { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--muted); margin-top: 3px; } .tag::before { content: ""; width: 8px; height: 8px; border-radius: 3px; background: var(--oc, var(--muted)); }
-  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 8px; } .days button { padding: 6px 0 5px; border-radius: 10px; background: var(--card2); font: 650 12px var(--sans); color: var(--muted); }
-  .days button.on { background: var(--oc, var(--accent)); color: #fff; } .days button.today { outline: 2px solid var(--ink2); outline-offset: -2px; } .days button:disabled { opacity: .35; }
-  .qk { display: flex; align-items: center; gap: 8px; margin-top: 8px; } .qk .v { font: 700 18px var(--sans); font-variant-numeric: tabular-nums; min-width: 54px; }
-  .pm { width: 40px; height: 40px; border-radius: 50%; background: var(--card2); font-size: 22px; font-weight: 600; flex: none; } .pm.plus { background: var(--accent); color: var(--on); }
-  .step { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; } .step:first-child { border-top: 0; }
-  .box { width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--muted); flex: none; display: grid; place-items: center; color: var(--on); font-size: 13px; } .step.on .box { background: var(--accent); border-color: var(--accent); } .step.on span.grow { color: var(--muted); text-decoration: line-through; }
-  /* charts */
-  .chart { position: relative; margin-top: 10px; } .chart svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
-  .chart text { font: 10px var(--sans); fill: var(--muted); } .chart .lbl { font-weight: 650; fill: var(--ink2); }
-  .tip { position: absolute; top: 0; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 8px; white-space: nowrap; transform: translate(-50%, -110%); }
-  .hist { padding: 9px 0; border-top: 1px solid var(--line); } .hist:first-child { border-top: 0; }
-  table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; } .tbl td { padding: 5px 0; border-top: 1px solid var(--line); } .tbl td:last-child { text-align: right; }
-  .guide p { font-size: 14.5px; } .guide b { display: block; font-size: 14px; margin-top: 12px; }
-  /* sheets */
-  .back { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.35); display: flex; align-items: flex-end; justify-content: center; animation: fade .18s ease; }
-  .sheet { width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; background: var(--bg); border-radius: 22px 22px 0 0; padding: 10px 18px calc(env(safe-area-inset-bottom) + 22px); animation: up .22s cubic-bezier(.2,.8,.2,1); }
-  .sheet .grab { width: 40px; height: 5px; border-radius: 5px; background: var(--line); margin: 0 auto 12px; }
-  .sheet label { display: block; font-size: 13px; color: var(--muted); font-weight: 600; margin: 12px 2px 5px; } .sheet .acts { display: flex; gap: 8px; margin-top: 18px; } .sheet .acts .btn { flex: 1; }
-  @keyframes up { from { transform: translateY(30px); opacity: 0; } } @keyframes fade { from { opacity: 0; } }
-  .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 84px); z-index: 90; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14.5px; font-weight: 600; max-width: 90vw; animation: up .2s ease; }
+  input { font: inherit; color: var(--ink); background: transparent; border: 0; border-radius: 0; outline: none; width: 100%; min-width: 0; }
+  input::placeholder { color: var(--muted); opacity: .75; }
+  main { max-width: 620px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 28px) 24px calc(env(safe-area-inset-bottom) + 56px); }
+  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .qname { font: 600 13px var(--sans); letter-spacing: .16em; text-transform: uppercase; }
+  .days { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .menu { width: 40px; height: 40px; margin: -10px -10px 0 0; border-radius: 50%; display: grid; place-items: center; color: var(--muted); font-size: 18px; letter-spacing: 1px; flex: none; }
+  .menu:hover { color: var(--ink); background: var(--field); }
+  .eyebrow { font: 600 11px var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .obj { margin-top: 44px; }
+  .obj .title { display: block; width: 100%; text-align: left; font: 400 21px/1.3 var(--serif); letter-spacing: -.005em; margin: 6px 0 0; }
+  .obj.primary .title { font-size: 34px; line-height: 1.15; letter-spacing: -.015em; }
+  .obj + .obj { padding-top: 36px; border-top: 1px solid var(--hair); }
+  .kr { margin-top: 26px; }
+  .obj.primary .kr { margin-top: 30px; }
+  .kr .kt { font-size: 15px; line-height: 1.4; color: var(--ink2); }
+  .kr .row { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kr .num { width: 5.4ch; flex: none; font: 500 26px/1.1 var(--serif); padding: 2px 4px; margin-left: -4px; border-radius: 8px; transition: background .15s; }
+  .kr .num:hover, .kr .num:focus { background: var(--field); }
+  .kr .of { color: var(--muted); font-size: 14.5px; flex: 1; min-width: 0; }
+  .kr .pct { font-size: 13px; color: var(--muted); }
+  .step { width: 32px; height: 32px; border-radius: 50%; color: var(--muted); font-size: 18px; line-height: 1; display: grid; place-items: center; align-self: center; flex: none; }
+  .step:hover { color: var(--ink); background: var(--field); }
+  .bar { position: relative; height: 4px; background: var(--track); border-radius: 4px; margin-top: 10px; }
+  .bar i { position: absolute; inset: 0 auto 0 0; background: var(--ink); border-radius: 4px; transition: width .6s cubic-bezier(.2,.8,.2,1); }
+  .bar u { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--muted); opacity: .7; }
+  .obj.primary .bar { height: 6px; }
+  .bump { animation: bump .45s cubic-bezier(.2,.8,.2,1); } @keyframes bump { 40% { transform: translateY(-3px); } }
+  .add { display: block; margin-top: 40px; font-size: 14px; color: var(--muted); }
+  .add:hover { color: var(--ink); }
+  .pulse { margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--ink); }
+  .field { margin-top: 14px; } .field label { display: block; font-size: 12.5px; color: var(--muted); }
+  .field input { font: 400 18px/1.4 var(--serif); padding: 6px 0; border-bottom: 1px solid var(--hair); } .field input:focus { border-bottom-color: var(--ink); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 12px 20px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 600; font-size: 15px; transition: transform .12s; }
+  .btn:active { transform: scale(.97); } .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--hair); } .btn.block { width: 100%; }
+  .pulse .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; } .pulse .foot span { font-size: 13px; color: var(--muted); }
+  .note { font-size: 13px; color: var(--muted); }
+  .link { text-decoration: underline; text-underline-offset: 3px; color: var(--ink); font-size: 13px; }
+  h1 { font: 400 34px/1.15 var(--serif); letter-spacing: -.015em; margin: 14px 0 6px; }
+  .lede { color: var(--muted); font-size: 15px; margin: 0 0 8px; }
+  .sec { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--hair); }
+  .in { font: 400 20px/1.35 var(--serif); padding: 8px 0; border-bottom: 1px solid var(--hair); } .in:focus { border-bottom-color: var(--ink); }
+  .in.big { font-size: 26px; }
+  .krin { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 4px; }
+  .krin input { font-size: 15px; padding: 7px 0; border-bottom: 1px solid var(--hair); font-variant-numeric: tabular-nums; } .krin input:focus { border-bottom-color: var(--ink); }
+  .krblock { margin-top: 18px; } .krblock .t { font-size: 16px; padding: 7px 0; border-bottom: 1px solid var(--hair); } .krblock .t:focus { border-bottom-color: var(--ink); }
+  .krhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .x { font-size: 13px; color: var(--muted); } .x:hover { color: var(--ink); }
+  .res { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--hair); font-size: 15px; }
+  .res b { font-weight: 600; white-space: nowrap; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; } .res .v { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13.5px; }
+  .tag.hit::before { content: "● "; } .tag.partial::before { content: "◐ "; } .tag.miss::before { content: "○ "; }
+  .back { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.3); display: flex; align-items: flex-end; justify-content: center; animation: fade .18s ease; }
+  .sheet { width: 100%; max-width: 620px; max-height: 92vh; overflow-y: auto; background: var(--bg); border-radius: 20px 20px 0 0; padding: 22px 24px calc(env(safe-area-inset-bottom) + 26px); animation: up .22s cubic-bezier(.2,.8,.2,1); }
+  @media (min-width: 700px) { .back { align-items: center; } .sheet { border-radius: 20px; max-height: 86vh; } }
+  .sheet h2 { font: 400 24px/1.2 var(--serif); margin: 0 0 6px; }
+  .mi { display: block; width: 100%; text-align: left; padding: 13px 0; border-bottom: 1px solid var(--hair); font-size: 16px; } .mi small { color: var(--muted); font-size: 13px; margin-left: 6px; }
+  .seg { display: flex; gap: 6px; margin-top: 8px; } .seg button { flex: 1; padding: 8px; border-radius: 999px; font-size: 14px; color: var(--muted); box-shadow: inset 0 0 0 1px var(--hair); } .seg button.on { background: var(--ink); color: var(--bg); box-shadow: none; }
+  @keyframes up { from { transform: translateY(24px); opacity: 0; } } @keyframes fade { from { opacity: 0; } }
+  .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 24px); z-index: 90; background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; max-width: 90vw; text-align: center; }
   .isteps { padding-left: 20px; margin: 6px 0 4px; } .isteps li { margin: 6px 0; font-size: 15px; } .ic2 { width: 18px; height: 18px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .dots3 { font-weight: 700; letter-spacing: 1px; }
+  .ver { text-align: center; font-size: 12px; color: var(--muted); margin-top: 22px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 <main id="app"></main>
-<nav class="tabs" id="tabs" hidden><div class="in"></div></nav>
 <input type="file" id="importfile" accept=".json,application/json" hidden>
 <script src="lib/vault.js"></script>
 <script>
 (() => {
   "use strict";
-  const VER = 2;
+  const VER = 3;
   const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const toast = (m, ms = 2400) => { document.querySelectorAll(".toast").forEach(t => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms); };
-  const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const toast = (m, ms = 2200) => { document.querySelectorAll(".toast").forEach(t => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms); };
+  const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const dk = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const parseDay = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
   const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
   const day0 = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
   const monday = d => { const x = day0(d); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
-  const short = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-  const nice = k => parseDay(k).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
-  const fmt = n => n == null || isNaN(n) ? "–" : Math.abs(n) >= 1000 ? Math.round(n).toLocaleString("en-GB") : String(Math.round(n * 100) / 100);
-  const f1 = x => x == null || isNaN(x) ? "–" : (Math.round(x * 100) / 100).toFixed(2);
+  const nice = d => (typeof d === "string" ? (d.length > 10 ? new Date(d) : parseDay(d)) : d).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  const longDate = k => parseDay(k).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const fmt = n => n == null || n === "" || isNaN(n) ? "–" : Math.abs(n) >= 1000 ? Math.round(n).toLocaleString("en-GB") : String(Math.round(n * 100) / 100);
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-  const DAYN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], DAYF = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-  const AREAS = [["personal", "Personal"], ["work", "Work"]];
-  const TYPES = [["number", "Number target"], ["milestones", "Milestones"], ["habit", "Habit (times per week)"], ["yesno", "Yes or no"], ["limit", "Limit (stay at or under)"]];
+  const num = v => v === "" || v == null || isNaN(+v) ? null : +v;
 
-  /* ---------- State: everything you enter, encrypted on this phone ----------
-     The sealed content file carries a random key (_stateKey). Once unlocked, the state is encrypted with it (AES-GCM)
-     in IndexedDB, or localStorage where IndexedDB is missing; backups use the same key. */
+  /* ---------- Schema ----------
+     State     { v: 3, quarter: Quarter | null, archive: Archived[], used: [starter ids], ui: { theme } }
+     Quarter   { id, name, start, end, objectives: Objective[1..3], lever: { week, text, blocker }, pulses: PulseLog[] }
+     Objective { id, title, primary, krs: KeyResult[2..3] }      exactly one objective is primary
+     KeyResult { id, title, start, target, current, unit }       target < start: lower is better; target = start: a ceiling
+     PulseLog  { at, week, lever, blocker, values: { krId: current } }   one per week, logging again replaces it
+     Archived  = Quarter + { closedAt, lesson, results: { krId: "hit" | "partial" | "miss" } }
+     All of it is encrypted on this phone with the key carried by the sealed content file. */
+  const MAX_OBJ = 3, MIN_KR = 2, MAX_KR = 3;
   let SK = null, S = null, C = null;
   const b64 = u => { let s = ""; const a = new Uint8Array(u); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
   const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -143,555 +130,292 @@
     };
   })();
   let saveT = null;
-  const save = () => { clearTimeout(saveT); saveT = setTimeout(saveNow, 400); };
+  const save = () => { clearTimeout(saveT); saveT = setTimeout(saveNow, 300); };
   async function saveNow() { clearTimeout(saveT); if (!S || !SK) return; try { await store.set("state", await seal(S)); } catch (e) { toast("Couldn't save on this phone"); } }
-  function fresh() { const n = new Date(); return { v: 1, year: n.getMonth() === 11 ? n.getFullYear() + 1 : n.getFullYear(), reviewDay: 5, objectives: [], krs: [], weeks: {}, reviews: [], grades: {}, ui: { theme: "auto", area: "all" } }; }
-  function norm() { S.objectives ||= []; S.krs ||= []; S.weeks ||= {}; S.reviews ||= []; S.grades ||= {}; S.ui ||= {}; S.ui.theme ||= "auto"; S.ui.area ||= "all"; if (S.reviewDay == null) S.reviewDay = 5; S.loaded ||= []; S.scorecard ||= []; S.checkpoints ||= []; S.alarms ||= []; }
+  const fresh = () => ({ v: 3, quarter: null, archive: [], used: [], ui: { theme: "auto" } });
+  const calQ = (y, q) => [dk(new Date(y, (q - 1) * 3, 1)), dk(new Date(y, q * 3, 0))];
+  const quarterOf = d => { const y = d.getFullYear(), q = Math.floor(d.getMonth() / 3) + 1, [start, end] = calQ(y, q); return { name: `Q${q} ${y}`, start, end }; };
+  const followingQuarter = qr => quarterOf(addDays(parseDay(qr.end), 1));
+  const newQuarter = (name, start, end) => ({ id: uid("q"), name, start, end, objectives: [], lever: { week: "", text: "", blocker: "" }, pulses: [] });
 
-  /* ---------- Periods: the year (p = 0) and its quarters (p = 1..4) ---------- */
-  const Y = () => S.year;
-  const bounds = p => p ? [new Date(Y(), (p - 1) * 3, 1), new Date(Y(), p * 3, 0)] : [new Date(Y(), 0, 1), new Date(Y(), 11, 31)];
-  const pName = p => p ? `Q${p}` : "Year";
-  function curQ(d = new Date()) { if (d.getFullYear() < Y()) return 1; if (d.getFullYear() > Y()) return 4; return Math.floor(d.getMonth() / 3) + 1; }
-  function elapsed(p, d = new Date()) { const [s, e] = bounds(p), T = (addDays(e, 1) - s); return clamp((day0(d) - s + 864e5 / 2) / T); }
-  const started = p => day0(new Date()) >= bounds(p)[0], ended = p => day0(new Date()) > bounds(p)[1];
-  function weeksIn(p) { const [s, e] = bounds(p), out = []; for (let w = monday(s); w <= e; w = addDays(w, 7)) out.push(dk(w)); return out; }
-  const weekNo = (p, d = new Date()) => Math.max(1, Math.min(weeksIn(p).length, weeksIn(p).indexOf(dk(monday(d))) + 1 || (d < bounds(p)[0] ? 1 : weeksIn(p).length)));
-  const wkKey = (d = new Date()) => dk(monday(d));
-  const week = k => S.weeks[k] || (S.weeks[k] = { prios: [] });
-
-  /* ---------- Scores ---------- */
-  const objById = id => S.objectives.find(o => o.id === id);
-  const krById = id => S.krs.find(k => k.id === id);
-  const oc = o => `var(--s${(o?.slot ?? 0) % 6 + 1})`;
-  const krsOf = (oid, p) => S.krs.filter(k => k.oid === oid && k.q === p);
-  const krsIn = p => S.krs.filter(k => k.q === p && objById(k.oid) && areaOk(objById(k.oid)));
-  const areaOk = o => S.ui.area === "all" || o.area === S.ui.area;
-  /* a habit counts the weeks from the one it was added in; a week is hit at perWeek days. Pace counts finished weeks
-     (plus this week once it is hit), so an unfinished week never reads as a miss. */
-  function habitWeeks(k) {
-    const [s, e] = bounds(k.q), set = new Set(k.days || []), from = k.created && parseDay(k.created) > s ? dk(monday(parseDay(k.created))) : "", t = day0(new Date());
-    const ws = weeksIn(k.q).filter(w => w >= from), isHit = w => { let n = 0; for (let i = 0; i < 7; i++) { const d = addDays(parseDay(w), i); if (d >= s && d <= e && set.has(dk(d))) n++; } return n >= (k.perWeek || 1); };
-    const hits = ws.filter(isHit), past = ws.filter(w => addDays(parseDay(w), 6) < t || isHit(w)).length;
-    return { hit: hits.length, total: ws.length, past };
-  }
-  /* a key result can be due before its period ends; its pace and end follow the due date */
-  const kb = k => { const [s, e] = bounds(k.q), d = k.due ? parseDay(k.due) : null; return [s, d && d >= s && d < e ? d : e]; };
-  const kEl = (k, d = new Date()) => { const [s, e] = kb(k); return clamp((day0(d) - s + 864e5 / 2) / (addDays(e, 1) - s)); };
-  const kEnded = k => day0(new Date()) > kb(k)[1];
-  /* expected value on a date along the key result's own path (milestones), else a straight line */
-  function pathAt(k, d) {
-    const P = (k.path || []).map(([t, v]) => [parseDay(t), +v]); if (P.length < 2) return null; const x = day0(d);
-    if (x <= P[0][0]) return P[0][1]; for (let i = 1; i < P.length; i++) if (x <= P[i][0]) { const [t0, v0] = P[i - 1], [t1, v1] = P[i]; return v0 + (v1 - v0) * (x - t0) / (t1 - t0); }
-    return P[P.length - 1][1];
-  }
-  const numScore = (k, c) => { const a = +k.start || 0, b = +k.target; if (b === a) return c >= b ? 1 : 0; return clamp((c - a) / (b - a)); };
-  const paceOf = k => { if (k.type === "habit") { const h = habitWeeks(k); return h.total ? h.past / h.total : 0; } if (k.type === "limit") return 1;
-    if (k.type === "number" && k.path) { const v = pathAt(k, new Date()); if (v != null) return numScore(k, v); } return kEl(k); };
-  function score(k) {
-    if (k.grade != null) return k.grade;
-    if (k.type === "number") return numScore(k, k.current == null ? +k.start || 0 : +k.current);
-    if (k.type === "limit") return k.current == null || +k.current <= +k.target ? 1 : 0;
-    if (k.type === "milestones") { const st = k.steps || []; return st.length ? st.filter(x => x.done).length / st.length : 0; }
-    if (k.type === "habit") { const h = habitWeeks(k); return h.total ? h.hit / h.total : 0; }
-    return k.done ? 1 : 0;
-  }
-  const lastConf = k => (k.conf || []).length ? k.conf[k.conf.length - 1][1] : null;
-  /* status against pace: within 0.10 of pace is on track, within 0.25 at risk, further behind */
-  function status(k) {
-    const sc = score(k);
-    if (k.type === "limit" && k.grade == null) { if (!started(k.q)) return ["none", "Not started"]; if (sc < 1) return ["bad", "Behind"]; return kEnded(k) ? ["done", "Done"] : ["good", "On track"]; }
-    if (sc >= 1) return ["done", "Done"];
-    if (!started(k.q)) return ["none", "Not started"];
-    if (kEnded(k)) return k.commit === "stretch" && sc >= 0.6 ? ["done", "Done"] : ["bad", "Behind"];
-    if (k.type === "yesno") { const c = lastConf(k); return c == null || c >= 7 ? ["good", "On track"] : c >= 4 ? ["warn", "At risk"] : ["bad", "Behind"]; }
-    const d = sc - paceOf(k); return d >= -0.1 ? ["good", "On track"] : d >= -0.25 ? ["warn", "At risk"] : ["bad", "Behind"];
-  }
-  const stHTML = k => { const [c, l] = status(k); return `<span class="st ${c}"><i></i>${l}</span>`; };
-  const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
-  /* the year's score for an objective blends its yearly key results with each quarter that has key results */
-  const objScore = (o, p) => p ? mean(krsOf(o.id, p).map(score)) : mean([...krsOf(o.id, 0).map(score), ...[1, 2, 3, 4].map(q => objScore(o, q)).filter(x => x != null)]);
-  const periodScore = p => mean(S.objectives.filter(areaOk).map(o => objScore(o, p)).filter(x => x != null));
-  const money = (k, n) => n == null ? "–" : (k.money ? "₱" : "") + fmt(n);
-  function valueText(k) {
-    if (k.type === "number") return `${money(k, k.current ?? k.start ?? 0)} / ${money(k, k.target)}${k.unit ? " " + esc(k.unit) : ""}`;
-    if (k.type === "limit") return `${k.current == null ? "Not measured yet" : money(k, k.current) + (k.unit ? " " + esc(k.unit) : "")} · at most ${money(k, k.target)}${k.unit ? " " + esc(k.unit) : ""}`;
-    if (k.type === "milestones") { const st = k.steps || []; return `${st.filter(x => x.done).length} of ${st.length} steps`; }
-    if (k.type === "habit") { const h = habitWeeks(k); return `${h.hit} of ${h.total} weeks hit · ${k.perWeek || 1}× a week`; }
-    return k.done ? "Done" : "Not yet";
-  }
-  /* record today's score so the charts can draw the climb */
-  function snap(k) { const s = Math.round(score(k) * 1000) / 1000, t = dk(); k.log ||= []; const L = k.log; if (L.length && L[L.length - 1][0] === t) L[L.length - 1][1] = s; else L.push([t, s]); k.touched = t; }
-  /* key results that count the same thing (a quarter's "Paying hotels" and the year's) share one number */
-  function setCur(k, v) { k.current = v; snap(k); for (const x of S.krs) if (x !== k && (x.link === k.id || k.link === x.id) && (x.type === "number" || x.type === "limit")) { x.current = v; snap(x); } }
-  function setConf(k, c) { k.conf ||= []; const t = dk(); if (k.conf.length && k.conf[k.conf.length - 1][0] === t) k.conf[k.conf.length - 1][1] = c; else k.conf.push([t, c]); }
-  /* straight-line forecast from the first and last logged scores this period */
-  function forecast(k) {
-    if (k.type === "yesno" || k.type === "limit" || k.grade != null || kEnded(k)) return null; const [s, e] = kb(k), L = (k.log || []).filter(([d]) => parseDay(d) >= s && parseDay(d) <= e);
-    if (L.length < 2) return null; const [d0, v0] = L[0], [d1, v1] = L[L.length - 1], days = (parseDay(d1) - parseDay(d0)) / 864e5; if (days < 3) return null;
-    return clamp(v1 + (v1 - v0) / days * ((e - parseDay(d1)) / 864e5));
+  /* the earlier Summit (a year plan with several kinds of key result) becomes this quarter; the old data stays downloadable */
+  function migrate(old) {
+    if (old?.v === 3) return old;
+    const s = fresh(); if (!old) return s; s.ui.theme = old.ui?.theme || "auto"; s.legacy = old;
+    const y = old.year || new Date().getFullYear(), n = new Date(), q = n.getFullYear() < y ? 1 : n.getFullYear() > y ? 4 : Math.floor(n.getMonth() / 3) + 1;
+    const conv = k => k.type === "limit" ? { start: +k.target, target: +k.target, current: k.current ?? null, unit: k.unit || "" }
+      : k.type === "yesno" ? { start: 0, target: 1, current: k.done ? 1 : 0, unit: "" }
+      : k.type === "number" ? { start: +k.start || 0, target: +k.target, current: k.current ?? (+k.start || 0), unit: k.money ? "₱" : (k.unit || "") } : null;
+    const objs = (old.objectives || []).filter(o => !o.archived).map(o => ({ o, krs: (old.krs || []).filter(k => k.oid === o.id && k.q === q && conv(k)) })).filter(x => x.krs.length).slice(0, MAX_OBJ);
+    if (objs.length) {
+      const [st, en] = calQ(y, q); s.quarter = newQuarter(`Q${q} ${y}`, st, en);
+      s.quarter.objectives = objs.map(({ o, krs }, i) => ({ id: uid("o"), title: o.focus?.[q] || o.title, primary: i === 0, krs: krs.slice(0, MAX_KR).map(k => ({ id: uid("k"), title: k.title, ...conv(k) })) }));
+    }
+    if ((old.loaded || []).length) s.used.push("*");
+    return s;
   }
 
-  /* ---------- Charts: one axis, pace dashed, your score solid, hover for values ---------- */
-  function climb(k) {
-    const W = 320, H = 150, L = 30, R = 44, T = 10, B = 22, w = W - L - R, h = H - T - B, [s, e] = kb(k), span = (addDays(e, 1) - s);
-    const X = d => L + clamp((d - s) / span) * w, Yv = v => T + (1 - v) * h;
-    const log = (k.log || []).filter(([d]) => parseDay(d) >= s && parseDay(d) <= e);
-    const pts = []; if (!log.length || parseDay(log[0][0]) > s) pts.push([s, log.length ? 0 : score(k)]);
-    for (const [d, v] of log) pts.push([parseDay(d), v]);
-    const today = day0(new Date()); if (today > s && today <= e && pts[pts.length - 1][0] < today) pts.push([today, pts[pts.length - 1][1]]);
-    const path = pts.map(([d, v], i) => (i ? `H${X(d).toFixed(1)}V${Yv(v).toFixed(1)}` : `M${X(d).toFixed(1)},${Yv(v).toFixed(1)}`)).join("");
-    const last = pts[pts.length - 1], tx = today >= s && today <= e ? X(today) : null;
-    const hov = pts.map(([d, v]) => [X(d), Yv(v), `${short(d)} · ${f1(v)}`]);
-    return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" data-pts='${esc(JSON.stringify(hov))}' role="img" aria-label="Score over the ${pName(k.q)} against pace">
-      ${[0, .5, 1].map(v => `<line x1="${L}" x2="${L + w}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${Yv(v) + 3}" text-anchor="end">${v.toFixed(1)}</text>`).join("")}
-      <line x1="${L}" x2="${L + w}" y1="${Yv(.7)}" y2="${Yv(.7)}" stroke="var(--grid)" stroke-dasharray="2 3"/><text x="${L - 6}" y="${Yv(.7) + 3}" text-anchor="end">0.7</text>
-      ${tx != null ? `<line x1="${tx}" x2="${tx}" y1="${T}" y2="${T + h}" stroke="var(--muted)" stroke-opacity=".35"/>` : ""}
-      ${k.type === "limit" ? "" : k.type === "number" && (k.path || []).length > 1 ? `<path d="${[s, ...k.path.map(([t]) => parseDay(t)).filter(t => t > s && t <= e), e].map((t, i) => `${i ? "L" : "M"}${X(t).toFixed(1)},${Yv(numScore(k, pathAt(k, t))).toFixed(1)}`).join("")}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4"/><text x="${L + w + 6}" y="${Yv(numScore(k, pathAt(k, e))) + 3}" class="lbl">Pace</text>`
-        : `<line x1="${L}" y1="${Yv(0)}" x2="${L + w}" y2="${Yv(1)}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4"/><text x="${L + w + 6}" y="${Yv(1) + 3}" class="lbl">Pace</text>`}
-      <path d="${path}" fill="none" stroke="${oc(objById(k.oid))}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-      <circle cx="${X(last[0])}" cy="${Yv(last[1])}" r="4.5" fill="${oc(objById(k.oid))}" stroke="var(--card)" stroke-width="2"/>
-      <text x="${X(last[0]) + 8}" y="${Yv(last[1]) + 4}" class="lbl">${f1(last[1])}</text>
-      <text x="${L}" y="${H - 6}">${short(s)}</text><text x="${L + w}" y="${H - 6}" text-anchor="end">${short(e)}</text>
-      <g class="hv" visibility="hidden"><line y1="${T}" y2="${T + h}" stroke="var(--ink2)" stroke-opacity=".4"/><circle r="4" fill="var(--ink)"/></g></svg><div class="tip" hidden></div></div>`;
+  /* ---------- Progress ---------- */
+  const isCeiling = k => +k.start === +k.target;
+  function progress(k) {
+    const a = +k.start || 0, b = +k.target, c = k.current == null ? null : +k.current;
+    if (isCeiling(k)) return c == null || c <= b ? 1 : 0;
+    return clamp(((c ?? a) - a) / (b - a));
   }
-  /* weekly review history: score and pace, or average confidence (separate charts, never two axes) */
-  function lineChart(rows, key, max, label, paceKey) {
-    if (rows.length < 2) return `<p class="small muted" style="margin:6px 0 0">${rows.length ? "One review so far. The line appears after the second." : "Saved reviews draw a line here."}</p>`;
-    const W = 320, H = 140, L = 30, R = 50, T = 10, B = 22, w = W - L - R, h = H - T - B, n = rows.length;
-    const X = i => L + (n === 1 ? w / 2 : i / (n - 1) * w), Yv = v => T + (1 - v / max) * h, ticks = max === 1 ? [0, .5, 1] : [1, 5, 10];
-    const line = k => rows.map((r, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Yv(r[k] ?? 0).toFixed(1)}`).join("");
-    const last = rows[n - 1], hov = rows.map((r, i) => [X(i), Yv(r[key] ?? 0), `${short(parseDay(r.date))} · ${max === 1 ? f1(r[key]) : fmt(r[key])}${paceKey ? ` (pace ${f1(r[paceKey])})` : ""}`]);
-    return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" data-pts='${esc(JSON.stringify(hov))}' role="img" aria-label="${esc(label)} by week">
-      ${ticks.map(v => `<line x1="${L}" x2="${L + w}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${Yv(v) + 3}" text-anchor="end">${max === 1 ? v.toFixed(1) : v}</text>`).join("")}
-      ${paceKey ? `<path d="${line(paceKey)}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4"/><text x="${X(n - 1) + 8}" y="${Yv(last[paceKey]) + (last[paceKey] > last[key] ? -2 : 10)}" class="lbl">Pace</text>` : ""}
-      <path d="${line(key)}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-      <circle cx="${X(n - 1)}" cy="${Yv(last[key] ?? 0)}" r="4.5" fill="var(--accent)" stroke="var(--card)" stroke-width="2"/>
-      <text x="${X(n - 1) + 8}" y="${Yv(last[key] ?? 0) + (paceKey && last[paceKey] > last[key] ? 12 : 0)}" class="lbl">${esc(label)}</text>
-      <text x="${L}" y="${H - 6}">${short(parseDay(rows[0].date))}</text><text x="${L + w}" y="${H - 6}" text-anchor="end">${short(parseDay(last.date))}</text>
-      <g class="hv" visibility="hidden"><line y1="${T}" y2="${T + h}" stroke="var(--ink2)" stroke-opacity=".4"/><circle r="4" fill="var(--ink)"/></g></svg><div class="tip" hidden></div></div>`;
+  const result = k => { const p = progress(k); return p >= 1 ? "hit" : p >= 0.5 ? "partial" : "miss"; };
+  const RLABEL = { hit: "Hit", partial: "Partial", miss: "Miss" };
+  const unitOf = k => k.unit === "₱" || !k.unit ? "" : " " + k.unit;
+  const valueOf = (k, v) => v == null ? "–" : (k.unit === "₱" ? "₱" : "") + fmt(v);
+  const krLine = k => isCeiling(k) ? `${k.current == null ? "not measured" : valueOf(k, k.current)}, at most ${valueOf(k, k.target)}${unitOf(k)}` : `${valueOf(k, k.current ?? k.start)} / ${valueOf(k, k.target)}${unitOf(k)}`;
+  function timeInfo(qr) {
+    const t = day0(new Date()), s = parseDay(qr.start), e = parseDay(qr.end), total = Math.round((e - s) / 864e5) + 1;
+    if (t < s) { const n = Math.round((s - t) / 864e5); return { label: `starts in ${n} day${n === 1 ? "" : "s"}`, pace: 0, before: true }; }
+    if (t > e) return { label: "ended", pace: 1, ended: true };
+    const left = Math.round((e - t) / 864e5) + 1; return { label: `${left} day${left === 1 ? "" : "s"} left`, pace: clamp(((t - s) / 864e5 + 0.5) / total) };
   }
-  function hover(e) {
-    const svg = e.target.closest?.("svg[data-pts]"); if (!svg) return; const pts = JSON.parse(svg.dataset.pts), r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, x = (e.clientX - r.left) / r.width * vb.width;
-    let best = pts[0]; for (const p of pts) if (Math.abs(p[0] - x) < Math.abs(best[0] - x)) best = p;
-    const g = svg.querySelector(".hv"), tip = svg.parentElement.querySelector(".tip"); g.setAttribute("visibility", "visible"); g.querySelector("line").setAttribute("x1", best[0]); g.querySelector("line").setAttribute("x2", best[0]);
-    g.querySelector("circle").setAttribute("cx", best[0]); g.querySelector("circle").setAttribute("cy", best[1]);
-    tip.hidden = false; tip.textContent = best[2]; tip.style.left = clamp(best[0] / vb.width * r.width, 50, r.width - 50) + "px"; tip.style.top = best[1] / vb.height * r.height + "px";
-  }
-  document.addEventListener("pointermove", hover); document.addEventListener("pointerdown", hover);
-  document.addEventListener("pointerleave", e => { const svg = e.target.closest?.("svg[data-pts]"); if (!svg) return; svg.querySelector(".hv").setAttribute("visibility", "hidden"); svg.parentElement.querySelector(".tip").hidden = true; }, true);
+  const byPrimary = objs => [...objs].sort((a, b) => b.primary - a.primary);
 
-  /* ---------- Rendering ---------- */
-  const IC = {
-    peak: `<svg viewBox="0 0 24 24"><path d="M2 20 9.5 7l4 6 2.5-3.5L22 20z"/><path d="M9.5 7V3l4 1.5-4 1.5"/></svg>`,
-    week: `<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14l2 2 4-4"/></svg>`,
-    review: `<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg>`,
-    compass: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>`,
-    gear: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>`
-  };
-  const TABS = [["", "Overview", IC.peak], ["week", "Week", IC.week], ["review", "Review", IC.review]];
-  const route = () => location.hash.replace(/^#\/?/, "").split("?")[0] || "";
-  let viewP = null, revTab = "week";
+  /* ---------- Views ---------- */
+  let view = "main", draft = null, resetDraft = null;
   function render() {
-    if (!S) return; const r = route();
-    $("#tabs").hidden = false; $("#tabs .in").innerHTML = TABS.map(([k, l, i]) => `<a href="#/${k}" class="${r === k ? "on" : ""}">${i}${l}</a>`).join("");
-    const y = scrollY, same = render.last === r;
-    $("#app").innerHTML = r === "week" ? viewWeek() : r === "review" ? viewReview() : viewOverview();
-    scrollTo(0, same ? y : 0); render.last = r;
-  }
-  const head = (title, sub) => `<div class="row between"><div class="grow"><h1>${title}</h1>${sub ? `<div class="muted small">${sub}</div>` : ""}</div>${S.compass ? `<button class="icon-btn" data-act="compass" aria-label="Compass">${IC.compass}</button>` : ""}<button class="icon-btn" data-act="settings" aria-label="Settings">${IC.gear}</button></div>`;
-  /* checkpoints from the plan: a dated test on a key result's number, and alarms that apply any month */
-  function courseNotes() {
-    const out = [], t = day0(new Date());
-    for (const c of S.checkpoints) { const k = krById(c.kr); if (!k) continue; const d = parseDay(c.date), v = (k.current ?? k.start ?? 0) - (c.minus || 0), days = (d - t) / 864e5;
-      if (days < 0 && days >= -21 && v < c.below) out.push(["warn", `${short(d)} checkpoint missed: ${c.label} ${fmt(v)}, below ${fmt(c.below)}. ${c.action}.`]);
-      else if (days >= 0 && days <= 21) out.push(["cue", `Checkpoint on ${short(d)}: ${c.label} at ${fmt(c.below)} or more (now ${fmt(v)}). If not: ${c.action.charAt(0).toLowerCase() + c.action.slice(1)}.`]); }
-    for (const a of S.alarms) { const k = krById(a.kr); if (k && k.current != null && +k.current > a.above) out.push(["warn", `${a.label}: ${fmt(+k.current)}, above ${fmt(a.above)}. ${a.action}.`]); }
-    return out;
-  }
-  const whereNow = () => { const q = curQ(), now = new Date(); if (now < bounds(1)[0]) return `${Y()} starts in ${Math.ceil((bounds(1)[0] - day0(now)) / 864e5)} days`; if (now > bounds(4)[1]) return `${Y()} is over`; return `${Y()} · Q${q} · week ${weekNo(q)} of ${weeksIn(q).length}`; };
-  const areaSeg = () => S.objectives.some(o => o.area === "work") && S.objectives.some(o => o.area === "personal") ? `<div class="seg" style="margin-top:10px">${[["all", "All"], ...AREAS].map(([k, l]) => `<button class="${S.ui.area === k ? "on" : ""}" data-act="area" data-v="${k}">${l}</button>`).join("")}</div>` : "";
-  function warnings(p) {
-    const w = [];
-    for (const [a, l] of AREAS) { const n = S.objectives.filter(o => o.area === a && !o.archived).length; if (n > 3) w.push(`${n} ${l.toLowerCase()} objectives. Three at most keeps them sharp.`); }
-    for (const o of S.objectives.filter(areaOk)) { const n = krsOf(o.id, p).length; if (p && n > 4) w.push(`“${o.title}” has ${n} key results in Q${p}. Four at most.`); }
-    const stale = krsIn(p).filter(k => started(p) && !ended(p) && k.grade == null && score(k) < 1 && (!k.touched || (new Date() - parseDay(k.touched)) / 864e5 > 14));
-    if (stale.length) w.push(`No update for two weeks: ${stale.map(k => k.title).join("; ")}.`);
-    return w;
+    if (!S) return;
+    const y = scrollY;
+    $("#app").innerHTML = view === "setup" || !S.quarter ? viewSetup() : view === "reset" ? viewReset() : viewMain();
+    if (view === "main") scrollTo(0, y);
   }
 
-  /* 1. Overview: the whole climb at a glance */
-  function viewOverview() {
-    const p = viewP ?? curQ(), objs = S.objectives.filter(areaOk), wk = S.weeks[wkKey()];
-    if (!S.objectives.length) return `${head("Summit", whereNow())}
-      <div class="card cue" style="margin-top:16px"><h2>Start with one objective</h2>
-        <p class="small">An objective is where you want to stand by the end of ${Y()}, in words that move you. Then give it two to four key results for the quarter: outcomes you can measure.</p>
-        <p class="small muted">Three objectives at most for personal life, three at most for work. Fewer is stronger.</p>
-        <button class="btn pri block" data-act="addobj">+ Objective</button></div>
-      ${(C.starters || []).filter(x => !S.loaded.includes(x.id)).map(x => `<div class="card"><b>Or start from a ready plan</b><p class="small muted" style="margin:4px 0 10px">${esc(x.name)}: ${x.objectives.length} objectives, ${x.krs.length} key results, the weekly scorecard and your compass.</p><button class="btn block" data-act="loadplan" data-v="${esc(x.id)}">Load ${esc(x.name)}</button></div>`).join("")}
-      <button class="link" data-act="guide" style="display:block;margin:16px auto 0">How Summit works</button>`;
-    const sc = periodScore(p), krs = p ? krsIn(p) : S.krs.filter(k => objById(k.oid) && areaOk(objById(k.oid)) && started(k.q)), sts = krs.map(k => status(k)[0]), onT = sts.filter(s => s === "good" || s === "done").length;
-    const confs = krs.map(lastConf).filter(c => c != null), pace = p ? elapsed(p) : elapsed(0);
-    const needReview = started(1) && !ended(4) && !wk?.reviewed && S.krs.length && (new Date().getDay() + 6) % 7 >= (S.reviewDay + 6) % 7;
-    const per = `<div class="seg" style="margin-top:14px">${[1, 2, 3, 4, 0].map(q => `<button class="${q === p ? "on" : ""}" data-act="period" data-v="${q}">${pName(q)}${q === curQ() && started(1) && !ended(4) ? " ·" : ""}</button>`).join("")}</div>`;
-    const tiles = `<div class="tiles"><div class="tile"><b>${sc == null ? "–" : f1(sc)}</b><span>Score</span><small>Pace ${f1(pace)}</small></div>
-      <div class="tile"><b>${krs.length ? `${onT}/${krs.length}` : "–"}</b><span>On track</span><small>or done</small></div>
-      <div class="tile"><b>${confs.length ? (Math.round(mean(confs) * 10) / 10).toString() : "–"}</b><span>Confidence</span><small>average, of 10</small></div></div>`;
-    const cards = objs.filter(o => !o.archived).map(o => objCard(o, p)).join("");
-    const prev = p > 1 ? S.krs.filter(k => k.q === p - 1 && score(k) < 1 && objById(k.oid)) : [];
-    const carry = p && !krs.length && prev.length ? `<div class="card cue"><b>No key results for Q${p} yet</b><p class="small muted" style="margin:4px 0 8px">${prev.length} key result${prev.length === 1 ? "" : "s"} from Q${p - 1} ${prev.length === 1 ? "is" : "are"} unfinished.</p><button class="btn sm" data-act="carry" data-v="${p}">Carry them into Q${p}</button></div>` : "";
-    const theme = p && S.compass?.themes?.[p];
-    return `${head("Summit", whereNow())}${per}${theme ? `<p class="small" style="margin:12px 2px 0"><b>${pName(p)}:</b> ${esc(theme)}</p>` : ""}${areaSeg()}${tiles}
-      ${courseNotes().map(([c, x]) => c === "warn" ? `<div class="warnbox">${esc(x)}</div>` : `<div class="card cue small">${esc(x)}</div>`).join("")}
-      ${needReview ? `<div class="card cue"><div class="row between"><span><b>Time for the weekly review</b><div class="tiny muted">Ten minutes: numbers, confidence, next week's priorities.</div></span><a class="btn sm pri" href="#/review">Review</a></div></div>` : ""}
-      ${warnings(p).map(x => `<div class="warnbox">${esc(x)}</div>`).join("")}${carry}${cards}
-      <button class="btn block" data-act="addobj" style="margin-top:14px">+ Objective</button>
-      ${S.objectives.some(o => o.archived) ? `<h3>Archived</h3><div class="card">${S.objectives.filter(o => o.archived).map(o => `<button class="hist" data-act="editobj" data-v="${esc(o.id)}" style="display:block;width:100%;text-align:left"><span class="small">${esc(o.title)}</span></button>`).join("")}</div>` : ""}
-      <p class="tiny muted" style="text-align:center;margin-top:22px">Dashed line: pace through the ${p ? "quarter" : "year"}. 0.7 is a good score for a stretch.</p>`;
+  /* Weekly Pulse: the main canvas */
+  function viewMain() {
+    const qr = S.quarter, ti = timeInfo(qr), wk = dk(monday(new Date()));
+    if (qr.lever.week !== wk) qr.lever = { week: wk, text: "", blocker: "" };
+    const thisWeek = qr.pulses.find(p => p.week === wk), last = qr.pulses[qr.pulses.length - 1];
+    return `<div class="top"><div><span class="qname">${esc(qr.name)}</span> <span class="days">· ${esc(ti.label)}</span></div><button class="menu" data-act="menu" aria-label="Menu">•••</button></div>
+      ${ti.ended ? `<p class="note" style="margin-top:12px">The quarter is over. <button class="link" data-act="startreset">Reflect and reset</button></p>` : ""}
+      ${byPrimary(qr.objectives).map(o => `<section class="obj ${o.primary ? "primary" : ""}">
+        <div class="eyebrow">${o.primary ? "The objective" : "Also"}</div>
+        <button class="title" data-act="editobj" data-v="${esc(o.id)}">${esc(o.title)}</button>
+        ${o.krs.map(k => krHTML(k, ti)).join("")}</section>`).join("")}
+      ${qr.objectives.length < MAX_OBJ ? `<button class="add" data-act="addobj">+ Another objective</button>` : ""}
+      <section class="pulse"><div class="eyebrow">Weekly pulse · week of ${esc(nice(wk))}</div>
+        <div class="field"><label for="lever">This week's single lever</label><input id="lever" data-lever="text" maxlength="120" value="${esc(qr.lever.text)}" placeholder="The one action that moves the numbers most" enterkeyhint="next"></div>
+        <div class="field"><label for="blocker">Current blocker (optional)</label><input id="blocker" data-lever="blocker" maxlength="120" value="${esc(qr.lever.blocker)}" placeholder="What's in the way" enterkeyhint="done"></div>
+        <div class="foot"><span>${thisWeek ? `Logged ${esc(nice(thisWeek.at))}` : last ? `Last pulse ${esc(nice(last.at))}` : "No pulse yet"}</span>
+          <button class="btn" data-act="pulse">${thisWeek ? "Log again" : "Log weekly pulse"}</button></div></section>`;
   }
-  function objCard(o, p) {
-    const ks = krsOf(o.id, p), os = objScore(o, p), area = AREAS.find(a => a[0] === o.area)?.[1] || "";
-    const qb = p === 0 ? `<div class="qbars">${[1, 2, 3, 4].map(q => { const s = objScore(o, q); return `<div><div class="col"><i style="height:${(s ?? 0) * 100}%"></i></div><b>${s == null ? "–" : f1(s)}</b>Q${q}</div>`; }).join("")}</div>` : "";
-    return `<div class="card obj" style="--oc:${oc(o)}">
-      <button class="ohead" data-act="editobj" data-v="${esc(o.id)}"><span class="grow"><span class="tiny muted">${esc(area)}${o.kind ? ` · ${o.kind === "stretch" ? "Stretch" : "Committed"}` : ""}</span><div class="ot">${esc(o.title)}</div>${o.why ? `<div class="why">${esc(o.why)}</div>` : ""}${p && o.focus?.[p] ? `<div class="why" style="color:var(--ink2)"><b>${pName(p)} focus:</b> ${esc(o.focus[p])}</div>` : ""}</span>
-        <span class="osc">${os == null ? "–" : f1(os)}<small>${pName(p)}</small></span></button>${qb}
-      ${ks.map(krRow).join("")}
-      <button class="link" data-act="addkr" data-v="${esc(o.id)}|${p}" style="margin-top:10px">+ Key result${p ? ` for Q${p}` : " for the year"}</button></div>`;
-  }
-  function krRow(k) {
-    const s = score(k), pace = started(k.q) ? paceOf(k) : 0, c = lastConf(k);
-    return `<button class="kr" data-act="kr" data-v="${esc(k.id)}"><div class="kt">${esc(k.title)}</div>
-      <div class="bar" role="img" aria-label="Score ${f1(s)}, pace ${f1(pace)}"><i style="width:${s * 100}%"></i>${k.type !== "yesno" && k.type !== "limit" && started(k.q) && !kEnded(k) ? `<u style="left:calc(${pace * 100}% - 1px)"></u>` : ""}</div>
-      <div class="kmeta"><span>${valueText(k)}${k.due && kb(k)[1] < bounds(k.q)[1] ? ` · by ${short(parseDay(k.due))}` : ""}${k.commit ? ` · ${k.commit === "stretch" ? "Stretch" : "Committed"}` : ""}</span><span class="row" style="gap:10px">${c != null ? `<span>Confidence ${c}</span>` : ""}${stHTML(k)}<b style="color:var(--ink)">${f1(s)}</b></span></div></button>`;
+  function krHTML(k, ti) {
+    const p = progress(k), ceil = isCeiling(k), down = +k.target < +k.start;
+    return `<div class="kr" data-kr="${esc(k.id)}"><div class="kt">${esc(k.title)}</div>
+      <div class="row"><input class="num" inputmode="decimal" enterkeyhint="done" data-cur="${esc(k.id)}" value="${k.current == null ? "" : esc(k.current)}" placeholder="–" aria-label="Now: ${esc(k.title)}">
+        <span class="of">${ceil ? `at most ${esc(valueOf(k, k.target) + unitOf(k))}` : `/ ${esc(valueOf(k, k.target) + unitOf(k))}${down ? ` · from ${esc(valueOf(k, k.start))}` : ""}`}</span>
+        <span class="pct">${Math.round(p * 100)}%</span>
+        <button class="step" data-act="step" data-v="${esc(k.id)}" data-d="-1" aria-label="One less">−</button><button class="step" data-act="step" data-v="${esc(k.id)}" data-d="1" aria-label="One more">+</button></div>
+      <div class="bar" role="img" aria-label="${Math.round(p * 100)} percent"><i style="width:${p * 100}%"></i>${!ceil && !ti.ended && !ti.before ? `<u style="left:${ti.pace * 100}%" title="Even pace through the quarter"></u>` : ""}</div></div>`;
   }
 
-  /* Key result sheet: log progress, rate confidence, see the climb */
-  function krSheet(id) {
-    const k = krById(id); if (!k) return; const o = objById(k.oid), s = score(k), fc = forecast(k), c = lastConf(k);
-    let log = "";
-    if (k.grade != null) log = `<p class="small muted">Graded ${f1(k.grade)} at the end of ${pName(k.q)}.${k.gradeNote ? ` ${esc(k.gradeNote)}` : ""}</p><button class="link" data-act="ungrade" data-v="${esc(id)}">Remove the grade</button>`;
-    else if (k.type === "number" || k.type === "limit") log = `<label>${k.type === "limit" ? `Now (at most ${money(k, k.target)}${k.unit ? " " + esc(k.unit) : ""})` : `Now (start ${money(k, k.start ?? 0)}, target ${money(k, k.target)}${k.unit ? " " + esc(k.unit) : ""})`}</label>
-      <div class="row"><button class="pm" data-act="nstep" data-v="-1" aria-label="Less">−</button><input type="number" inputmode="decimal" step="any" id="ncur" value="${k.current ?? ""}" placeholder="${fmt(k.start ?? 0)}"><button class="pm plus" data-act="nstep" data-v="1" aria-label="More">+</button></div>
-      <button class="btn pri block" data-act="nsave" data-v="${esc(id)}" style="margin-top:8px">Save</button>`;
-    else if (k.type === "milestones") log = `<label>Steps</label><div class="card" style="margin-top:0">${(k.steps || []).map(x => `<button class="step ${x.done ? "on" : ""}" data-act="mstep" data-v="${esc(id)}" data-s="${esc(x.id)}"><span class="box">${x.done ? "✓" : ""}</span><span class="grow">${esc(x.t)}</span></button>`).join("") || `<p class="small muted" style="margin:0">No steps yet.</p>`}</div>
-      <div class="row" style="margin-top:8px"><input id="newstep" placeholder="Add a step" autocomplete="off"><button class="btn" data-act="addstep" data-v="${esc(id)}">Add</button></div>`;
-    else if (k.type === "habit") log = `<label>This week (${k.perWeek || 1}× needed)</label>${habitDays(k)}<p class="tiny muted" style="margin:6px 2px 0">${valueText(k)}</p>`;
-    else log = `<div class="seg" style="margin-top:12px"><button class="${!k.done ? "on" : ""}" data-act="yn" data-v="${esc(id)}" data-n="0">Not yet</button><button class="${k.done ? "on" : ""}" data-act="yn" data-v="${esc(id)}" data-n="1">Done</button></div>`;
-    const hist = [...(k.log || [])].reverse().slice(0, 8);
-    sheet(`<div class="tiny muted" style="--oc:${oc(o)}"><span class="tag" style="margin:0">${esc(o?.title)}</span> · ${pName(k.q)} ${Y()}</div>
-      <h2 style="margin-top:4px">${esc(k.title)}</h2>${k.note || k.commit || k.due ? `<p class="small muted" style="margin:-2px 0 8px">${[k.commit ? (k.commit === "stretch" ? "Stretch: 0.6 to 0.7 is a success" : "Committed: must reach 1.0") : "", k.due ? `due ${short(parseDay(k.due))}` : "", k.note ? esc(k.note) : ""].filter(Boolean).join(" · ")}</p>` : ""}
-      <div class="row" style="gap:14px;align-items:baseline"><b style="font:700 30px var(--sans);font-variant-numeric:tabular-nums">${f1(s)}</b>${stHTML(k)}<span class="tiny muted">${started(k.q) && !kEnded(k) && k.type !== "limit" ? `Pace ${f1(paceOf(k))}` : ""}${fc != null ? ` · heading for ${f1(fc)}` : ""}</span></div>
-      ${climb(k)}
-      ${log}
-      ${k.grade == null && started(k.q) ? `<label>Confidence you'll hit it (1 to 10)</label><div class="nums">${[...Array(10)].map((_, i) => `<button class="${c === i + 1 ? "on" : ""}" data-act="kconf" data-v="${esc(id)}" data-n="${i + 1}">${i + 1}</button>`).join("")}</div>` : ""}
-      ${hist.length ? `<label>History</label><table class="tbl">${hist.map(([d, v]) => `<tr><td>${esc(nice(d))}</td><td>${f1(v)}</td></tr>`).join("")}</table>` : ""}
-      <div class="acts"><button class="btn" data-act="editkr" data-v="${esc(id)}">Edit</button><button class="btn pri" data-act="close">Done</button></div>`);
+  /* Quarter Start */
+  const blankKR = () => ({ id: uid("k"), title: "", start: 0, target: "", unit: "", current: null });
+  const blankObj = primary => ({ id: uid("o"), title: "", primary, krs: [blankKR(), blankKR()] });
+  function viewSetup() {
+    if (!draft) draft = { ...(S.archive.length ? followingQuarter(S.archive[S.archive.length - 1]) : quarterOf(new Date())), objectives: [blankObj(true)] };
+    const starter = C.starter && !S.used.includes(C.starter.id) ? C.starter : null, lastQ = S.archive[S.archive.length - 1], editing = !!S.quarter;
+    return `<div class="top"><span class="qname">${editing ? "Edit the quarter" : "Quarter start"}</span><button class="menu" data-act="${editing ? "cancelsetup" : "menu"}" aria-label="${editing ? "Cancel" : "Menu"}">${editing ? "✕" : "•••"}</button></div>
+      ${editing ? "" : `<h1>What matters most this quarter?</h1><p class="lede">Up to three objectives, one of them the most important. Two or three key results each: numbers that prove it.</p>`}
+      ${!editing && (starter || lastQ) ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${starter ? `<button class="btn ghost" data-act="starter">Load ${esc(starter.name)}</button>` : ""}${lastQ ? `<button class="btn ghost" data-act="fromlast">Carry on from ${esc(lastQ.name)}</button>` : ""}</div>` : ""}
+      <div class="sec"><div class="eyebrow">Quarter</div><input class="in" data-d="name" value="${esc(draft.name)}" aria-label="Quarter name">
+        <div class="krin" style="grid-template-columns:1fr 1fr"><input type="date" data-d="start" value="${esc(draft.start)}" aria-label="Starts"><input type="date" data-d="end" value="${esc(draft.end)}" aria-label="Ends"></div></div>
+      ${draft.objectives.map((o, oi) => `<div class="sec" data-oi="${oi}"><div class="krhead"><span class="eyebrow">${o.primary ? "The most important objective" : "Objective"}</span>
+          <span>${o.primary ? "" : `<button class="x" data-act="dprimary" data-v="${oi}">Make it the most important</button>`}${draft.objectives.length > 1 ? `<button class="x" data-act="dremobj" data-v="${oi}" style="margin-left:12px">Remove</button>` : ""}</span></div>
+        <input class="in ${o.primary ? "big" : ""}" data-d="o.${oi}.title" value="${esc(o.title)}" placeholder="Where you want to be by the end">
+        ${o.krs.map((k, ki) => `<div class="krblock"><div class="krhead"><span class="note">Key result ${ki + 1}</span>${o.krs.length > MIN_KR ? `<button class="x" data-act="dremkr" data-v="${oi}.${ki}">Remove</button>` : ""}</div>
+          <input class="t" data-d="o.${oi}.k.${ki}.title" value="${esc(k.title)}" placeholder="What you'll measure">
+          <div class="krin"><input inputmode="decimal" data-d="o.${oi}.k.${ki}.start" value="${esc(k.start ?? "")}" placeholder="Start" aria-label="Start number"><input inputmode="decimal" data-d="o.${oi}.k.${ki}.target" value="${esc(k.target ?? "")}" placeholder="Target" aria-label="Target number"><input data-d="o.${oi}.k.${ki}.unit" value="${esc(k.unit)}" placeholder="Unit" aria-label="Unit"></div></div>`).join("")}
+        ${o.krs.length < MAX_KR ? `<button class="add" data-act="daddkr" data-v="${oi}" style="margin-top:16px">+ Key result</button>` : `<p class="note" style="margin-top:14px">Three key results is the limit.</p>`}</div>`).join("")}
+      ${draft.objectives.length < MAX_OBJ ? `<button class="add" data-act="daddobj">+ Another objective</button>` : ""}
+      <p class="note" style="margin-top:30px">A target below the start means lower is better. A target equal to the start is a ceiling to stay at or under.</p>
+      <button class="btn block" data-act="savesetup" style="margin-top:14px">${editing ? "Save" : "Start the quarter"}</button>
+      ${editing ? `<button class="add" data-act="startreset" style="margin:26px auto 0">End the quarter now</button>` : ""}`;
   }
-  function habitDays(k, wk = monday(new Date())) {
-    const set = new Set(k.days || []), [s, e] = bounds(k.q), t = dk();
-    return `<div class="days" style="--oc:${oc(objById(k.oid))}">${DAYN.map((n, i) => { const d = addDays(wk, i), key = dk(d), off = d < s || d > e || key > t;
-      return `<button class="${set.has(key) ? "on" : ""} ${key === t ? "today" : ""}" data-act="hday" data-v="${esc(k.id)}" data-d="${key}" ${off ? "disabled" : ""} aria-pressed="${set.has(key)}">${n}</button>`; }).join("")}</div>`;
-  }
-
-  /* 2. Week: this week's priorities and quick logging */
-  function viewWeek() {
-    const wk = wkKey(), W = week(wk), p = curQ(), m = parseDay(wk); W.prios = W.prios.filter(x => (x.t || "").trim());
-    const active = [...krsIn(p), ...krsIn(0)].filter(k => k.grade == null && started(k.q) && !ended(k.q));
-    const krOpts = sel => `<option value="">Serves…</option>${active.map(k => `<option value="${esc(k.id)}" ${sel === k.id ? "selected" : ""}>${esc(k.title.slice(0, 60))}</option>`).join("")}`;
-    const prios = W.prios.map((x, i) => { const k = krById(x.kr), o = k && objById(k.oid);
-      return `<div class="li ${x.done ? "done" : ""}"><button class="tick ${x.done ? "on" : ""}" data-act="ptick" data-v="${i}" aria-label="${x.done ? "Not done" : "Done"}">${x.done ? "✓" : ""}</button>
-        <div class="grow"><div class="tt">${esc(x.t)}</div>${k ? `<div class="tag" style="--oc:${oc(o)}">${esc(k.title)}</div>` : ""}</div><button class="tiny muted" data-act="pdel" data-v="${i}" aria-label="Remove">✕</button></div>`; }).join("");
-    const quick = active.map(k => { const o = objById(k.oid);
-      let ctl = "";
-      if (k.type === "number" || k.type === "limit") ctl = `<div class="qk"><button class="pm" data-act="qn" data-v="${esc(k.id)}" data-d="-1" aria-label="Less">−</button><span class="v">${k.type === "limit" && k.current == null ? "–" : money(k, k.current ?? k.start ?? 0)}</span><button class="pm plus" data-act="qn" data-v="${esc(k.id)}" data-d="1" aria-label="More">+</button><span class="tiny muted grow">${k.type === "limit" ? "at most" : "of"} ${money(k, k.target)}${k.unit ? " " + esc(k.unit) : ""}</span><button class="link" data-act="kr" data-v="${esc(k.id)}">Set</button></div>`;
-      else if (k.type === "habit") ctl = habitDays(k);
-      else if (k.type === "milestones") { const nx = (k.steps || []).find(x => !x.done); ctl = nx ? `<button class="step" data-act="mstep" data-v="${esc(k.id)}" data-s="${esc(nx.id)}" style="border:0"><span class="box"></span><span class="grow small">Next: ${esc(nx.t)}</span></button>` : `<p class="tiny muted" style="margin:6px 0 0">All steps done.</p>`; }
-      else ctl = `<div class="seg" style="margin-top:8px"><button class="${!k.done ? "on" : ""}" data-act="yn" data-v="${esc(k.id)}" data-n="0">Not yet</button><button class="${k.done ? "on" : ""}" data-act="yn" data-v="${esc(k.id)}" data-n="1">Done</button></div>`;
-      return `<div class="li" style="--oc:${oc(o)};display:block"><button class="row between" data-act="kr" data-v="${esc(k.id)}" style="width:100%;text-align:left"><span class="grow small" style="font-weight:600">${esc(k.title)}</span><span class="row" style="gap:8px">${stHTML(k)}<b class="small">${f1(score(k))}</b></span></button>${ctl}</div>`; }).join("");
-    const rd = (S.reviewDay + 6) % 7;
-    return `${head("Week", `${started(p) && !ended(4) ? `Week ${weekNo(p)} of ${weeksIn(p).length} · ` : ""}${short(m)} to ${short(addDays(m, 6))}`)}
-      <h3><span>This week's priorities</span><span class="tiny" style="letter-spacing:0;text-transform:none">${W.prios.filter(x => x.done).length}/${W.prios.length}</span></h3>
-      <div class="card">${prios || `<p class="small muted" style="margin:0">Up to three things that move a key result this week.</p>`}
-        ${W.prios.length < 3 ? `<div style="margin-top:10px"><input id="ptext" placeholder="A priority for this week" autocomplete="off" enterkeyhint="done"><div class="row" style="margin-top:6px"><select id="pkr" class="grow">${krOpts("")}</select><button class="btn pri" data-act="padd">Add</button></div></div>` : ""}</div>
-      <h3>Log progress</h3><div class="card">${quick || `<p class="small muted" style="margin:0">${S.objectives.length ? "No key results running this quarter. Add them on the Overview." : "Set your first objective on the Overview."}</p>`}</div>
-      <p class="tiny muted" style="text-align:center;margin-top:18px">Review day: ${DAYF[S.reviewDay % 7]}. ${week(wk).reviewed ? "This week's review is saved." : `<a class="link" href="#/review">Review now</a>`}</p>`;
-  }
-
-  /* 3. Review: the weekly ritual, quarter grades, history */
-  const gKey = p => `${Y()}-${p ? "Q" + p : "Y"}`;
-  /* grading opens in the last two weeks of a quarter (or the year) and stays offered for a month after; "Later" hides it for a week */
-  function gradeDue() {
-    const now = day0(new Date()), q = curQ(), snoozed = p => { const z = S.ui.gsnooze?.[gKey(p)]; return z && (now - parseDay(z)) / 864e5 < 7; };
-    for (const p of [q - 1, q, 0]) { if (p < 0 || (p === 0 && q < 4) || (p > 0 && p === q - 1 && q === 1)) continue; const e = bounds(p)[1];
-      if (now >= addDays(e, -13) && now <= addDays(e, 31) && S.krs.some(k => k.q === p && objById(k.oid)) && !S.grades[gKey(p)] && !snoozed(p)) return p; }
+  function validate(d) {
+    if (!String(d.name).trim()) return "Name the quarter.";
+    if (!d.start || !d.end || d.end < d.start) return "Check the dates.";
+    for (const o of d.objectives) { if (!String(o.title).trim()) return "Write every objective."; if (o.krs.length < MIN_KR) return "Each objective needs at least two key results.";
+      for (const k of o.krs) { if (!String(k.title).trim()) return "Name every key result."; if (num(k.start) == null || num(k.target) == null) return `“${k.title.trim()}” needs a start and a target number.`; } }
     return null;
   }
-  function viewReview() {
-    const tabs = `<div class="seg" style="margin-top:14px"><button class="${revTab === "week" ? "on" : ""}" data-act="revtab" data-v="week">This week</button><button class="${revTab === "hist" ? "on" : ""}" data-act="revtab" data-v="hist">History</button></div>`;
-    if (revTab === "hist") return `${head("Review")}${tabs}${historyHTML()}`;
-    const wk = wkKey(), W = week(wk), d = W.draft || (W.draft = { conf: {}, wins: "", blockers: "", lesson: "" }), p = curQ(), nk = dk(addDays(parseDay(wk), 7)), N = week(nk);
-    const gp = S.ui.grading ?? gradeDue();
-    const krs = [...krsIn(p), ...krsIn(0)].filter(k => k.grade == null && started(k.q));
-    const krOpts = sel => `<option value="">Serves…</option>${krs.map(k => `<option value="${esc(k.id)}" ${sel === k.id ? "selected" : ""}>${esc(k.title.slice(0, 60))}</option>`).join("")}`;
-    return `${head("Review", `${DAYF[S.reviewDay % 7]} review · ${short(parseDay(wk))} to ${short(addDays(parseDay(wk), 6))}`)}${tabs}
-      ${W.reviewed ? `<div class="card cue"><b>Saved ${esc(nice(W.reviewed))}.</b><p class="small muted" style="margin:2px 0 0">You can still change it and save again.</p></div>` : ""}
-      ${gp != null ? gradeHTML(gp) : ""}
-      <h3>1 · Update the numbers</h3><div class="card">${krs.map(k => { const o = objById(k.oid), c = d.conf[k.id] ?? lastConf(k);
-        return `<div class="li" style="display:block;--oc:${oc(o)}"><button class="row between" data-act="kr" data-v="${esc(k.id)}" style="width:100%;text-align:left"><span class="grow"><span class="small" style="font-weight:600">${esc(k.title)}</span><div class="tiny muted">${valueText(k)} · tap to update</div></span><span class="row" style="gap:8px">${stHTML(k)}<b class="small">${f1(score(k))}</b></span></button>
-          <div class="tiny muted" style="margin:8px 0 4px">Confidence</div><div class="nums">${[...Array(10)].map((_, i) => `<button class="${c === i + 1 ? "on" : ""}" data-act="rconf" data-v="${esc(k.id)}" data-n="${i + 1}">${i + 1}</button>`).join("")}</div></div>`; }).join("") || `<p class="small muted" style="margin:0">No key results running yet.</p>`}</div>
-      ${S.scorecard.length ? `<h3>Weekly scorecard</h3><div class="card"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${S.scorecard.map(m => { const last = lastSc(m.id, wk);
-        return `<div><label class="tiny muted" style="font-weight:600;display:block;margin-bottom:4px">${esc(m.label)}${m.unit ? ` (${esc(m.unit)})` : ""}</label><input type="number" inputmode="decimal" step="any" data-sc="${esc(m.id)}" value="${esc(d.sc?.[m.id] ?? "")}" placeholder="${last != null ? "last " + fmt(last) : ""}"></div>`; }).join("")}</div></div>` : ""}
-      <h3>2 · Reflect</h3><div class="card">
-        <label class="small muted" style="font-weight:600">Wins this week</label><textarea data-draft="wins" placeholder="What moved forward?">${esc(d.wins)}</textarea>
-        <label class="small muted" style="font-weight:600;display:block;margin-top:10px">What got in the way</label><textarea data-draft="blockers" placeholder="Be honest, briefly">${esc(d.blockers)}</textarea>
-        <label class="small muted" style="font-weight:600;display:block;margin-top:10px">One lesson</label><input data-draft="lesson" value="${esc(d.lesson)}" placeholder="Next time I'll…"></div>
-      <h3>3 · Next week's priorities</h3><div class="card">${[0, 1, 2].map(i => N.prios[i] || { t: "", kr: "" }).map((x, i) => `<div style="margin-top:${i ? 12 : 0}px"><input data-prio="${nk}|${i}|t" value="${esc(x.t)}" placeholder="Priority ${i + 1}"><select data-prio="${nk}|${i}|kr" style="margin-top:6px">${krOpts(x.kr)}</select></div>`).join("")}</div>
-      <button class="btn pri block" data-act="savereview" style="margin-top:20px">${W.reviewed ? "Save the review again" : "Save this week's review"}</button>
-      ${gp == null ? `<button class="link" data-act="startgrade" style="display:block;margin:16px auto 0">Grade a quarter now</button>` : ""}`;
-  }
-  const lastSc = (id, before) => { const r = [...S.reviews].filter(x => x.week < before && x.sc?.[id] != null).sort((a, b) => a.week < b.week ? 1 : -1)[0]; return r ? r.sc[id] : null; };
-  function gradeHTML(p) {
-    const ks = S.krs.filter(k => k.q === p && objById(k.oid)), g = S.ui.gdraft || (S.ui.gdraft = {});
-    return `<div class="card cue" style="margin-top:14px"><h2>Grade ${pName(p)} ${Y()}</h2><p class="small muted">Once and for good: one honest score per key result. The suggestion is what Summit measured; 0.7 is a good result for a stretch.</p>
-      ${ks.map(k => { const v = g[k.id] ?? (k.grade ?? Math.round(score(k) * 10) / 10);
-        return `<div style="margin-top:12px"><div class="small"><b>${esc(k.title)}</b> <span class="muted">measured ${f1(score(k))}</span></div>
-          <div class="nums" style="grid-template-columns:repeat(11,1fr);margin-top:6px">${[...Array(11)].map((_, i) => `<button class="${Math.round(v * 10) === i ? "on" : ""}" data-act="gpick" data-v="${esc(k.id)}" data-n="${i / 10}">${i === 10 ? "1" : "." + i}</button>`).join("")}</div>
-          <input data-gnote="${esc(k.id)}" value="${esc(S.ui.gnotes?.[k.id] || k.gradeNote || "")}" placeholder="One line: what happened" style="margin-top:6px"></div>`; }).join("")}
-      <label class="small muted" style="display:block;margin:14px 2px 4px;font-weight:600">What to carry into the next ${p ? "quarter" : "year"}</label><textarea data-gall="${p}">${esc(S.ui.gall || "")}</textarea>
-      <div class="acts"><button class="btn pri" data-act="savegrade" data-v="${p}">Save the grades</button><button class="btn" data-act="cancelgrade">Later</button></div></div>`;
-  }
-  function historyHTML() {
-    const p = viewP ?? curQ(), [s, e] = bounds(p || 1), rows = S.reviews.filter(r => r.year === Y() && (p ? r.q === p : true)).sort((a, b) => a.date < b.date ? -1 : 1);
-    const per = `<div class="seg" style="margin-top:12px">${[1, 2, 3, 4, 0].map(q => `<button class="${q === p ? "on" : ""}" data-act="period" data-v="${q}">${pName(q)}</button>`).join("")}</div>`;
-    const grades = Object.entries(S.grades).sort().reverse();
-    return `${per}<h3>Score against pace · ${pName(p)}</h3><div class="card">${lineChart(rows, "score", 1, "Score", "pace")}</div>
-      <h3>Average confidence · ${pName(p)}</h3><div class="card">${lineChart(rows.filter(r => r.conf != null), "conf", 10, "Confidence")}</div>
-      ${S.scorecard.length && rows.some(r => r.sc) ? (() => { const rs = rows.filter(r => r.sc).slice(-4); return `<h3>Scorecard · last ${rs.length} week${rs.length === 1 ? "" : "s"}</h3><div class="card" style="overflow-x:auto"><table class="tbl"><tr><td></td>${rs.map(r => `<td class="tiny muted" style="text-align:right">${esc(short(parseDay(r.week)))}</td>`).join("")}</tr>${S.scorecard.map(m => `<tr><td>${esc(m.label)}</td>${rs.map(r => `<td style="text-align:right">${r.sc[m.id] != null ? (m.unit === "₱" ? "₱" : "") + fmt(r.sc[m.id]) + (m.unit === "%" ? "%" : "") : "–"}</td>`).join("")}</tr>`).join("")}</table></div>`; })() : ""}
-      <h3>Weekly reviews</h3><div class="card">${rows.length ? [...rows].reverse().map(r => `<div class="hist"><div class="row between"><b class="small">${esc(nice(r.date))}</b><span class="tiny muted">score ${f1(r.score)} · pace ${f1(r.pace)}${r.conf != null ? ` · confidence ${r.conf}` : ""}</span></div>
-        ${r.wins ? `<div class="small" style="margin-top:4px">Wins: ${esc(r.wins)}</div>` : ""}${r.blockers ? `<div class="small muted">In the way: ${esc(r.blockers)}</div>` : ""}${r.lesson ? `<div class="small muted">Lesson: ${esc(r.lesson)}</div>` : ""}</div>`).join("") : `<p class="small muted" style="margin:0">Saved weekly reviews appear here.</p>`}</div>
-      ${grades.length ? `<h3>Grades</h3><div class="card">${grades.map(([key, g]) => `<div class="hist"><b class="small">${esc(key.replace("-", " ").replace(" Y", " year"))}</b> <span class="tiny muted">score ${f1(g.score)} · ${esc(nice(g.date))}</span>
-        ${(g.items || []).map(it => `<div class="tiny"><b>${f1(it.grade)}</b> ${esc(it.title)}${it.note ? ` · ${esc(it.note)}` : ""}</div>`).join("")}${g.carry ? `<div class="tiny muted" style="margin-top:4px">Carry: ${esc(g.carry)}</div>` : ""}</div>`).join("")}</div>` : ""}`;
-  }
 
-  /* ---------- Forms ---------- */
-  let FORM = null;
-  function form(title, fields, vals, onSave, onDelete, note, extra = "") {
-    const fh = f => { const v = vals[f.k] ?? ""; const id = "f_" + f.k, hide = f.show && !f.show(vals) ? "hidden" : "";
-      const wrap = h => `<div data-field="${f.k}" ${hide}>${h}</div>`;
-      if (f.type === "textarea") return wrap(`<label for="${id}">${f.label}</label><textarea id="${id}" placeholder="${esc(f.ph || "")}">${esc(v)}</textarea>`);
-      if (f.type === "select") return wrap(`<label for="${id}">${f.label}</label><select id="${id}">${f.options.map(([k, l]) => `<option value="${esc(k)}" ${String(v) === String(k) ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`);
-      return wrap(`<label for="${id}">${f.label}</label><input id="${id}" type="${f.type || "text"}" ${f.type === "number" ? 'inputmode="decimal" step="any"' : ""} value="${esc(v)}" placeholder="${esc(f.ph || "")}">`); };
-    sheet(`<h2>${title}</h2>${note ? `<p class="small muted">${note}</p>` : ""}${fields.map(fh).join("")}${extra}
-      <div class="acts"><button class="btn pri" data-act="fsave">Save</button><button class="btn" data-act="close">Cancel</button></div>${onDelete ? `<button class="btn block" data-act="fdel" style="margin-top:8px;color:var(--crit);background:none">Delete</button>` : ""}`);
-    FORM = { fields, onSave, onDelete };
-  }
-  const readForm = () => Object.fromEntries(FORM.fields.map(f => { const el = $("#f_" + f.k); if (f.type === "number") return [f.k, el.value === "" ? null : +el.value]; return [f.k, el.value.trim()]; }));
-  function editObj(id) {
-    const o = id ? objById(id) : { title: "", why: "", area: S.ui.area === "work" ? "work" : "personal" }, fq = viewP || curQ();
-    form(id ? "Objective" : "New objective", [{ k: "title", label: `Where I want to stand by the end of ${Y()}`, ph: "e.g. Strong, rested and fit" }, { k: "why", label: "Why it matters (optional)", type: "textarea" }, { k: "area", label: "Area", type: "select", options: AREAS },
-      { k: "kind", label: "Kind", type: "select", options: [["", "Not set"], ["stretch", "Stretch"], ["committed", "Committed"]] }, { k: "focusQ", label: `Q${fq} focus (optional)`, ph: "What this objective means this quarter" }], { ...o, focusQ: o.focus?.[fq] || "" },
-      v => { if (!v.title) return "Write the objective."; const fv = v.focusQ; delete v.focusQ; v.focus = { ...(o.focus || {}) }; if (fv) v.focus[fq] = fv; else delete v.focus[fq];
-        if (id) Object.assign(o, v); else { const used = new Set(S.objectives.map(x => x.slot)); let slot = 0; while (used.has(slot) && slot < 5) slot++; S.objectives.push({ id: uid("O"), slot, ...v }); }
-        if (S.objectives.filter(x => x.area === v.area && !x.archived).length > 3) toast("More than three in one area: Summit will warn"); },
-      id && (() => { if (!confirm("Delete this objective and all its key results?")) return false; S.objectives = S.objectives.filter(x => x !== o); S.krs = S.krs.filter(k => k.oid !== id); }),
-      id ? "" : "No numbers here: those go in the key results.",
-      id ? `<button class="btn block" data-act="archive" data-v="${esc(id)}" style="margin-top:12px">${o.archived ? "Bring back from the archive" : "Archive (keep the history, hide it)"}</button>` : "");
-  }
-  function editKR(id, oid, p) {
-    const k = id ? krById(id) : { title: "", type: "number", q: p, unit: "", start: 0, target: null, perWeek: 3, stepsText: "" };
-    const typed = t => v => (v.type || k.type) === t;
-    form(id ? "Key result" : "New key result", [
-      { k: "title", label: "The measurable outcome", ph: "e.g. Run 5 km in under 28 minutes" },
-      { k: "type", label: "Kind", type: "select", options: TYPES },
-      { k: "q", label: "Period", type: "select", options: [[1, "Q1"], [2, "Q2"], [3, "Q3"], [4, "Q4"], [0, `The whole of ${Y()}`]] },
-      { k: "commit", label: "Commitment", type: "select", options: [["", "Not set"], ["stretch", "Stretch (0.6 to 0.7 is a success)"], ["committed", "Committed (must reach 1.0)"]] },
-      { k: "due", label: "Due before the period ends (optional)", type: "date" },
-      { k: "start", label: "Start value", type: "number", show: typed("number") }, { k: "target", label: "Target (for a limit: the most allowed)", type: "number", show: v => ["number", "limit"].includes(v.type || k.type) }, { k: "unit", label: "Unit (optional)", ph: "km, ₱, clients…", show: v => ["number", "limit"].includes(v.type || k.type) },
-      { k: "perWeek", label: "Times per week", type: "number", show: typed("habit") },
-      ...(id ? [] : [{ k: "stepsText", label: "Steps, one per line", type: "textarea", show: typed("milestones") }])
-    ], k,
-      v => { if (!v.title) return "Write the key result."; v.q = +v.q;
-        if ((v.type === "number" || v.type === "limit") && (v.target == null || isNaN(v.target))) return "Give it a target."; v.due = v.due || null;
-        if (v.type === "habit") v.perWeek = clamp(Math.round(v.perWeek || 1), 1, 7); else v.perWeek = k.perWeek ?? 3;
-        const steps = (v.stepsText || "").split("\n").map(s => s.trim()).filter(Boolean).map(t => ({ id: uid("s"), t, done: false })); delete v.stepsText;
-        if (id) { Object.assign(k, v); snap(k); }
-        else { const n = { id: uid("K"), oid, created: dk(), ...v, current: null, steps, days: [], done: false, log: [], conf: [], grade: null }; S.krs.push(n); if (started(n.q)) snap(n);
-          if (krsOf(oid, n.q).length > 4) toast("More than four key results: Summit will warn"); } },
-      id && (() => { if (!confirm("Delete this key result and its history?")) return false; S.krs = S.krs.filter(x => x !== k); }));
+  /* Quarter Reset */
+  function viewReset() {
+    const qr = S.quarter; resetDraft ||= { lesson: "" };
+    return `<div class="top"><span class="qname">${esc(qr.name)} · reset</span><button class="menu" data-act="cancelreset" aria-label="Cancel">✕</button></div>
+      <h1>How did the quarter go?</h1><p class="lede">Hit: target reached. Partial: halfway or more. Miss: less than halfway.</p>
+      ${byPrimary(qr.objectives).map(o => `<div class="sec"><div class="eyebrow">${o.primary ? "The objective" : "Also"}</div><p style="font:400 20px/1.3 var(--serif);margin:6px 0 4px">${esc(o.title)}</p>
+        ${o.krs.map(k => { const r = result(k); return `<div class="res"><span>${esc(k.title)}<div class="v">${esc(krLine(k))}</div></span><b class="tag ${r}">${RLABEL[r]}</b></div>`; }).join("")}</div>`).join("")}
+      <div class="sec"><div class="eyebrow">One lesson learned</div><input class="in" data-reset="lesson" value="${esc(resetDraft.lesson)}" placeholder="Next quarter I will…"></div>
+      <button class="btn block" data-act="archive" style="margin-top:30px">Archive quarter &amp; start next</button>`;
   }
 
   /* ---------- Sheets ---------- */
-  function sheet(html) { closeSheet(); const b = document.createElement("div"); b.className = "back"; b.innerHTML = `<div class="sheet"><div class="grab"></div>${html}</div>`; b.addEventListener("click", e => { if (e.target === b) closeSheet(); }); document.body.appendChild(b); }
+  function sheet(html) { closeSheet(); const b = document.createElement("div"); b.className = "back"; b.innerHTML = `<div class="sheet">${html}</div>`; b.addEventListener("click", e => { if (e.target === b) closeSheet(); }); document.body.appendChild(b); }
   function closeSheet() { document.querySelector(".back")?.remove(); }
-  function reopenKR(id) { const sc = $(".sheet")?.scrollTop || 0; krSheet(id); const s = $(".sheet"); if (s) s.scrollTop = sc; }
-  function settingsSheet() {
+  function menuSheet() {
     const th = S.ui.theme || "auto";
-    sheet(`<h2>Settings</h2>
-      <label>Plan year</label><div class="row"><button class="pm" data-act="year" data-v="-1" aria-label="Earlier">−</button><b style="font-size:20px;min-width:60px;text-align:center">${Y()}</b><button class="pm" data-act="year" data-v="1" aria-label="Later">+</button></div>
-      <label>Review day</label><select id="rday">${[1, 2, 3, 4, 5, 6, 0].map(d => `<option value="${d}" ${S.reviewDay % 7 === d ? "selected" : ""}>${DAYF[d]}</option>`).join("")}</select>
-      <label>Appearance</label><div class="seg">${[["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]].map(([k, l]) => `<button class="${th === k ? "on" : ""}" data-act="theme" data-v="${k}">${l}</button>`).join("")}</div>
-      ${(C.starters || []).length ? `<label>Ready plans</label>${C.starters.map(x => `<button class="btn block" data-act="loadplan" data-v="${esc(x.id)}" ${S.loaded.includes(x.id) ? "disabled style=\"opacity:.5\"" : ""}>${S.loaded.includes(x.id) ? `${esc(x.name)} is loaded` : `Load ${esc(x.name)}`}</button>`).join("")}` : ""}
-      <label>Help</label><button class="btn block" data-act="guide">How Summit works</button>
-      <label>This phone</label><button class="btn block" data-act="quickpin">${Vault.hasPin ? "Change or remove the quick PIN" : "Set a quick PIN"}</button>
-      <button class="btn block" data-act="lock" style="margin-top:8px">Lock now</button>
-      <label>Backup (encrypted, opens only with your passcode)</label><div class="row"><button class="btn grow" data-act="export">Export</button><button class="btn grow" data-act="import">Import</button></div>
-      ${isStandalone() ? "" : `<button class="btn pri block" data-act="install" style="margin-top:16px">Install Summit</button>`}
-      <p class="tiny muted" style="text-align:center;margin-top:18px">Summit v${VER} · everything stays on this phone, encrypted.</p>`);
+    sheet(`<h2>Summit</h2>
+      ${S.quarter ? `<button class="mi" data-act="editquarter">Edit the quarter</button><button class="mi" data-act="startreset">End the quarter now<small>reflect, archive, start next</small></button>` : ""}
+      <button class="mi" data-act="archivelist">Archive<small>${S.archive.length} quarter${S.archive.length === 1 ? "" : "s"}</small></button>
+      <button class="mi" data-act="exportmd">Export Markdown</button><button class="mi" data-act="exportjson">Export JSON</button><button class="mi" data-act="import">Import JSON</button>
+      ${S.legacy ? `<button class="mi" data-act="exportlegacy">Download the earlier Summit data<small>from before the redesign</small></button>` : ""}
+      <button class="mi" data-act="guide">How Summit works</button>
+      <button class="mi" data-act="quickpin">${Vault.hasPin ? "Change or remove the quick PIN" : "Set a quick PIN"}</button><button class="mi" data-act="lock">Lock now</button>
+      ${isStandalone() ? "" : `<button class="mi" data-act="install">Install Summit</button>`}
+      <div class="seg" style="margin-top:18px">${[["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]].map(([k, l]) => `<button class="${th === k ? "on" : ""}" data-act="theme" data-v="${k}">${l}</button>`).join("")}</div>
+      <p class="ver">Summit v${VER} · kept on this phone, encrypted</p>`);
   }
-  function compassSheet() {
-    const c = S.compass || {};
-    sheet(`<h2>Compass</h2><div class="guide">${c.purpose ? `<b>Purpose</b><p>${esc(c.purpose)}</p>` : ""}${c.vision ? `<b>Vision${c.visionDate ? `, ${esc(nice(c.visionDate))}` : ""}</b><p>${esc(c.vision)}</p>` : ""}
-      ${[1, 2, 3, 4].filter(q => c.themes?.[q]).map(q => `<b>Q${q} theme</b><p>${esc(c.themes[q])}</p>`).join("")}
-      ${S.checkpoints.length ? `<b>Checkpoints</b>${S.checkpoints.map(x => `<p>${esc(nice(x.date))}: ${esc(x.label)} below ${fmt(x.below)} → ${esc(x.action)}.</p>`).join("")}` : ""}
-      ${S.alarms.map(x => `<p>Any month: ${esc(x.label)} above ${fmt(x.above)} → ${esc(x.action)}.</p>`).join("")}
-      ${(c.sections || []).map(sec => `<b>${esc(sec.title)}</b>${sec.items.map(i => `<p>${esc(i)}</p>`).join("")}`).join("")}</div>
-      <div class="acts"><button class="btn" data-act="editcompass">Edit</button><button class="btn pri" data-act="close">Done</button></div>`);
+  function archiveList() {
+    sheet(`<h2>Archive</h2>${S.archive.length ? [...S.archive].reverse().map(a => { const ks = a.objectives.flatMap(o => o.krs), hits = ks.filter(k => a.results[k.id] === "hit").length;
+      return `<button class="mi" data-act="archiveview" data-v="${esc(a.id)}">${esc(a.name)}<small>${hits} of ${ks.length} hit</small></button>`; }).join("") : `<p class="lede">Archived quarters appear here, read only.</p>`}
+      <button class="btn ghost block" data-act="close" style="margin-top:18px">Close</button>`);
   }
-  function editCompass() {
-    const c = S.compass || (S.compass = { sections: [] }), secs = c.sections || (c.sections = []);
-    const fields = [{ k: "purpose", label: "Purpose", type: "textarea" }, { k: "vision", label: "Vision", type: "textarea" }, ...[1, 2, 3, 4].map(q => ({ k: "t" + q, label: `Q${q} theme` })), ...secs.map((x, i) => ({ k: "s" + i, label: `${esc(x.title)}, one per line`, type: "textarea" })),
-      { k: "scard", label: "Weekly scorecard, one per line: label | unit", type: "textarea" }];
-    form("Edit the compass", fields, { purpose: c.purpose, vision: c.vision, ...Object.fromEntries([1, 2, 3, 4].map(q => ["t" + q, c.themes?.[q] || ""])), ...Object.fromEntries(secs.map((x, i) => ["s" + i, x.items.join("\n")])), scard: S.scorecard.map(m => `${m.label}${m.unit ? " | " + m.unit : ""}`).join("\n") },
-      v => { c.purpose = v.purpose; c.vision = v.vision; c.themes = Object.fromEntries([1, 2, 3, 4].filter(q => v["t" + q]).map(q => [q, v["t" + q]])); secs.forEach((x, i) => { x.items = v["s" + i].split("\n").map(t => t.trim()).filter(Boolean); });
-        const old = Object.fromEntries(S.scorecard.map(m => [m.label, m])); S.scorecard = v.scard.split("\n").map(l => l.split("|").map(t => t.trim())).filter(x => x[0]).map(([label, unit]) => old[label] ? { ...old[label], unit: unit || "" } : { id: uid("m"), label, unit: unit || "" }); });
+  function archiveView(id) {
+    const a = S.archive.find(x => x.id === id); if (!a) return;
+    sheet(`<div class="eyebrow">${esc(longDate(a.start))} to ${esc(longDate(a.end))}</div><h2 style="margin-top:6px">${esc(a.name)}</h2>
+      ${byPrimary(a.objectives).map(o => `<p style="font:400 19px/1.3 var(--serif);margin:18px 0 2px">${esc(o.title)}</p>${o.krs.map(k => `<div class="res"><span>${esc(k.title)}<div class="v">${esc(krLine(k))}</div></span><b class="tag ${a.results[k.id]}">${RLABEL[a.results[k.id]]}</b></div>`).join("")}`).join("")}
+      ${a.lesson ? `<div class="eyebrow" style="margin-top:22px">Lesson</div><p style="font:400 18px/1.4 var(--serif);margin:6px 0 0">${esc(a.lesson)}</p>` : ""}
+      ${a.pulses.length ? `<div class="eyebrow" style="margin-top:22px">Weekly pulses · ${a.pulses.length}</div>${a.pulses.map(p => `<div class="res"><span>${esc(p.lever || "No lever named")}${p.blocker ? `<div class="v">Blocker: ${esc(p.blocker)}</div>` : ""}</span><span class="v">${esc(nice(p.at))}</span></div>`).join("")}` : ""}
+      <button class="btn ghost block" data-act="archivelist" style="margin-top:20px">Back</button>`);
   }
-  function loadPlan(id) {
-    const x = (C.starters || []).find(s2 => s2.id === id); if (!x || S.loaded.includes(id)) return;
-    if (S.objectives.length && !confirm(`Add ${x.name} next to what you already have?`)) return;
-    const d = JSON.parse(JSON.stringify(x)), used = new Set(S.objectives.map(o => o.slot));
-    S.year = d.year; S.reviewDay = d.reviewDay ?? S.reviewDay; viewP = null;
-    for (const o of d.objectives) { let slot = o.slot ?? 0; while (used.has(slot) && slot < 5) slot++; used.add(slot); S.objectives.push({ ...o, slot }); }
-    for (const k of d.krs) { const n = { steps: [], days: [], done: false, log: [], conf: [], grade: null, created: `${d.year}-01-01`, ...k }; S.krs.push(n); if (started(n.q)) snap(n); }
-    S.compass = d.compass; S.scorecard = [...S.scorecard, ...(d.scorecard || [])]; S.checkpoints = [...S.checkpoints, ...(d.checkpoints || [])]; S.alarms = [...S.alarms, ...(d.alarms || [])]; S.loaded.push(id);
-    closeSheet(); commit(`${x.name} loaded. The compass is the round button at the top.`);
+  const guideSheet = () => sheet(`<h2>How Summit works</h2>${(C.guide || []).map(g => `<p style="margin:16px 0 2px;font-weight:600">${esc(g.title)}</p><p style="margin:0;color:var(--ink2)">${esc(g.line)}</p>`).join("")}<button class="btn block" data-act="close" style="margin-top:22px">Got it</button>`);
+
+  /* ---------- Export ---------- */
+  function download(name, text, type) { const u = URL.createObjectURL(new Blob([text], { type })), l = document.createElement("a"); l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 3000); }
+  function quarterMD(q, archived) {
+    const L = [`## ${q.name}`, "", `${longDate(q.start)} to ${longDate(q.end)}`, ""];
+    for (const o of byPrimary(q.objectives)) {
+      L.push(`### ${o.title}${o.primary ? " (most important)" : ""}`, "");
+      for (const k of o.krs) L.push(`- ${k.title}: ${krLine(k)}${isCeiling(k) ? "" : ` (${Math.round(progress(k) * 100)}%)`}${archived ? `, **${RLABEL[q.results[k.id]]}**` : ""}`);
+      L.push("");
+    }
+    if (archived && q.lesson) L.push(`**Lesson:** ${q.lesson}`, "");
+    if (!archived && q.lever.text) L.push(`**This week's lever:** ${q.lever.text}${q.lever.blocker ? `  \n**Blocker:** ${q.lever.blocker}` : ""}`, "");
+    if (q.pulses.length) { L.push("### Weekly pulses", ""); for (const p of q.pulses) L.push(`- ${dk(new Date(p.at))}: ${p.lever || "no lever named"}${p.blocker ? ` (blocker: ${p.blocker})` : ""}`); L.push(""); }
+    return L.join("\n");
   }
-  const guideSheet = () => sheet(`<h2>How Summit works</h2><div class="guide">${(C.guide || []).map(g => `<b>${esc(g.title)}</b><p>${esc(g.line)}</p>`).join("")}</div><button class="btn pri block" data-act="close" style="margin-top:10px">Got it</button>`);
+  const markdown = () => [`# Summit`, "", `Exported ${longDate(dk())}`, "", ...(S.quarter ? [quarterMD(S.quarter, false)] : []), ...(S.archive.length ? ["# Archive", "", ...[...S.archive].reverse().map(a => quarterMD(a, true))] : [])].join("\n");
 
   /* ---------- Install prompt ---------- */
   let deferred = null; const UA = navigator.userAgent, isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const isIOS = /iphone|ipad|ipod/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), isAndroid = /android/i.test(UA), inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|LinkedInApp|TikTok|musical_ly|Snapchat|Pinterest|GSA\//i.test(UA), iosBrowser = /CriOS/.test(UA) ? "Chrome" : /EdgiOS/.test(UA) ? "Edge" : /FxiOS/.test(UA) ? "Firefox" : "";
   const IC2 = { share: `<svg class="ic2" viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>`, add: `<svg class="ic2" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>`, more: `<span class="dots3">•••</span>` };
-  const installBody = () => deferred ? `<button class="btn pri block" data-act="doinstall">Install Summit</button>`
-    : inApp ? `<p class="small">You're inside another app's browser, which can't install apps. Tap ${IC2.more} or the menu and choose <b>Open in ${isIOS ? "Safari" : "browser"}</b>.</p><button class="btn block" data-act="copylink">Copy the link</button>`
+  const installBody = () => deferred ? `<button class="btn block" data-act="doinstall">Install Summit</button>`
+    : inApp ? `<p>You're inside another app's browser, which can't install apps. Tap ${IC2.more} or the menu and choose <b>Open in ${isIOS ? "Safari" : "browser"}</b>.</p><button class="btn ghost block" data-act="copylink">Copy the link</button>`
     : isIOS && iosBrowser ? `<ol class="isteps"><li>Tap <b>Share</b> ${IC2.share} in ${iosBrowser}'s address bar.</li><li>Tap <b>Add to Home Screen</b> ${IC2.add} (you may need <b>More</b>).</li><li>Tap <b>Add</b>.</li></ol>`
     : isIOS ? `<ol class="isteps"><li>Tap <b>Share</b> ${IC2.share} at the bottom of Safari. On newer iPhones, tap ${IC2.more} first, then <b>Share</b>.</li><li>Scroll down and tap <b>Add to Home Screen</b> ${IC2.add}.</li><li>Leave <b>Open as Web App</b> on and tap <b>Add</b>.</li></ol>`
     : isAndroid ? `<ol class="isteps"><li>Tap the <b>⋮</b> menu in Chrome.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>`
     : `<ol class="isteps"><li>Use the install icon in the address bar, or the browser menu's <b>Install</b>.</li></ol>`;
   function showInstall(force) {
     if (isStandalone() || (!force && $(".back"))) return; if (!force) { try { if (Date.now() - (+localStorage.getItem("summit-install-snooze") || 0) < 5 * 864e5) return; } catch (e) {} }
-    sheet(`<div class="row" style="gap:14px"><img src="icons/icon-192.png" width="56" height="56" style="border-radius:14px" alt=""><div><h2 style="margin:0">Install Summit</h2><p class="small muted" style="margin:0">Your objectives and weekly reviews, offline on this phone.</p></div></div><div id="ib" style="margin-top:12px">${installBody()}</div><button class="btn block" data-act="notnow" style="margin-top:8px;background:none">Not now</button>`);
+    sheet(`<div style="display:flex;gap:14px;align-items:center"><img src="icons/icon-192.png" width="52" height="52" style="border-radius:13px" alt=""><div><h2 style="margin:0">Install Summit</h2><p class="lede" style="margin:0">Your quarter, offline, one tap away.</p></div></div><div id="ib" style="margin-top:14px">${installBody()}</div><button class="btn ghost block" data-act="notnow" style="margin-top:10px">Not now</button>`);
   }
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; const b = $("#ib"); if (b) b.innerHTML = installBody(); });
 
   /* ---------- Actions ---------- */
   const applyTheme = () => { const t = S?.ui?.theme || "auto"; if (t === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.dataset.theme = t; };
   const commit = msg => { save(); render(); if (msg) toast(msg); };
-  function addPrio() { const t = $("#ptext")?.value.trim(); if (!t) return toast("Write the priority first"); const W = week(wkKey()); if (W.prios.length >= 3) return; W.prios.push({ t, kr: $("#pkr").value, done: false }); commit(); setTimeout(() => $("#ptext")?.focus(), 0); }
-  function reviewRecord(p) { const ks = [...krsIn(p), ...krsIn(0)].filter(k => started(k.q)), confs = ks.map(lastConf).filter(c => c != null);
-    return { score: periodScore(p) ?? 0, pace: elapsed(p), conf: confs.length ? Math.round(mean(confs) * 10) / 10 : null, scores: Object.fromEntries(ks.map(k => [k.id, Math.round(score(k) * 100) / 100])) }; }
+  const findKR = id => { for (const o of S.quarter?.objectives || []) { const k = o.krs.find(x => x.id === id); if (k) return k; } return null; };
+  /* a number changes in place: the bar slides, nothing else redraws */
+  function setCurrent(id, v) {
+    const k = findKR(id); if (!k) return; k.current = v; save();
+    const el = document.querySelector(`[data-kr="${CSS.escape(id)}"]`); if (!el) return; const p = progress(k), pc = Math.round(p * 100);
+    el.querySelector(".bar i").style.width = p * 100 + "%"; el.querySelector(".pct").textContent = pc + "%"; el.querySelector(".bar").setAttribute("aria-label", pc + " percent");
+    const n = el.querySelector(".num"); if (document.activeElement !== n) n.value = v == null ? "" : v; n.classList.remove("bump"); void n.offsetWidth; n.classList.add("bump");
+  }
+  function setPath(obj, path, val) { const ks = path.split("."); let o = obj; for (let i = 0; i < ks.length - 1; i++) o = o[ks[i] === "o" ? "objectives" : ks[i] === "k" ? "krs" : ks[i]]; o[ks[ks.length - 1]] = val; }
+  const cloneQ = q => ({ name: q.name, start: q.start, end: q.end, objectives: q.objectives.map(o => ({ ...o, krs: o.krs.map(k => ({ ...k })) })) });
+  const readDraft = () => document.querySelectorAll("[data-d]").forEach(i => setPath(draft, i.dataset.d, i.value));
+  const toSetup = () => { closeSheet(); view = "setup"; render(); scrollTo(0, 0); };
   document.addEventListener("click", async e => {
     const el = e.target.closest("[data-act]"); if (!el) return; const a = el.dataset.act, v = el.dataset.v;
     if (a === "close") closeSheet();
-    else if (a === "settings") settingsSheet();
+    else if (a === "menu") menuSheet();
+    else if (a === "theme") { S.ui.theme = v; applyTheme(); save(); menuSheet(); }
     else if (a === "guide") guideSheet();
-    else if (a === "compass") compassSheet();
-    else if (a === "editcompass") editCompass();
-    else if (a === "loadplan") loadPlan(v);
-    else if (a === "theme") { S.ui.theme = v; applyTheme(); save(); settingsSheet(); }
-    else if (a === "year") { S.year += +v; viewP = null; save(); render(); settingsSheet(); }
     else if (a === "lock") { closeSheet(); await saveNow(); Vault.lock(); }
     else if (a === "quickpin") { closeSheet(); Vault.managePin(); }
-    else if (a === "export") { await saveNow(); const blob = new Blob([JSON.stringify({ app: "summit", v: 1, at: new Date().toISOString(), ...(await seal(S)) })], { type: "application/json" }), u = URL.createObjectURL(blob), l = document.createElement("a"); l.href = u; l.download = `summit-backup-${dk()}.json`; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 3000); toast("Backup saved"); }
-    else if (a === "import") $("#importfile").click();
     else if (a === "install") showInstall(true);
     else if (a === "notnow") { try { localStorage.setItem("summit-install-snooze", Date.now()); } catch (e2) {} closeSheet(); }
     else if (a === "doinstall" && deferred) { const ev = deferred; deferred = null; ev.prompt(); ev.userChoice.finally(closeSheet); }
     else if (a === "copylink") { try { await navigator.clipboard.writeText(location.href.split("#")[0]); toast("Link copied"); } catch (e2) { prompt("Copy this link:", location.href.split("#")[0]); } }
-    /* overview */
-    else if (a === "period") { viewP = +v; render(); }
-    else if (a === "area") { S.ui.area = v; commit(); }
-    else if (a === "addobj") editObj(null);
-    else if (a === "editobj") editObj(v);
-    else if (a === "archive") { const o = objById(v); o.archived = !o.archived; closeSheet(); commit(o.archived ? "Archived" : "Back on the Overview"); }
-    else if (a === "addkr") { const [oid, p] = v.split("|"); editKR(null, oid, +p); }
-    else if (a === "editkr") editKR(v);
-    else if (a === "carry") { const p = +v; let n = 0;
-      for (const k of S.krs.filter(x => x.q === p - 1 && score(x) < 1 && objById(x.oid))) { const c = { ...JSON.parse(JSON.stringify(k)), id: uid("K"), q: p, created: dk(), log: [], conf: [], grade: null, gradeNote: undefined, touched: undefined };
-        if (c.type === "number") c.start = k.current ?? k.start; if (c.type === "habit") c.days = []; S.krs.push(c); if (started(p)) snap(c); n++; }
-      commit(`${n} carried into Q${p}. Adjust the targets if you need to.`); }
-    else if (a === "kr") krSheet(v);
-    /* logging */
-    else if (a === "nstep") { const i = $("#ncur"), k = krById($('[data-act="nsave"]').dataset.v); i.value = Math.round(((i.value === "" ? +(k.start || 0) : +i.value) + +v) * 1000) / 1000; }
-    else if (a === "nsave") { const k = krById(v), val = $("#ncur").value; setCur(k, val === "" ? null : +val); save(); render(); reopenKR(v); toast("Saved"); }
-    else if (a === "qn") { const k = krById(v); setCur(k, Math.round(((k.current ?? +(k.start || 0)) + +el.dataset.d) * 1000) / 1000); commit(); }
-    else if (a === "mstep") { const k = krById(v), s = (k.steps || []).find(x => x.id === el.dataset.s); s.done = !s.done; snap(k); save(); render(); if ($(".sheet")) reopenKR(v); if (s.done) toast(score(k) >= 1 ? "All steps done" : "Step done"); }
-    else if (a === "addstep") { const t = $("#newstep").value.trim(); if (!t) return; const k = krById(v); (k.steps ||= []).push({ id: uid("s"), t, done: false }); snap(k); save(); render(); reopenKR(v); setTimeout(() => $("#newstep")?.focus(), 0); }
-    else if (a === "hday") { const k = krById(v), d = el.dataset.d; k.days ||= []; k.days = k.days.includes(d) ? k.days.filter(x => x !== d) : [...k.days, d].sort(); snap(k); save(); render(); if ($(".sheet")) reopenKR(v); }
-    else if (a === "yn") { const k = krById(v); k.done = el.dataset.n === "1"; snap(k); save(); render(); if ($(".sheet")) reopenKR(v); }
-    else if (a === "kconf") { setConf(krById(v), +el.dataset.n); save(); render(); reopenKR(v); }
-    else if (a === "ungrade") { const k = krById(v); k.grade = null; snap(k); save(); render(); reopenKR(v); }
-    /* week */
-    else if (a === "padd") addPrio();
-    else if (a === "ptick") { const x = week(wkKey()).prios[+v]; x.done = !x.done; commit(x.done ? "Done" : ""); }
-    else if (a === "pdel") { week(wkKey()).prios.splice(+v, 1); commit(); }
-    /* review */
-    else if (a === "revtab") { revTab = v; render(); }
-    else if (a === "rconf") { const W = week(wkKey()); W.draft ||= { conf: {} }; W.draft.conf ||= {}; W.draft.conf[v] = +el.dataset.n; setConf(krById(v), +el.dataset.n); commit(); }
-    else if (a === "savereview") {
-      const wk = wkKey(), W = week(wk), d = W.draft || {}, p = curQ(), nk = dk(addDays(parseDay(wk), 7));
-      week(nk).prios = week(nk).prios.filter(x => x.t.trim()).map(x => ({ ...x, t: x.t.trim() }));
-      const rec = { id: uid("R"), week: wk, date: dk(), year: Y(), q: p, ...reviewRecord(p), wins: (d.wins || "").trim(), blockers: (d.blockers || "").trim(), lesson: (d.lesson || "").trim(), sc: Object.fromEntries(Object.entries(d.sc || {}).filter(([, x]) => x !== "" && x != null).map(([k2, x]) => [k2, +x])) };
-      const i = S.reviews.findIndex(r => r.week === wk && r.year === Y()); if (i >= 0) S.reviews[i] = rec; else S.reviews.push(rec);
-      W.reviewed = dk(); revTab = "hist"; commit("Review saved. Next week's priorities are on the Week tab from Monday.");
+    else if (a === "exportjson") { await saveNow(); const { legacy, ...plain } = S; download(`summit-${dk()}.json`, JSON.stringify({ app: "summit", exported: new Date().toISOString(), ...plain }, null, 2), "application/json"); toast("JSON saved, unencrypted"); }
+    else if (a === "exportmd") { download(`summit-${dk()}.md`, markdown(), "text/markdown"); toast("Markdown saved"); }
+    else if (a === "exportlegacy") download(`summit-before-redesign-${dk()}.json`, JSON.stringify(S.legacy, null, 2), "application/json");
+    else if (a === "import") $("#importfile").click();
+    else if (a === "archivelist") archiveList();
+    else if (a === "archiveview") archiveView(v);
+    else if (a === "step") { const k = findKR(v); if (!k) return; const base = k.current ?? (isCeiling(k) ? 0 : +k.start || 0); setCurrent(v, Math.round((base + +el.dataset.d) * 1000) / 1000); }
+    else if (a === "pulse") {
+      const qr = S.quarter, wk = dk(monday(new Date())), values = Object.fromEntries(qr.objectives.flatMap(o => o.krs.map(k => [k.id, k.current])));
+      const rec = { at: new Date().toISOString(), week: wk, lever: qr.lever.text.trim(), blocker: qr.lever.blocker.trim(), values };
+      const i = qr.pulses.findIndex(p => p.week === wk); if (i >= 0) qr.pulses[i] = rec; else qr.pulses.push(rec);
+      commit(rec.lever ? "Pulse logged" : "Pulse logged. Name a lever next time.");
     }
-    else if (a === "startgrade") { S.ui.grading = curQ(); S.ui.gdraft = {}; render(); }
-    else if (a === "cancelgrade") { const g = S.ui.grading ?? gradeDue(); S.ui.grading = undefined; if (g != null) (S.ui.gsnooze ||= {})[gKey(g)] = dk(); commit(); }
-    else if (a === "gpick") { S.ui.gdraft ||= {}; S.ui.gdraft[v] = +el.dataset.n; render(); }
-    else if (a === "savegrade") { const p = +v, ks = S.krs.filter(k => k.q === p && objById(k.oid)), g = S.ui.gdraft || {};
-      for (const k of ks) { k.grade = g[k.id] ?? (k.grade ?? Math.round(score(k) * 10) / 10); k.gradeNote = (S.ui.gnotes?.[k.id] || "").trim(); snap(k); }
-      S.grades[gKey(p)] = { date: dk(), score: mean(ks.map(k => k.grade)) ?? 0, carry: (S.ui.gall || "").trim(), items: ks.map(k => ({ id: k.id, title: k.title, grade: k.grade, note: k.gradeNote })) };
-      S.ui.grading = undefined; S.ui.gdraft = {}; S.ui.gnotes = {}; S.ui.gall = ""; revTab = "hist"; commit(p && p < 4 ? `Graded. Now set Q${p + 1}'s key results on the Overview.` : "Graded."); }
-    /* forms */
-    else if (a === "fsave") { const err = FORM.onSave(readForm()); if (err) return toast(err); closeSheet(); commit("Saved"); }
-    else if (a === "fdel") { if (FORM.onDelete() === false) return; closeSheet(); commit("Deleted"); }
+    else if (a === "editquarter" || a === "editobj" || a === "addobj") {
+      draft = cloneQ(S.quarter); if (a === "addobj" && draft.objectives.length < MAX_OBJ) draft.objectives.push(blankObj(false)); toSetup();
+      const i = a === "editobj" ? draft.objectives.findIndex(o => o.id === v) : a === "addobj" ? draft.objectives.length - 1 : -1;
+      if (i >= 0) { const inp = document.querySelector(`[data-d="o.${i}.title"]`); inp?.scrollIntoView({ block: "center" }); if (a === "addobj") inp?.focus(); }
+    }
+    else if (a === "cancelsetup") { draft = null; view = "main"; render(); }
+    else if (a === "starter") { draft = cloneQ(C.starter.quarter); draft.objectives.forEach(o => { o.id = uid("o"); o.krs.forEach(k => { k.id = uid("k"); }); }); draft.fromStarter = C.starter.id; render(); toast(`${C.starter.name} filled in. Check it, then start.`); }
+    else if (a === "fromlast") { const l = S.archive[S.archive.length - 1]; draft = { ...followingQuarter(l), objectives: l.objectives.map(o => ({ id: uid("o"), title: o.title, primary: o.primary, krs: o.krs.map(k => ({ id: uid("k"), title: k.title, start: k.current ?? k.start, target: k.target, unit: k.unit, current: k.current ?? k.start })) })) }; render(); }
+    else if (a === "daddkr") { readDraft(); const o = draft.objectives[+v]; if (o.krs.length < MAX_KR) o.krs.push(blankKR()); render(); }
+    else if (a === "dremkr") { readDraft(); const [oi, ki] = v.split(".").map(Number), o = draft.objectives[oi]; if (o.krs.length > MIN_KR) o.krs.splice(ki, 1); render(); }
+    else if (a === "daddobj") { readDraft(); if (draft.objectives.length < MAX_OBJ) draft.objectives.push(blankObj(false)); render(); }
+    else if (a === "dremobj") { readDraft(); const [o] = draft.objectives.splice(+v, 1); if (o.primary) draft.objectives[0].primary = true; render(); }
+    else if (a === "dprimary") { readDraft(); draft.objectives.forEach((o, i) => { o.primary = i === +v; }); render(); }
+    else if (a === "savesetup") {
+      readDraft(); const err = validate(draft); if (err) return toast(err);
+      const objectives = draft.objectives.map(o => ({ id: o.id, title: o.title.trim(), primary: !!o.primary, krs: o.krs.map(k => { const old = S.quarter && findKR(k.id), start = num(k.start), target = num(k.target);
+        return { id: k.id, title: k.title.trim(), start, target, unit: String(k.unit || "").trim(), current: old ? old.current : k.current != null ? num(k.current) : start === target ? null : start }; }) }));
+      if (!objectives.some(o => o.primary)) objectives[0].primary = true;
+      const editing = !!S.quarter;
+      if (editing) Object.assign(S.quarter, { name: draft.name.trim(), start: draft.start, end: draft.end, objectives });
+      else { S.quarter = { ...newQuarter(draft.name.trim(), draft.start, draft.end), objectives }; if (draft.fromStarter) S.used.push(draft.fromStarter); }
+      draft = null; view = "main"; commit(editing ? "Saved" : "The quarter is set"); scrollTo(0, 0);
+    }
+    else if (a === "startreset") { closeSheet(); draft = null; resetDraft = { lesson: "" }; view = "reset"; render(); scrollTo(0, 0); }
+    else if (a === "cancelreset") { view = "main"; render(); }
+    else if (a === "archive") {
+      const qr = S.quarter, results = Object.fromEntries(qr.objectives.flatMap(o => o.krs.map(k => [k.id, result(k)])));
+      S.archive.push({ ...JSON.parse(JSON.stringify(qr)), closedAt: new Date().toISOString(), lesson: (resetDraft?.lesson || "").trim(), results });
+      S.quarter = null; resetDraft = null; draft = null; view = "setup"; commit(`${qr.name} archived`); scrollTo(0, 0);
+    }
   });
-  /* show only the fields that fit the chosen kind of key result */
-  document.addEventListener("change", e => {
-    if (e.target.id === "f_type" && FORM) { const t = e.target.value; FORM.fields.forEach(f => { if (f.show) { const w = document.querySelector(`[data-field="${f.k}"]`); if (w) w.hidden = !f.show({ type: t }); } }); }
-    if (e.target.id === "rday") { S.reviewDay = +e.target.value; commit(); }
-  });
-  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "ptext") { e.preventDefault(); addPrio(); } if (e.key === "Enter" && e.target.id === "newstep") { e.preventDefault(); $('[data-act="addstep"]')?.click(); } });
-  /* typing in the review saves as you go, without redrawing */
   document.addEventListener("input", e => {
     const t = e.target;
-    if (t.dataset.draft) { const W = week(wkKey()); W.draft ||= { conf: {} }; W.draft[t.dataset.draft] = t.value; save(); }
-    else if (t.dataset.prio) { const [k, i, f] = t.dataset.prio.split("|"), N = week(k); while (N.prios.length <= +i) N.prios.push({ t: "", kr: "", done: false }); N.prios[+i][f] = t.value; save(); }
-    else if (t.dataset.sc) { const W = week(wkKey()); W.draft ||= { conf: {} }; (W.draft.sc ||= {})[t.dataset.sc] = t.value; save(); }
-    else if (t.dataset.gnote) { (S.ui.gnotes ||= {})[t.dataset.gnote] = t.value; save(); }
-    else if (t.dataset.gall != null) { S.ui.gall = t.value; save(); }
+    if (t.dataset.lever && S?.quarter) { S.quarter.lever[t.dataset.lever] = t.value; save(); }
+    else if (t.dataset.d && draft) setPath(draft, t.dataset.d, t.value);
+    else if (t.dataset.reset && resetDraft) resetDraft[t.dataset.reset] = t.value;
   });
+  /* the inline number saves when you leave it or press Enter */
+  document.addEventListener("change", e => { const t = e.target; if (!t.dataset.cur) return; const v = t.value.trim().replace(/,/g, ""); if (v !== "" && isNaN(+v)) { t.value = findKR(t.dataset.cur)?.current ?? ""; return toast("Numbers only"); } setCurrent(t.dataset.cur, v === "" ? null : +v); });
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches?.("input.num, [data-lever]")) { e.preventDefault(); if (e.target.id === "lever") $("#blocker")?.focus(); else e.target.blur(); } });
   $("#importfile").addEventListener("change", async e => {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-    try { const j = JSON.parse(await f.text()); if (j.app !== "summit") throw 0; const data = await unseal(j);
-      if (!confirm(`Replace everything on this phone with the backup from ${j.at ? new Date(j.at).toLocaleDateString("en-GB") : "that file"}?`)) return;
-      S = data; norm(); await saveNow(); applyTheme(); closeSheet(); render(); toast("Backup restored");
-    } catch (err) { toast("That isn't a Summit backup this passcode can open"); }
+    try { const j = JSON.parse(await f.text()); if (j.app !== "summit" || j.v !== 3 || !Array.isArray(j.archive)) throw 0;
+      if (!confirm("Replace everything in Summit on this phone with that file?")) return;
+      const { app, exported, ...data } = j; S = { ...fresh(), ...data }; await saveNow(); applyTheme(); closeSheet(); draft = null; view = "main"; render(); toast("Imported");
+    } catch (err) { toast("That isn't a Summit export this version can open"); }
   });
-  addEventListener("hashchange", () => { closeSheet(); render(); });
   addEventListener("pagehide", () => saveNow());
-  document.addEventListener("visibilitychange", () => { if (document.hidden) saveNow(); else if (S && !$(".back")) render(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) saveNow(); });
 
   /* ---------- Unlock ---------- */
-  Vault.setup({ title: "Summit", icon: "icons/icon-192.png", footer: `Summit v${VER}`, theme: { bg: "#131416", ink: "#ecebe8", muted: "#9a9ea3", accent: "#338ced", key: "#25282c", display: "system-ui, sans-serif" },
-    onHide: () => saveNow(),
-    onLock: () => { saveNow(); closeSheet(); $("#app").innerHTML = ""; $("#tabs").hidden = true; },
-    onUnlock: () => render() });
+  Vault.setup({ title: "Summit", icon: "icons/icon-192.png", footer: `Summit v${VER}`, theme: { bg: "#111110", ink: "#f1eee8", muted: "#8f8c86", accent: "#f1eee8", key: "#232321", display: "'Iowan Old Style', Georgia, serif" },
+    onHide: () => saveNow(), onLock: () => { saveNow(); closeSheet(); $("#app").innerHTML = ""; }, onUnlock: () => render() });
   if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
   Vault.unlock().then(() => Vault.load("data/summit.enc.json")).then(async content => {
     C = content; SK = await crypto.subtle.importKey("raw", unb64(content._stateKey), { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
-    const stored = await store.get("state"); if (stored) { try { S = await unseal(stored); } catch (e) { S = null; } }
-    if (!S) { S = fresh(); await saveNow(); }
-    norm(); applyTheme(); render(); setTimeout(() => showInstall(false), 4000);
+    const stored = await store.get("state"); let old = null; if (stored) { try { old = await unseal(stored); } catch (e) { old = null; } }
+    S = { ...fresh(), ...migrate(old) }; S.ui ||= { theme: "auto" }; if (S.used.includes("*") && C.starter) S.used = [...S.used.filter(x => x !== "*"), C.starter.id]; await saveNow();
+    applyTheme(); render(); setTimeout(() => showInstall(false), 4000);
   }).catch(() => { $("#app").innerHTML = `<p style="margin-top:40vh;text-align:center">Couldn't load Summit. Check your connection and reload.</p>`; });
 })();
 </script>
