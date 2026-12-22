@@ -48,6 +48,8 @@
   .kr .pct { font-size: 13px; color: var(--muted); }
   .step { width: 32px; height: 32px; border-radius: 50%; color: var(--muted); font-size: 18px; line-height: 1; display: grid; place-items: center; align-self: center; flex: none; }
   .step:hover { color: var(--ink); background: var(--field); }
+  .kr .step { opacity: 0; visibility: hidden; transition: opacity .15s, visibility .15s; } .kr.open .step { opacity: 1; visibility: visible; }
+  .kr .row, .kr .bar { cursor: pointer; }
   .bar { position: relative; height: 4px; background: var(--track); border-radius: 4px; margin-top: 10px; }
   .bar i { position: absolute; inset: 0 auto 0 0; background: var(--ink); border-radius: 4px; transition: width .6s cubic-bezier(.2,.8,.2,1); }
   .bar u { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--muted); opacity: .7; }
@@ -111,7 +113,7 @@
 <script>
 (() => {
   "use strict";
-  const VER = 11;
+  const VER = 12;
   const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const toast = (m, ms = 2200) => { document.querySelectorAll(".toast").forEach(t => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms); };
   const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -414,6 +416,10 @@
   const cloneQ = q => ({ name: q.name, start: q.start, end: q.end, objectives: q.objectives.map(o => ({ ...o, krs: o.krs.map(k => ({ ...k })) })) });
   const readDraft = () => document.querySelectorAll("[data-d]").forEach(i => setPath(draft, i.dataset.d, i.value));
   const toSetup = () => { closeSheet(); view = "setup"; render(); scrollTo(0, 0); };
+  /* − and + show only on the key result you tap (its number, bar or percentage) */
+  const openKR = el => document.querySelectorAll(".kr.open").forEach(x => { if (x !== el) x.classList.remove("open"); }) || el?.classList.add("open");
+  document.addEventListener("click", e => { const kr = e.target.closest(".kr"); openKR(kr && !e.target.closest('[data-act="editkr"]') ? kr : null); }, true);
+  document.addEventListener("focusin", e => { if (e.target.matches?.("input.num")) openKR(e.target.closest(".kr")); });
   document.addEventListener("click", async e => {
     const el = e.target.closest("[data-act]"); if (!el) return; const a = el.dataset.act, v = el.dataset.v;
     if (a === "close") closeSheet();
