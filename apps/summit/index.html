@@ -216,7 +216,7 @@
 <script>
 (() => {
   "use strict";
-  const VER = 19;
+  const VER = 20;
   const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const toast = (m, ms = 2200) => { document.querySelectorAll(".toast").forEach(t => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms); };
   const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -607,7 +607,7 @@
   /* Friday pulse: 1 numbers, 2 clear captures, 3 next week's levers, then log */
   let pf = null;
   const pfSteps = () => `<div class="psteps" aria-hidden="true">${[1, 2, 3].map(i => `<i class="${i <= pf.step ? "on" : ""}"></i>`).join("")}</div>`;
-  function pfHead(title, back) { return `<div class="rhd"><button class="rback" data-act="${back}" aria-label="${back === "pfclose" ? "Close" : "Back"}">${back === "pfclose" ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>'}</button><div><div class="eyebrow">Friday pulse · step ${pf.step} of 3</div><h1 class="rt">${title}</h1></div></div>${pfSteps()}`; }
+  function pfHead(title, back) { return `<div class="rhd"><button class="rback" data-act="${back}" aria-label="${back === "pfclose" ? "Close" : "Back"}">${back === "pfclose" ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>'}</button><div style="flex:1;min-width:0"><div class="eyebrow">Friday pulse · step ${pf.step} of 3</div><h1 class="rt">${title}</h1></div>${back === "pfclose" ? "" : '<button class="rback" data-act="pfclose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'}</div>${pfSteps()}`; }
   function viewPulse() {
     const qr = S.quarter, ti = timeInfo(qr), objs = byPrimary(qr.objectives); leverWeek(qr, dk(monday(new Date())));
     const ncap = (S.captures || []).length;
