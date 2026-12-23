@@ -13,10 +13,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Summit">
 <style>
-  :root { color-scheme: light; --bg: #eef0f2; --card: #ffffff; --ink: #16181b; --ink2: #33373d; --muted: #5d636b; --hair: #e6e9ed; --track: #e6e9ed; --field: rgba(22,24,27,.05); --acc: #3b5ba9; --accbg: #e3e8f4; --accink: #24345e; --good: #1f7a4d; --goodbg: #e2f3ea; --warn: #8a4b12; --chip: #eef0f2; --bar: #16181b; --barink: #ffffff; --barmuted: #c9ced6;
+  :root { color-scheme: light; --bg: #eef0f2; --card: #ffffff; --ink: #16181b; --ink2: #33373d; --muted: #5d636b; --hair: #e6e9ed; --track: #e6e9ed; --field: rgba(22,24,27,.05); --acc: #3b5ba9; --accbg: #e3e8f4; --accink: #24345e; --accon: #ffffff; --good: #1f7a4d; --goodbg: #e2f3ea; --warn: #8a4b12; --chip: #eef0f2; --bar: #16181b; --barink: #ffffff; --barmuted: #c9ced6;
     --serif: "Iowan Old Style", "Charter", "Palatino Linotype", Palatino, Georgia, serif; --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #0e1012; --card: #1a1d21; --ink: #eceef1; --ink2: #ccd0d6; --muted: #9aa1aa; --hair: #2a2e34; --track: #2a2e34; --field: rgba(236,238,241,.06); --acc: #9db4ee; --accbg: #1d2638; --accink: #cdd9f6; --good: #7fd8a8; --goodbg: #17301f; --warn: #e6ad6c; --chip: #262a30; --bar: #2a2e34; --barink: #eceef1; --barmuted: #aab1ba; } }
-  :root[data-theme="dark"] { color-scheme: dark; --bg: #0e1012; --card: #1a1d21; --ink: #eceef1; --ink2: #ccd0d6; --muted: #9aa1aa; --hair: #2a2e34; --track: #2a2e34; --field: rgba(236,238,241,.06); --acc: #9db4ee; --accbg: #1d2638; --accink: #cdd9f6; --good: #7fd8a8; --goodbg: #17301f; --warn: #e6ad6c; --chip: #262a30; --bar: #2a2e34; --barink: #eceef1; --barmuted: #aab1ba; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #0e1012; --card: #1a1d21; --ink: #eceef1; --ink2: #ccd0d6; --muted: #9aa1aa; --hair: #2a2e34; --track: #2a2e34; --field: rgba(236,238,241,.06); --acc: #9db4ee; --accbg: #1d2638; --accink: #cdd9f6; --accon: #0e1012; --good: #7fd8a8; --goodbg: #17301f; --warn: #e6ad6c; --chip: #262a30; --bar: #2a2e34; --barink: #eceef1; --barmuted: #aab1ba; } }
+  :root[data-theme="dark"] { color-scheme: dark; --bg: #0e1012; --card: #1a1d21; --ink: #eceef1; --ink2: #ccd0d6; --muted: #9aa1aa; --hair: #2a2e34; --track: #2a2e34; --field: rgba(236,238,241,.06); --acc: #9db4ee; --accbg: #1d2638; --accink: #cdd9f6; --accon: #0e1012; --good: #7fd8a8; --goodbg: #17301f; --warn: #e6ad6c; --chip: #262a30; --bar: #2a2e34; --barink: #eceef1; --barmuted: #aab1ba; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   [hidden] { display: none !important; }
   html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
@@ -139,10 +139,10 @@
   .pace { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12.5px; color: var(--muted); } .pace.behind { color: var(--warn); } .pace.ahead { color: var(--good); }
   .pace svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; flex: none; }
   .addcard { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 14px; min-height: 52px; border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--hair); color: var(--muted); font-size: 14.5px; } .addcard:hover { color: var(--ink); }
-  .lcard .lh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .lcard .lh b { font: 500 18px var(--serif); } .lcard .lh span { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .lh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .lh b { font: 500 18px var(--serif); } .lh span { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .glink { font-size: 12.5px; color: var(--acc); text-decoration: underline; text-underline-offset: 3px; }
   .lprog { display: flex; align-items: center; gap: 10px; margin-top: 10px; } .lprog div { flex: 1; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; } .lprog i { display: block; height: 6px; border-radius: 3px; background: var(--good); transition: width .4s; } .lprog span { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .lcard .lv { display: flex; align-items: flex-start; gap: 14px; padding: 14px 0; width: 100%; text-align: left; } .lcard .lv + .lv { border-top: 1px solid var(--hair); } .lcard .lprog + .lv, .lcard .lh + .lv { margin-top: 4px; }
+  .lcard .lv { display: flex; align-items: flex-start; gap: 14px; padding: 14px 0; width: 100%; text-align: left; } .lcard .lv + .lv { border-top: 1px solid var(--hair); } .lcard .lprog + .lv, .lh + .lv { margin-top: 4px; }
   .lcard .lt { flex: 1; min-width: 0; text-align: left; display: block; } .lcard .lx { display: block; font-size: 16px; font-weight: 600; line-height: 1.35; }
   .lcard .lv.done .lx { color: var(--muted); font-weight: 500; text-decoration: line-through; text-decoration-thickness: 1px; }
   .lcard .lv.add .lx { font-weight: 400; font-size: 15px; color: var(--ink2); } .lcard .lg { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -175,6 +175,18 @@
   .dock .past, .dock span { font-size: 13px; color: var(--barmuted); text-decoration: underline; text-underline-offset: 3px; text-align: left; } .dock span { text-decoration: none; }
   .dock .btn { background: var(--barink); color: var(--bar); border-radius: 16px; padding: 12px 18px; }
   .sheet { background: var(--card); }
+  main.rem { padding-bottom: calc(env(safe-area-inset-bottom) + 28px); }
+  .rhd { display: flex; align-items: center; gap: 12px; padding: 0 4px; } .rt { font: 500 26px/1.1 var(--serif); margin: 2px 0 0; letter-spacing: 0; }
+  .rback { width: 44px; height: 44px; border-radius: 50%; background: var(--card); display: grid; place-items: center; flex: none; } .rback svg { width: 18px; height: 18px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+  .rhero { background: var(--accbg); color: var(--accink); border-radius: 24px; padding: 24px 22px 22px; margin-top: 16px; } .rhero > svg { width: 26px; height: 26px; fill: none; stroke: var(--acc); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .rq { font: 400 25px/1.3 var(--serif); margin: 14px 0 0; } .rhero .link { color: var(--accink); margin-top: 8px; display: inline-block; }
+  .rsrc { margin-top: 18px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--acc) 25%, transparent); font-size: 13px; line-height: 1.45; } .rsrc b { font-weight: 600; }
+  .mvs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .mvc { font-size: 13.5px; background: var(--goodbg); color: var(--good); padding: 7px 12px; border-radius: 99px; }
+  .rtiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; } .rtiles div { background: var(--chip); border-radius: 16px; padding: 12px 14px; } .rtiles b { display: block; font: 500 24px var(--serif); } .rtiles small { font-size: 14px; color: var(--muted); } .rtiles span { font-size: 12px; color: var(--muted); }
+  .rtoday { background: var(--bar); color: var(--barink); border-radius: 22px; padding: 18px; margin-top: 14px; } .rtoday .ch { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--barmuted); }
+  .rtoday .ct { font: 400 22px/1.25 var(--serif); margin: 8px 0 0; } .rtoday .chips .c { background: rgba(255,255,255,.12); color: var(--barink); } .rsm { font-size: 13px; line-height: 1.45; color: var(--barmuted); margin: 14px 0 0; }
+  .rtoday .btn { background: var(--barink); color: var(--bar); border-radius: 14px; margin-top: 14px; }
+  .ralso p { font: italic 400 17px/1.4 var(--serif); color: var(--ink2); margin: 8px 0 0; } .rgo { margin-top: 18px; background: var(--acc); color: var(--accon); border-radius: 16px; padding: 15px; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -185,7 +197,7 @@
 <script>
 (() => {
   "use strict";
-  const VER = 17;
+  const VER = 18;
   const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const toast = (m, ms = 2200) => { document.querySelectorAll(".toast").forEach(t => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms); };
   const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -276,8 +288,8 @@
   function render() {
     if (!S) return;
     const y = scrollY;
-    const home = !(view === "setup" || !S.quarter) && view !== "reset"; $("#app").classList.toggle("home", home);
-    $("#app").innerHTML = home ? viewMain() : view === "setup" || !S.quarter ? viewSetup() : viewReset();
+    const home = !(view === "setup" || !S.quarter) && view !== "reset", rem = home && view === "remember"; $("#app").classList.toggle("home", home); $("#app").classList.toggle("rem", rem);
+    $("#app").innerHTML = rem ? viewRemember() : home ? viewMain() : view === "setup" || !S.quarter ? viewSetup() : viewReset();
     if (view === "main") scrollTo(0, y);
   }
 
@@ -548,18 +560,32 @@
       <button class="btn ghost block" data-act="archivelist" style="margin-top:20px">Back</button>`);
   }
   /* for a hard day: your own reasons, where it leads, what has already moved, and one thing to do */
-  function rememberSheet() {
-    const qr = S.quarter, moved = k => { if (isCeiling(k) || k.current == null) return null; const d = Math.round((+k.current - (+k.start || 0)) * 100) / 100; return d && (d > 0) === (+k.target > +k.start) ? `${esc(k.title)}: ${d > 0 ? "+" : "−"}${valueOf(k, Math.abs(d))}` : null; };
-    sheet(`<div class="eyebrow">On a hard day</div><h2 style="margin-top:6px">Remember why</h2>
-      ${byPrimary(qr.objectives).map(o => { const m = o.krs.map(moved).filter(Boolean);
-        return `<div class="rw"><div class="eyebrow">${esc(o.title)}</div>
-          ${o.why ? `<p class="why">“${esc(o.why)}”</p>` : `<p class="note" style="margin:8px 0">No reason written yet. <button class="link" data-act="editobj" data-v="${esc(o.id)}">Write why it matters</button></p>`}
-          ${o.toward ? `<p class="note" style="margin:0 0 6px">Toward ${esc(o.toward)}</p>` : ""}
-          <p class="note" style="margin:0">${m.length ? `Moved since ${esc(shortRange(qr.start, qr.start).split(" – ")[0])}:<br>${m.join("<br>")}` : "Nothing has moved yet. This week is where it starts."}</p></div>`; }).join("")}
-      ${(() => { leverWeek(qr, dk(monday(new Date()))); const t = byPrimary(qr.objectives).map(o => qr.lever.items[o.id]).find(it => it && it.text && !it.done) || byPrimary(qr.objectives).map(o => qr.lever.items[o.id]).find(it => it && it.text);
-        return t ? `<div class="rw"><div class="eyebrow">One thing for today</div><p class="why" style="font-size:19px">${esc(t.text)}</p></div>` : ""; })()}
-      <button class="btn block" data-act="close" style="margin-top:26px">Back to it</button>`);
+  /* Remember why: a full screen for a hard day */
+  function viewRemember() {
+    const qr = S.quarter, wk = dk(monday(new Date())); leverWeek(qr, wk); const objs = byPrimary(qr.objectives), pr = objs[0];
+    const moved = objs.flatMap(o => o.krs).filter(k => !isCeiling(k) && k.current != null).map(k => { const d = Math.round((+k.current - (+k.start || 0)) * 100) / 100; return d && (d > 0) === (+k.target > +k.start) ? `<span class="mvc">${esc(k.title)} <b>${d > 0 ? "+" : "−"}${fmt(Math.abs(d))}</b></span>` : ""; }).filter(Boolean);
+    const cur = weekRecord(qr, qr.lever), allL = [cur, ...lverLogWeeks(qr).filter(w => w.week !== wk)].flatMap(w => w.items), weeks = new Set(qr.pulses.map(p => p.week)).size;
+    const todo = objs.map(o => ({ o, it: qr.lever.items[o.id] })).filter(x => x.it && String(x.it.text || "").trim());
+    const next = todo.find(x => !x.it.done), since = parseDay(qr.start).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    const k = next && next.it.kr && next.o.krs.find(x => x.id === next.it.kr);
+    return `<div class="rhd"><button class="rback" data-act="back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><div><div class="eyebrow">On a hard day</div><h1 class="rt">Remember why</h1></div></div>
+      <section class="rhero">${ICON_HEART}
+        ${(pr.why || "").trim() ? `<p class="rq">${esc(pr.why)}</p>` : `<p class="rq" style="font-size:19px">You haven't written why this matters yet.</p><button class="link" data-act="editobj" data-v="${esc(pr.id)}">Write why it matters</button>`}
+        <div class="rsrc"><b>${esc(pr.title)}</b>${pr.toward ? `<br>Toward: ${esc(pr.toward)}` : ""}</div></section>
+      <section class="card"><div class="lh"><b>Already moved</b><span>since ${esc(since)}</span></div>
+        ${moved.length ? `<div class="mvs">${moved.join("")}</div>` : `<p class="note" style="margin:10px 0 0">Nothing has moved yet. This week is where it starts.</p>`}
+        <div class="rtiles"><div><b>${allL.length ? `${allL.filter(i => i.done).length} <small>of ${allL.length}</small>` : "–"}</b><span>levers done</span></div><div><b>${weeks}</b><span>${weeks === 1 ? "week" : "weeks"} you showed up</span></div></div></section>
+      <section class="rtoday"><div class="ch">One thing for today</div>
+        ${next ? `<p class="ct">${esc(next.it.text)}</p>
+          ${k || next.it.by != null ? `<div class="chips">${k ? `<span class="c">Moves ${esc(k.title)}</span>` : ""}${next.it.by != null ? `<span class="c">By ${DAYS[next.it.by]}</span>` : ""}</div>` : ""}
+          <p class="rsm">Too much today? Do the smallest step of it. Ten minutes still counts.</p>
+          <button class="btn block" data-act="rdone" data-v="${esc(next.o.id)}">Mark it done</button>`
+        : todo.length ? `<p class="ct">Every lever is done this week.</p><p class="rsm">Rest counts too. Or move one number a little further.</p>`
+        : `<p class="ct">No lever set this week.</p><p class="rsm">Pick the one action that would move your most important number.</p><button class="btn block" data-act="lvedit" data-v="${esc(pr.id)}">Set a lever</button>`}</section>
+      ${objs.slice(1).map(o => `<section class="card ralso"><div class="eyebrow">Also · ${esc(o.title)}</div>${(o.why || "").trim() ? `<p>“${esc(o.why)}”</p>` : `<button class="link" data-act="editobj" data-v="${esc(o.id)}" style="margin-top:8px">Write why it matters</button>`}</section>`).join("")}
+      <button class="btn block rgo" data-act="back">Back to it</button>`;
   }
+
   const guideSheet = () => sheet(`<h2>How Summit works</h2>${(C.guide || []).map(g => `<p style="margin:16px 0 2px;font-weight:600">${esc(g.title)}</p><p style="margin:0;color:var(--ink2)">${esc(g.line)}</p>`).join("")}<button class="btn block" data-act="close" style="margin-top:22px">Got it</button>`);
 
   /* ---------- Export ---------- */
@@ -625,7 +651,9 @@
     else if (a === "menu") menuSheet();
     else if (a === "theme") { S.ui.theme = v; applyTheme(); save(); menuSheet(); }
     else if (a === "guide") guideSheet();
-    else if (a === "remember") rememberSheet();
+    else if (a === "remember") { closeSheet(); view = "remember"; render(); scrollTo(0, 0); }
+    else if (a === "back") { view = "main"; render(); scrollTo(0, 0); }
+    else if (a === "rdone") { const it = S.quarter.lever.items[v]; if (it) { it.done = true; it.doneAt = new Date().toISOString(); } commit("Lever done. Well done."); }
     else if (a === "showblk") { openBlk = true; render(); $("#blocker")?.focus(); }
     else if (a === "lock") { closeSheet(); await saveNow(); Vault.lock(); }
     else if (a === "quickpin") { closeSheet(); Vault.managePin(); }
