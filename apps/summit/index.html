@@ -175,6 +175,25 @@
   .dock .past, .dock span { font-size: 13px; color: var(--barmuted); text-decoration: underline; text-underline-offset: 3px; text-align: left; } .dock span { text-decoration: none; }
   .dock .btn { background: var(--barink); color: var(--bar); border-radius: 16px; padding: 12px 18px; }
   .sheet { background: var(--card); }
+  .capb { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.1); color: var(--barink); border-radius: 16px; padding: 12px 16px; font-size: 15px; font-weight: 600; } .capb svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+  .dock .dsp { flex: 1; font-size: 12.5px; color: var(--barmuted); text-align: center; text-decoration: none; }
+  .capnote { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--accbg); color: var(--accink); border-radius: 18px; padding: 14px 16px; margin-top: 14px; font-size: 14px; line-height: 1.35; }
+  .capnote > b { width: 30px; height: 30px; border-radius: 50%; background: var(--acc); color: var(--accon); display: grid; place-items: center; font-size: 13px; flex: none; } .capnote strong { font-weight: 600; }
+  .caplist { margin-top: 6px; } .caplist > div { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--hair); font-size: 14.5px; color: var(--ink2); } .caplist > div span { flex: 1; } .caplist .x { width: 32px; height: 32px; flex: none; }
+  .psteps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0 4px; margin-top: 14px; } .psteps i { height: 4px; border-radius: 2px; background: var(--track); } .psteps i.on { background: var(--ink); }
+  .ocard.pk .kr .step { display: grid; } .ocard .eb span { overflow: hidden; text-overflow: ellipsis; }
+  .pl { display: flex; align-items: center; gap: 12px; padding: 10px 0; font-size: 15px; } .pl .tick { width: 24px; height: 24px; box-shadow: inset 0 0 0 1.75px var(--muted); color: #fff; } .pl .tick.on { background: var(--good); box-shadow: none; }
+  .pnext { margin-top: 18px; border-radius: 16px; padding: 15px; } .pskip { display: block; margin: 14px auto 0; min-height: 44px; font-size: 14px; }
+  .pmeta { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); padding: 0 6px; margin-top: 14px; }
+  .pcl { display: flex; justify-content: space-between; gap: 10px; background: var(--card); border-radius: 16px; padding: 12px 16px; margin-top: 10px; font-size: 14px; opacity: .65; } .pcl b { font-weight: 600; white-space: nowrap; color: var(--muted); } .pcl .st { text-decoration: line-through; } .pcl.nx { opacity: 1; color: var(--muted); }
+  .pcur { box-shadow: 0 0 0 2px var(--ink); } .pct { font: 500 21px/1.25 var(--serif); margin-top: 4px; }
+  .pch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; } .pch button { border-radius: 14px; padding: 12px 14px; font-size: 14.5px; font-weight: 600; text-align: left; min-height: 48px; } .pch small { display: block; font-size: 12px; font-weight: 400; opacity: .85; }
+  .pc1 { grid-column: span 2; background: var(--ink); color: var(--bg); display: flex !important; justify-content: space-between; align-items: center; } .pc1 small { opacity: .75; } .pc2 { background: var(--accbg); color: var(--accink); } .pc3 { background: var(--goodbg); color: var(--good); } .pc4 { grid-column: span 2; background: var(--chip); color: var(--muted); text-align: center !important; font-weight: 500 !important; }
+  .pprom { padding: 10px 0; border-top: 1px solid var(--hair); font-size: 15px; font-weight: 600; } .pprom:first-of-type { border-top: 0; } .pprom .kchips { margin-top: 8px; } .pprom .kc { font-weight: 500; font-size: 13px; min-height: 36px; }
+  .pbox { margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--chip); } .pbt { font-size: 16px; font-weight: 600; margin-top: 4px; } .pba { display: flex; gap: 14px; align-items: center; margin-top: 10px; } .pba .btn { padding: 9px 14px; border-radius: 12px; font-size: 13.5px; } .pba .x, .pba .link { font-size: 13.5px; min-height: 36px; }
+  .pset { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--chip); font-size: 15px; font-weight: 600; text-align: left; } .pset > span { width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--muted); display: grid; place-items: center; color: var(--muted); font-weight: 400; flex: none; } .pset small { margin-left: auto; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+  .chips .c.warn { background: var(--chip); color: var(--warn); } .ocard .chips { margin-top: 8px; }
+  .sdcard { margin: 18px 0 0; padding: 16px 18px; background: var(--card); } .sdrow { display: flex; align-items: center; gap: 10px; min-height: 52px; border-bottom: 1px solid var(--hair); font-size: 15px; } .sdrow span { flex: 1; } .sdrow .kc { min-height: 34px; padding: 6px 14px; font-weight: 600; }
   main.rem { padding-bottom: calc(env(safe-area-inset-bottom) + 28px); }
   .rhd { display: flex; align-items: center; gap: 12px; padding: 0 4px; } .rt { font: 500 26px/1.1 var(--serif); margin: 2px 0 0; letter-spacing: 0; }
   .rback { width: 44px; height: 44px; border-radius: 50%; background: var(--card); display: grid; place-items: center; flex: none; } .rback svg { width: 18px; height: 18px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
@@ -197,7 +216,7 @@
 <script>
 (() => {
   "use strict";
-  const VER = 18;
+  const VER = 19;
   const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const toast = (m, ms = 2200) => { document.querySelectorAll(".toast").forEach(t => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms); };
   const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -213,7 +232,8 @@
   const num = v => v === "" || v == null || isNaN(+v) ? null : +v;
 
   /* ---------- Schema ----------
-     State     { v: 3, quarter: Quarter | null, archive: Archived[], used: [starter ids], ui: { theme } }
+     State     { v: 3, quarter: Quarter | null, archive: Archived[], used: [starter ids], ui: { theme }, captures: [{ id, text, at }], someday: [{ id, text, at }] }
+               captures are cleared on Friday in the pulse; someday outlives quarters and is offered when one starts
      Quarter   { id, name, start, end, objectives: Objective[1..3], lever: { week, items: { objId: Lever }, blocker, plan, startVals, carry: Lever[] }, pulses: PulseLog[], leverLog: WeekLog[] }
      Lever     { text, done, doneAt, kr (krId it moves), by (0 Mon … 6 Sun), carried }
      WeekLog   { week, items: [Lever + { oid, goal, krTitle, moved }], blocker, plan, pulse }   saved automatically when a week ends
@@ -288,8 +308,8 @@
   function render() {
     if (!S) return;
     const y = scrollY;
-    const home = !(view === "setup" || !S.quarter) && view !== "reset", rem = home && view === "remember"; $("#app").classList.toggle("home", home); $("#app").classList.toggle("rem", rem);
-    $("#app").innerHTML = rem ? viewRemember() : home ? viewMain() : view === "setup" || !S.quarter ? viewSetup() : viewReset();
+    const home = !(view === "setup" || !S.quarter) && view !== "reset", rem = home && (view === "remember" || (view === "pulse" && pf)); $("#app").classList.toggle("home", home); $("#app").classList.toggle("rem", rem);
+    $("#app").innerHTML = rem ? (view === "pulse" ? viewPulse() : viewRemember()) : home ? viewMain() : view === "setup" || !S.quarter ? viewSetup() : viewReset();
     if (view === "main") scrollTo(0, y);
   }
 
@@ -347,8 +367,9 @@
           <div id="planf" ${String(qr.lever.blocker || "").trim() ? "" : "hidden"}><label for="plan">If it shows up, I will…</label><input id="plan" data-lever="plan" maxlength="120" value="${esc(qr.lever.plan || "")}" placeholder="The one thing you'll do the moment it appears" enterkeyhint="done"></div></div>` : ""}
         <div class="lfoot">${blk ? "<span></span>" : `<button data-act="showblk">+ Name a blocker</button>`}${C.howto?.lever ? `<button class="glink" data-act="how" data-v="lever">How to pick a lever</button>` : ""}</div>
       </section>
-      <div class="dock">${qr.pulses.length ? `<button class="past" data-act="pulses">${thisWeek ? `Logged ${esc(nice(thisWeek.at))}` : `Last pulse ${esc(nice(last.at))}`} · ${qr.pulses.length}</button>` : `<span>No pulse yet</span>`}
-        <button class="btn" data-act="pulse">${thisWeek ? "Log again" : "Log pulse"}</button></div>`;
+      ${(S.captures || []).length ? `<button class="capnote" data-act="capture"><b>${S.captures.length}</b><span><strong>${S.captures.length} captured</strong><br>Out of your head, out of the way. You'll clear ${S.captures.length === 1 ? "it" : "them"} on Friday.</span></button>` : ""}
+      <div class="dock"><button class="capb" data-act="capture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Capture</button><span class="dsp">${thisWeek ? `Logged ${esc(nice(thisWeek.at))}` : ""}</span>
+        <button class="btn" data-act="pflow">${thisWeek ? "Pulse again" : "Friday pulse"}</button></div>`;
   }
   let openBlk = false, lvDraft = null;
   const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -356,13 +377,13 @@
   const countable = t => /\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|every|each|daily|all week)\b/i.test(t);
   function lvHint(t) { t = String(t || "").trim(); if (!t) return ["", ""]; return countable(t) ? ["ok", "Countable. By Friday it's plainly done or not."] : ["", "Make it countable: how many, by when?"]; }
   /* set or edit one objective's lever */
-  function leverSheet(oid) {
+  function leverSheet(oid, mode, pre) {
     const qr = S.quarter, o = qr.objectives.find(x => x.id === oid); if (!o) return; leverWeek(qr, dk(monday(new Date())));
-    const it = qr.lever.items[oid] || {}, ti = timeInfo(qr);
+    const next = mode === "next" || mode === "pre", it = pre != null ? { text: pre } : (next ? (qr.lever.next || {})[oid] : qr.lever.items[oid]) || {}, ti = timeInfo(qr);
     const behind = [...o.krs].sort((a, b) => progress(a) - progress(b))[0];
-    lvDraft = { oid, kr: it.kr ?? null, by: it.by ?? null }; const [hc, ht] = lvHint(it.text);
-    sheet(`<div class="eyebrow" style="color:var(--acc)">Lever · ${esc(o.title)}</div>
-      <label for="lvtext" class="lvq">What will you do this week?</label>
+    lvDraft = { oid, kr: it.kr ?? null, by: it.by ?? null, next, pre: mode === "pre" ? pf?.usingIdx : null }; const [hc, ht] = lvHint(it.text);
+    sheet(`<div class="eyebrow" style="color:var(--acc)">${next ? "Next week" : "Lever"} · ${esc(o.title)}</div>
+      <label for="lvtext" class="lvq">${next ? "What will you do next week?" : "What will you do this week?"}</label>
       <input id="lvtext" class="lvin" maxlength="120" value="${esc(it.text || "")}" placeholder="One action you can finish by Friday" enterkeyhint="done" autocomplete="off">
       <p class="lvhint ${hc}" id="lvhint">${ht ? (hc ? CHECK : "") + esc(ht) : ""}</p>
       <div class="lvl">Moves which key result?</div>
@@ -371,7 +392,7 @@
       <div class="days">${DAYS.map((d, i) => `<button class="dc ${lvDraft.by === i ? "on" : ""}" data-act="lvby" data-v="${i}" aria-pressed="${lvDraft.by === i}">${d}</button>`).join("")}</div>
       ${C.howto?.lever?.fix?.[0] ? `<p class="lvtip"><b>Weak:</b> “${esc(C.howto.lever.fix[0].weak)}” · <b>Strong:</b> “${esc(C.howto.lever.fix[0].line)}” · <button class="link" data-act="how" data-v="lever">More in the guide</button></p>` : ""}
       <button class="btn block" data-act="lvsave" style="margin-top:20px;border-radius:16px;padding:15px">Save lever</button>
-      <div class="lvfoot"><button class="x" data-act="close">Cancel</button>${(it.text || "").trim() ? `<button class="x danger" data-act="lvdel">Remove lever</button>` : ""}</div>`);
+      <div class="lvfoot"><button class="x" data-act="close">Cancel</button>${(it.text || "").trim() && pre == null ? `<button class="x danger" data-act="lvdel">Remove lever</button>` : ""}</div>`);
     if (!(it.text || "").trim()) setTimeout(() => $("#lvtext")?.focus(), 250);
   }
   /* every week's levers, newest first; weeks before the log existed come from their pulse */
@@ -417,7 +438,8 @@
     if (L.week !== wk) {
       let carry = [];
       if (L.week && L.week < wk) { if (!L.text) { flushWeek(qr); carry = Object.entries(L.items || {}).filter(([oid, it]) => it && String(it.text || "").trim() && !it.done && qr.objectives.some(o => o.id === oid)).map(([oid, it]) => ({ oid, text: it.text.trim(), kr: it.kr || null, by: it.by ?? null })); } }
-      qr.lever = { week: wk, items: {}, blocker: "", plan: "", startVals: snapVals(qr), carry }; save?.(); return;
+      const nx = L.week && L.week < wk && L.next ? Object.fromEntries(Object.entries(L.next).filter(([oid, it]) => it && String(it.text || "").trim() && qr.objectives.some(o => o.id === oid)).map(([oid, it]) => [oid, { text: it.text.trim(), kr: it.kr || null, by: it.by ?? null, carried: !!it.carried, done: false }])) : {};
+      qr.lever = { week: wk, items: nx, blocker: "", plan: "", startVals: snapVals(qr), carry: carry.filter(c => !nx[c.oid]) }; save?.(); return;
     }
     L.items ||= {}; L.startVals ||= snapVals(qr); if (L.text != null) { const pr = qr.objectives.find(o => o.primary) || qr.objectives[0]; if (pr && L.text && !L.items[pr.id]) L.items[pr.id] = { text: L.text, done: !!L.done }; delete L.text; delete L.done; }
   }
@@ -472,6 +494,8 @@
     return `<div class="top"><span class="qname">Quarter start</span>${close}</div>
       <h1>What matters most this quarter?</h1><p class="lede">One to three goals. Each is an objective with two or three numbers that prove it.</p>
       ${starter || lastQ ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${starter ? `<button class="btn ghost" data-act="starter">Load ${esc(starter.name)}</button>` : ""}${lastQ ? `<button class="btn ghost" data-act="fromlast">Carry on from ${esc(lastQ.name)}</button>` : ""}</div>` : ""}
+      ${(S.someday || []).length ? `<div class="card sdcard"><div class="lh"><b>From your Someday list</b><span>${S.someday.length} saved</span></div><p class="note" style="margin:6px 0 0">Ideas you parked. One may be your next objective.</p>
+        ${[...S.someday].reverse().slice(0, 5).map(c => `<div class="sdrow"><span>${esc(c.text)}</span><button class="kc" data-act="usesd" data-v="${esc(c.id)}">Use</button></div>`).join("")}</div>` : ""}
       <div class="sec"><input class="in" data-d="name" value="${esc(draft.name)}" aria-label="Quarter name">
         ${draft.showDates ? `<div class="krin" style="grid-template-columns:1fr 1fr"><input type="date" data-d="start" value="${esc(draft.start)}" aria-label="Starts"><input type="date" data-d="end" value="${esc(draft.end)}" aria-label="Ends"></div>`
           : `<p class="note" style="margin:8px 0 0">${esc(shortRange(draft.start, draft.end))} · <button class="x" data-act="ddates" style="text-decoration:underline;text-underline-offset:3px">Change dates</button></p>`}</div>
@@ -535,6 +559,8 @@
     const th = S.ui.theme || "auto";
     sheet(`<h2>Summit</h2>
       ${S.quarter ? `<button class="mi" data-act="editquarter">Edit the quarter</button><button class="mi" data-act="startreset">End the quarter now<small>reflect, archive, start next</small></button>` : ""}
+      ${S.quarter ? `<button class="mi" data-act="pulses">Past pulses<small>${S.quarter.pulses.length}</small></button><button class="mi" data-act="lvlog">Lever log</button>` : ""}
+      <button class="mi" data-act="someday">Someday<small>${(S.someday || []).length} parked</small></button><button class="mi" data-act="how" data-v="gtd">Capture and clear<small>how it runs your OKR</small></button>
       <button class="mi" data-act="archivelist">Archive<small>${S.archive.length} quarter${S.archive.length === 1 ? "" : "s"}</small></button>
       <button class="mi" data-act="exportmd">Export Markdown</button><button class="mi" data-act="exportjson">Export JSON</button><button class="mi" data-act="import">Import JSON</button>
       ${S.legacy ? `<button class="mi" data-act="exportlegacy">Download the earlier Summit data<small>from before the redesign</small></button>` : ""}
@@ -560,6 +586,67 @@
       <button class="btn ghost block" data-act="archivelist" style="margin-top:20px">Back</button>`);
   }
   /* for a hard day: your own reasons, where it leads, what has already moved, and one thing to do */
+  function doPulse() {
+      const qr = S.quarter, wk = dk(monday(new Date())), values = Object.fromEntries(qr.objectives.flatMap(o => o.krs.map(k => [k.id, k.current])));
+      leverWeek(qr, wk); const levers = byPrimary(qr.objectives).map(o => ({ oid: o.id, goal: o.title, text: String(qr.lever.items[o.id]?.text || "").trim(), done: !!qr.lever.items[o.id]?.done, kr: qr.lever.items[o.id]?.kr || null, by: qr.lever.items[o.id]?.by ?? null }));
+      const rec = { at: new Date().toISOString(), week: wk, levers, lever: levers[0]?.text || "", done: !!levers[0]?.done, blocker: String(qr.lever.blocker || "").trim(), plan: String(qr.lever.blocker || "").trim() ? String(qr.lever.plan || "").trim() : "", values };
+      const i = qr.pulses.findIndex(p => p.week === wk); if (i >= 0) qr.pulses[i] = rec; else qr.pulses.push(rec);
+      save(); toast(levers.some(l => l.text) ? "Pulse logged" : "Pulse logged. Name a lever next time.");
+    }
+  /* Capture: park a thought in one line; it waits for Friday */
+  function captureSheet() {
+    const cs = S.captures || [];
+    sheet(`<div class="eyebrow" style="color:var(--acc)">Capture</div><label for="captext" class="lvq">What's on your mind?</label>
+      <input id="captext" class="lvin" maxlength="160" placeholder="One line is enough" enterkeyhint="done" autocomplete="off">
+      <p class="lvhint">No sorting now; you'll clear it on Friday.</p>
+      <button class="btn block" data-act="capsave" style="margin-top:18px;border-radius:16px;padding:15px">Save and back to my lever</button>
+      ${cs.length ? `<div class="lh" style="margin-top:24px"><b style="font:600 13px var(--sans)">Captured so far</b><span>${cs.length}</span></div><div class="caplist">${[...cs].reverse().map(c => `<div><span>${esc(c.text)}</span><button class="x" data-act="capdel" data-v="${esc(c.id)}" aria-label="Delete">✕</button></div>`).join("")}</div>` : ""}
+      <div class="lvfoot"><button class="x" data-act="close">Cancel</button><button class="glink" data-act="how" data-v="gtd">How capture works</button></div>`);
+    setTimeout(() => $("#captext")?.focus(), 250);
+  }
+  /* Friday pulse: 1 numbers, 2 clear captures, 3 next week's levers, then log */
+  let pf = null;
+  const pfSteps = () => `<div class="psteps" aria-hidden="true">${[1, 2, 3].map(i => `<i class="${i <= pf.step ? "on" : ""}"></i>`).join("")}</div>`;
+  function pfHead(title, back) { return `<div class="rhd"><button class="rback" data-act="${back}" aria-label="${back === "pfclose" ? "Close" : "Back"}">${back === "pfclose" ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>'}</button><div><div class="eyebrow">Friday pulse · step ${pf.step} of 3</div><h1 class="rt">${title}</h1></div></div>${pfSteps()}`; }
+  function viewPulse() {
+    const qr = S.quarter, ti = timeInfo(qr), objs = byPrimary(qr.objectives); leverWeek(qr, dk(monday(new Date())));
+    const ncap = (S.captures || []).length;
+    if (pf.step === 1) return `${pfHead("Where are the numbers?", "pfclose")}
+      ${objs.map(o => `<section class="card ocard pk ${o.primary ? "primary" : ""}"><div class="eb"><span>${esc(o.title)}</span></div><div class="krs">${o.krs.map(k => krHTML(k, ti)).join("")}</div></section>`).join("")}
+      <section class="card"><div class="lh"><b style="font:600 13px var(--sans)">This week's levers</b></div>
+        ${objs.map(o => { const it = qr.lever.items[o.id]; if (!it || !String(it.text || "").trim()) return ""; return `<div class="pl"><button class="tick ${it.done ? "on" : ""}" data-act="ltick" data-v="${esc(o.id)}" aria-pressed="${!!it.done}" aria-label="${it.done ? "Done, tap to undo" : "Mark done"}">${it.done ? CHECK : ""}</button><span>${esc(it.text)}</span></div>`; }).join("") || `<p class="note" style="margin:8px 0 0">No levers this week. You'll pick next week's in step 3.</p>`}
+        <p class="note" style="margin:10px 0 0">Tick what happened. The rest can carry over in step 3.</p></section>
+      <button class="btn block pnext" data-act="pfgo" data-v="2">${ncap ? `Next: clear captures (${ncap})` : "Next: next week's levers"}</button>`;
+    if (pf.step === 2) { const c = S.captures?.[0], done = pf.cleared.length;
+      return `${pfHead("Clear your captures", "pfback")}
+        <div class="pmeta"><span>${done} of ${done + ncap} cleared</span><span>Decide, don't do</span></div>
+        ${pf.cleared.map(x => `<div class="pcl"><span class="${x.out === "Done" || x.out === "Let go" ? "st" : ""}">${esc(x.text)}</span><b>${esc(x.out)}</b></div>`).join("")}
+        ${c ? `<section class="card pcur"><div class="note">Captured ${esc(nice(c.at))}</div><div class="pct">${esc(c.text)}</div><div class="note" style="margin-top:10px">Does it move a key result this week?</div>
+          <div class="pch"><button class="pc1" data-act="clr" data-v="lever">Make it next week's lever<small>moves a number</small></button>
+            <button class="pc2" data-act="clr" data-v="someday">Someday<small>a later quarter</small></button><button class="pc3" data-act="clr" data-v="done">Done<small>or under 2 minutes</small></button>
+            <button class="pc4" data-act="clr" data-v="drop">Let it go</button></div></section>
+          ${S.captures[1] ? `<div class="pcl nx">Next: ${esc(S.captures[1].text)}</div>` : ""}
+          <button class="x pskip" data-act="pfgo" data-v="3">Skip the rest for now</button><button class="glink pskip" data-act="how" data-v="gtd" style="margin-top:0">How to decide</button>`
+        : `<section class="card"><p style="margin:0;font-size:15px">All clear. Nothing is waiting in your head.</p></section><button class="btn block pnext" data-act="pfgo" data-v="3">Next: next week's levers</button>`}`; }
+    const nx = qr.lever.next || {};
+    return `${pfHead("Next week's levers", "pfback")}
+      ${pf.promoted.length ? `<section class="card"><div class="lh"><b style="font:600 13px var(--sans)">From your captures</b></div>${pf.promoted.map((t, i) => `<div class="pprom"><div>${esc(t)}</div><div class="kchips">${objs.map(o => `<button class="kc" data-act="pfuse" data-v="${i}" data-o="${esc(o.id)}">Use for ${esc(shortGoal(o.title))}</button>`).join("")}</div></div>`).join("")}</section>` : ""}
+      ${objs.map(o => { const n = nx[o.id], cur = qr.lever.items[o.id], open = cur && String(cur.text || "").trim() && !cur.done, behind = [...o.krs].sort((a, b) => progress(a) - progress(b))[0], k = n?.kr && o.krs.find(x => x.id === n.kr);
+        return `<section class="card ocard ${o.primary ? "primary" : ""}"><div class="eb"><span>${esc(o.title)}</span></div>
+          ${behind && progress(behind) < 1 ? `<div class="chips"><span class="c warn">Most behind: ${esc(behind.title)}</span></div>` : ""}
+          ${n ? `<div class="pbox"><div class="note">Next week</div><div class="pbt">${esc(n.text)}</div>${k || n.by != null ? `<div class="chips">${k ? `<span class="c acc">Moves ${esc(k.title)}</span>` : ""}${n.by != null ? `<span class="c">By ${DAYS[n.by]}</span>` : ""}${n.carried ? `<span class="c">Carried over</span>` : ""}</div>` : ""}
+              <div class="pba"><button class="link" data-act="nxedit" data-v="${esc(o.id)}">Edit</button><button class="x" data-act="nxdel" data-v="${esc(o.id)}">Remove</button></div></div>`
+          : open ? `<div class="pbox"><div class="note">Not done this week</div><div class="pbt">${esc(cur.text)}</div><div class="pba"><button class="btn" data-act="nxcarry" data-v="${esc(o.id)}">Carry over</button><button class="x" data-act="nxedit" data-v="${esc(o.id)}">Pick a new one</button></div></div>`
+          : `<button class="pset" data-act="nxedit" data-v="${esc(o.id)}"><span aria-hidden="true">+</span>Set next week's lever${o.primary ? "" : `<small>Optional</small>`}</button>`}</section>`; }).join("")}
+      <p class="note" style="margin:14px 6px 0">Logging saves this week's numbers and levers. Next week's levers start on Monday.</p>
+      <button class="btn block pnext" data-act="logpulse">Log pulse</button>`;
+  }
+  function somedaySheet() {
+    const sd = S.someday || [];
+    sheet(`<div class="eyebrow">Parked for a later quarter</div><h2 style="margin-top:6px">Someday</h2>
+      ${sd.length ? `<div class="caplist">${[...sd].reverse().map(c => `<div><span>${esc(c.text)}</span><button class="x" data-act="sddel" data-v="${esc(c.id)}" aria-label="Remove">✕</button></div>`).join("")}</div>` : `<p class="lede" style="margin-top:12px">Nothing here yet. On Friday, captures you choose "Someday" for land here, and come back when a new quarter starts.</p>`}
+      <button class="btn block" data-act="close" style="margin-top:22px">Close</button>`);
+  }
   /* Remember why: a full screen for a hard day */
   function viewRemember() {
     const qr = S.quarter, wk = dk(monday(new Date())); leverWeek(qr, wk); const objs = byPrimary(qr.objectives), pr = objs[0];
@@ -602,6 +689,8 @@
       if (ls.length) L.push(`**This week's levers:**`, ...ls.map(([g, it]) => `- ${it.done ? "[x]" : "[ ]"} ${it.text} (${g})`), ""); }
     if (!archived && (q.lever.blocker || "").trim()) L.push(`**Blocker:** ${q.lever.blocker}${q.lever.plan ? `  \n**If it shows up:** ${q.lever.plan}` : ""}`, "");
     { const lw = lverLogWeeks(q).filter(w => w.items.length); if (lw.length) { L.push("### Lever log", ""); for (const w of [...lw].reverse()) { L.push(`- Week of ${w.week}${w.pulse ? "" : " (no pulse)"}:`); for (const i of w.items) L.push(`  - ${i.done ? "[x]" : "[ ]"} ${i.text}${i.krTitle ? ` → ${i.krTitle}${i.moved != null ? ` ${i.moved > 0 ? "+" : i.moved < 0 ? "−" : "+"}${fmt(Math.abs(i.moved))}` : ""}` : i.goal ? ` (${i.goal})` : ""}${i.carried ? " (carried over)" : ""}`); if (w.blocker) L.push(`  - Blocker: ${w.blocker}${w.plan ? `; if it shows up: ${w.plan}` : ""}`); } L.push(""); } }
+    if (!archived && (S.captures || []).length) L.push("### Captured, to clear on Friday", "", ...S.captures.map(c => `- ${c.text}`), "");
+    if (!archived && (S.someday || []).length) L.push("### Someday", "", ...S.someday.map(c => `- ${c.text}`), "");
     if (q.pulses.length) { L.push("### Weekly pulses", ""); for (const p of q.pulses) L.push(`- Week of ${p.week}: ${leversOf(p).filter(l => l.text).map(l => `${l.done ? "[x]" : "[ ]"} ${l.text}`).join("; ") || "no lever named"}${p.blocker ? ` (blocker: ${p.blocker}${p.plan ? `; if it shows up: ${p.plan}` : ""})` : ""}`); L.push(""); }
     return L.join("\n");
   }
@@ -633,7 +722,7 @@
     const el = document.querySelector(`[data-kr="${CSS.escape(id)}"]`); if (!el) return; const p = progress(k), pc = Math.round(p * 100);
     const t = ofText(k), dl = el.querySelector(".dl"); dl.textContent = t.dl; dl.classList.toggle("good", t.good);
     const card = el.closest(".ocard"), o = S.quarter.objectives.find(x => x.krs.includes(k));
-    if (card && o) { const op = objProgress(o), fg = card.querySelector(".ring .fg"); fg.setAttribute("stroke-dasharray", `${(op * +fg.dataset.c).toFixed(1)} ${(+fg.dataset.c).toFixed(1)}`); card.querySelector(".ring b").textContent = Math.round(op * 100) + "%"; card.querySelector(".ring").setAttribute("aria-label", Math.round(op * 100) + " percent");
+    if (card && o && card.querySelector(".ring .fg")) { const op = objProgress(o), fg = card.querySelector(".ring .fg"); fg.setAttribute("stroke-dasharray", `${(op * +fg.dataset.c).toFixed(1)} ${(+fg.dataset.c).toFixed(1)}`); card.querySelector(".ring b").textContent = Math.round(op * 100) + "%"; card.querySelector(".ring").setAttribute("aria-label", Math.round(op * 100) + " percent");
       const pe = card.querySelector(".pace"), ph = paceHTML(o, timeInfo(S.quarter)); if (pe) pe.outerHTML = ph; }
     const n = el.querySelector(".num"); if (document.activeElement !== n) n.value = v == null ? "" : v; n.style.width = numW(v); n.classList.remove("bump"); void n.offsetWidth; n.classList.add("bump");
   }
@@ -673,22 +762,35 @@
       commit(it.done ? "Lever done" : ""); }
     else if (a === "pulses") { const qr = S.quarter; sheet(`<div class="eyebrow">${esc(qr.name)}</div><h2 style="margin-top:6px">Weekly pulses</h2><p class="lede">Week, lever (✓ done, ○ not), blocker.</p>${pulsesHTML([...qr.pulses].reverse())}<button class="btn ghost block" data-act="close" style="margin-top:20px">Close</button>`); }
     else if (a === "lvedit") leverSheet(v);
-    else if (a === "lvkr" && lvDraft) { lvDraft.kr = lvDraft.kr === v ? null : v; document.querySelectorAll(".kc").forEach(b => { const on = b.dataset.v === lvDraft.kr; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); }
-    else if (a === "lvby" && lvDraft) { const n = +v; lvDraft.by = lvDraft.by === n ? null : n; document.querySelectorAll(".dc").forEach(b => { const on = +b.dataset.v === lvDraft.by; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); }
+    else if (a === "lvkr" && lvDraft) { lvDraft.kr = lvDraft.kr === v ? null : v; document.querySelectorAll(".sheet " + ".kc").forEach(b => { const on = b.dataset.v === lvDraft.kr; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); }
+    else if (a === "lvby" && lvDraft) { const n = +v; lvDraft.by = lvDraft.by === n ? null : n; document.querySelectorAll(".sheet " + ".dc").forEach(b => { const on = +b.dataset.v === lvDraft.by; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); }
     else if (a === "lvsave" && lvDraft) { const t = ($("#lvtext")?.value || "").trim(), qr = S.quarter; if (!t) { $("#lvtext")?.focus(); return toast("Name the action first"); }
+      if (lvDraft.next) { (qr.lever.next ||= {})[lvDraft.oid] = { text: t, kr: lvDraft.kr, by: lvDraft.by, carried: false }; if (lvDraft.pre != null && pf) pf.promoted.splice(lvDraft.pre, 1); lvDraft = null; closeSheet(); commit("Set for next week"); return; }
       const old = qr.lever.items[lvDraft.oid] || {}; qr.lever.items[lvDraft.oid] = { ...old, text: t, kr: lvDraft.kr, by: lvDraft.by, done: old.text && old.text.trim() === t ? !!old.done : false };
       if (!qr.lever.items[lvDraft.oid].done) delete qr.lever.items[lvDraft.oid].doneAt; lvDraft = null; closeSheet(); commit("Lever set"); }
-    else if (a === "lvdel" && lvDraft) { delete S.quarter.lever.items[lvDraft.oid]; lvDraft = null; closeSheet(); commit("Lever removed"); }
+    else if (a === "lvdel" && lvDraft) { if (lvDraft.next) delete (S.quarter.lever.next || {})[lvDraft.oid]; else delete S.quarter.lever.items[lvDraft.oid]; lvDraft = null; closeSheet(); commit("Lever removed"); }
+    else if (a === "capture") captureSheet();
+    else if (a === "capsave") { const t = ($("#captext")?.value || "").trim(); if (!t) { $("#captext")?.focus(); return; } (S.captures ||= []).push({ id: uid("c"), text: t, at: new Date().toISOString() }); closeSheet(); commit("Captured. Back to your lever."); }
+    else if (a === "capdel") { S.captures = (S.captures || []).filter(c => c.id !== v); save(); captureSheet(); render(); }
+    else if (a === "pflow") { closeSheet(); pf = { step: 1, cleared: [], promoted: [] }; view = "pulse"; render(); scrollTo(0, 0); }
+    else if (a === "pfclose") { pf = null; view = "main"; render(); scrollTo(0, 0); }
+    else if (a === "pfback") { pf.step = pf.step === 3 && !(S.captures || []).length && !pf.cleared.length ? 1 : pf.step - 1; render(); scrollTo(0, 0); }
+    else if (a === "pfgo") { pf.step = +v === 2 && !(S.captures || []).length ? 3 : +v; render(); scrollTo(0, 0); }
+    else if (a === "clr") { const c = (S.captures || []).shift(); if (!c) return; const out = { lever: "Next week's lever", someday: "Someday", done: "Done", drop: "Let go" }[v];
+      if (v === "lever") pf.promoted.push(c.text); if (v === "someday") (S.someday ||= []).push({ id: c.id, text: c.text, at: new Date().toISOString() });
+      pf.cleared.push({ text: c.text, out }); save(); if (!S.captures.length) pf.step = 3; render(); scrollTo(0, 0); }
+    else if (a === "pfuse") { pf.usingIdx = +v; leverSheet(el.dataset.o, "pre", pf.promoted[+v]); }
+    else if (a === "nxedit") leverSheet(v, "next");
+    else if (a === "nxdel") { delete (S.quarter.lever.next || {})[v]; commit(""); }
+    else if (a === "nxcarry") { const it = S.quarter.lever.items[v]; if (it) (S.quarter.lever.next ||= {})[v] = { text: it.text, kr: it.kr || null, by: null, carried: true }; commit("Carried over to next week"); }
+    else if (a === "logpulse") { doPulse(); pf = null; view = "main"; render(); scrollTo(0, 0); }
+    else if (a === "someday") somedaySheet();
+    else if (a === "sddel") { S.someday = (S.someday || []).filter(c => c.id !== v); save(); somedaySheet(); }
+    else if (a === "usesd") { readDraft(); const it = (S.someday || []).find(c => c.id === v); if (it && draft) { const o = draft.objectives.find(x => !String(x.title || "").trim()) || (draft.objectives.length < MAX_OBJ ? (draft.objectives.push(blankObj(false)), draft.objectives[draft.objectives.length - 1]) : null);
+        if (o) { o.title = it.text; S.someday = S.someday.filter(c => c.id !== v); save(); render(); toast("Now shape it as an objective"); } else toast("Three objectives already"); } }
     else if (a === "lvlog") leverLogSheet();
     else if (a === "carry") { const L = S.quarter.lever, c = (L.carry || []).find(x => x.oid === v); if (c) L.items[v] = { text: c.text, kr: c.kr, by: null, done: false, carried: true }; L.carry = (L.carry || []).filter(x => x.oid !== v); commit("Carried over"); }
     else if (a === "letgo") { const L = S.quarter.lever; L.carry = (L.carry || []).filter(x => x.oid !== v); commit(""); }
-    else if (a === "pulse") {
-      const qr = S.quarter, wk = dk(monday(new Date())), values = Object.fromEntries(qr.objectives.flatMap(o => o.krs.map(k => [k.id, k.current])));
-      leverWeek(qr, wk); const levers = byPrimary(qr.objectives).map(o => ({ oid: o.id, goal: o.title, text: String(qr.lever.items[o.id]?.text || "").trim(), done: !!qr.lever.items[o.id]?.done, kr: qr.lever.items[o.id]?.kr || null, by: qr.lever.items[o.id]?.by ?? null }));
-      const rec = { at: new Date().toISOString(), week: wk, levers, lever: levers[0]?.text || "", done: !!levers[0]?.done, blocker: String(qr.lever.blocker || "").trim(), plan: String(qr.lever.blocker || "").trim() ? String(qr.lever.plan || "").trim() : "", values };
-      const i = qr.pulses.findIndex(p => p.week === wk); if (i >= 0) qr.pulses[i] = rec; else qr.pulses.push(rec);
-      commit(levers.some(l => l.text) ? "Pulse logged" : "Pulse logged. Name a lever next time.");
-    }
     else if (a === "editquarter") { draft = { ...cloneQ(S.quarter), quarterOnly: true }; toSetup(); }
     else if (a === "editkr") {
       const oi = S.quarter.objectives.findIndex(o => o.krs.some(k => k.id === v)); if (oi < 0) return; const ki = S.quarter.objectives[oi].krs.findIndex(k => k.id === v);
@@ -735,6 +837,7 @@
     }
   });
   document.addEventListener("input", e => { if (e.target.id === "lvtext") { const [c, t] = lvHint(e.target.value), h = $("#lvhint"); if (h) { h.className = "lvhint " + c; h.innerHTML = t ? (c ? CHECK : "") + esc(t) : ""; } } });
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "captext") { e.preventDefault(); document.querySelector('[data-act="capsave"]')?.click(); } });
   document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "lvtext") { e.preventDefault(); document.querySelector('[data-act="lvsave"]')?.click(); } });
   document.addEventListener("input", e => {
     const t = e.target;
