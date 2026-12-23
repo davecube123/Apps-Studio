@@ -141,11 +141,35 @@
   .addcard { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 14px; min-height: 52px; border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--hair); color: var(--muted); font-size: 14.5px; } .addcard:hover { color: var(--ink); }
   .lcard .lh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .lcard .lh b { font: 500 18px var(--serif); } .lcard .lh span { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .glink { font-size: 12.5px; color: var(--acc); text-decoration: underline; text-underline-offset: 3px; }
-  .lcard .lv { display: flex; align-items: center; gap: 12px; min-height: 54px; } .lcard .lv + .lv, .lcard .lv + .blk, .lcard .lv + .blkadd { border-top: 1px solid var(--hair); }
-  .lcard .lv input { font-size: 15.5px; padding: 8px 0; } .lcard .lv input.done { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
-  .lcard .tick { width: 24px; height: 24px; box-shadow: inset 0 0 0 1.5px var(--muted); color: var(--card); } .lcard .tick.on { background: var(--ink); }
-  .chipg { flex: none; max-width: 34%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--muted); background: var(--chip); padding: 3px 8px; border-radius: 99px; }
-  .blkadd { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; font-size: 14px; color: var(--muted); } .blkadd svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .lprog { display: flex; align-items: center; gap: 10px; margin-top: 10px; } .lprog div { flex: 1; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; } .lprog i { display: block; height: 6px; border-radius: 3px; background: var(--good); transition: width .4s; } .lprog span { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .lcard .lv { display: flex; align-items: flex-start; gap: 14px; padding: 14px 0; width: 100%; text-align: left; } .lcard .lv + .lv { border-top: 1px solid var(--hair); } .lcard .lprog + .lv, .lcard .lh + .lv { margin-top: 4px; }
+  .lcard .lt { flex: 1; min-width: 0; text-align: left; display: block; } .lcard .lx { display: block; font-size: 16px; font-weight: 600; line-height: 1.35; }
+  .lcard .lv.done .lx { color: var(--muted); font-weight: 500; text-decoration: line-through; text-decoration-thickness: 1px; }
+  .lcard .lv.add .lx { font-weight: 400; font-size: 15px; color: var(--ink2); } .lcard .lg { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; } .chips .c { font-size: 12px; color: var(--muted); background: var(--chip); padding: 3px 8px; border-radius: 99px; } .chips .c.acc { background: var(--accbg); color: var(--accink); } .chips .c.good { background: var(--goodbg); color: var(--good); }
+  .tick svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .lcard .tick { width: 26px; height: 26px; margin-top: 1px; box-shadow: inset 0 0 0 1.75px var(--muted); color: #fff; } .lcard .tick.on, .tick.sm.on { background: var(--good); box-shadow: none; }
+  .lcard .tick.plus { box-shadow: inset 0 0 0 1.5px var(--hair); color: var(--muted); font-size: 17px; line-height: 1; }
+  .lfoot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 13px; color: var(--muted); min-height: 32px; }
+  .carry { background: var(--bar); color: var(--barink); border-radius: 20px; padding: 14px 16px; margin-top: 14px; } .carry .ch { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--barmuted); }
+  .carry .ct { font: 500 17px/1.3 var(--serif); margin-top: 6px; } .carry .ca { display: flex; gap: 14px; align-items: center; margin-top: 10px; } .carry .btn { background: var(--barink); color: var(--bar); border-radius: 14px; padding: 10px 16px; font-size: 14px; } .carry .x { color: var(--barmuted); font-size: 14px; }
+  .lvq { display: block; font: 500 22px/1.25 var(--serif); margin-top: 8px; } .lvin { font-size: 17px; font-weight: 500; padding: 9px 0; border-bottom: 2px solid var(--ink); margin-top: 8px; }
+  .lvhint { display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--muted); margin: 8px 0 0; min-height: 18px; } .lvhint.ok { color: var(--good); } .lvhint svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .lvl { font-size: 13px; font-weight: 600; margin-top: 22px; } .lvl span { font-weight: 400; color: var(--muted); }
+  .kchips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .kc { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 14px; border-radius: 99px; box-shadow: inset 0 0 0 1.5px var(--hair); font-size: 14px; text-align: left; }
+  .kc svg { display: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .kc.on { background: var(--ink); color: var(--bg); box-shadow: none; } .kc.on svg { display: block; }
+  .kc em { font-style: normal; font-size: 11px; font-weight: 600; color: var(--warn); background: var(--chip); padding: 2px 6px; border-radius: 99px; }
+  .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 10px; } .dc { height: 44px; border-radius: 12px; background: var(--chip); font-size: 13px; } .dc.on { background: var(--ink); color: var(--bg); font-weight: 600; }
+  .lvtip { background: var(--chip); border-radius: 14px; padding: 12px 14px; margin: 20px 0 0; font-size: 13px; line-height: 1.45; color: var(--ink2); } .lvtip b { font-weight: 600; }
+  .lvfoot { display: flex; justify-content: space-between; margin-top: 10px; } .lvfoot .x { min-height: 40px; font-size: 14px; } .x.danger { color: #b3402c; }
+  .lgsum { background: var(--chip); border-radius: 18px; padding: 14px 16px; margin-top: 14px; } .lgs { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; font-weight: 600; } .lgs b { font: 500 22px var(--serif); } .lgs small { font-size: 14px; color: var(--muted); }
+  .lgdots { display: grid; gap: 4px; margin-top: 10px; } .lgdots i { height: 8px; border-radius: 4px; background: var(--hair); } .lgdots i.on { background: var(--good); } .lgsum p { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+  .lgw { margin-top: 18px; padding-top: 4px; } .lgh { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); } .lgh span:first-child { font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .lgr { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--hair); } .lgr .lx { font-size: 15px; font-weight: 600; } .lgr .lx.nd { font-weight: 500; color: var(--ink2); } .lgr .lm { font-size: 12.5px; color: var(--muted); margin-top: 3px; } .lgr .lm b { font-weight: 600; } .lgr .lm b.g { color: var(--good); }
+  .tick.sm { width: 22px; height: 22px; flex: none; box-shadow: inset 0 0 0 1.75px var(--muted); color: #fff; } .tick.sm svg { width: 12px; height: 12px; }
+  .lgb { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--chip); font-size: 12.5px; line-height: 1.4; color: var(--ink2); }
+  .chipg { display: none; flex: none; max-width: 34%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--muted); background: var(--chip); padding: 3px 8px; border-radius: 99px; }
+  .lfoot button:not(.glink) { color: var(--muted); } .blkadd { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; font-size: 14px; color: var(--muted); } .blkadd svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
   .blk { padding: 8px 0 2px; } .blk label { display: block; font-size: 12px; color: var(--muted); margin-top: 6px; } .blk input { font-size: 15.5px; padding: 6px 0; border-bottom: 1px solid var(--hair); } .blk input:focus { border-bottom-color: var(--ink); }
   .dock { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 16px); width: calc(100% - 32px); max-width: 588px; background: var(--bar); color: var(--barink); border-radius: 22px; padding: 10px 10px 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
   .dock .past, .dock span { font-size: 13px; color: var(--barmuted); text-decoration: underline; text-underline-offset: 3px; text-align: left; } .dock span { text-decoration: none; }
@@ -161,7 +185,7 @@
 <script>
 (() => {
   "use strict";
-  const VER = 16;
+  const VER = 17;
   const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const toast = (m, ms = 2200) => { document.querySelectorAll(".toast").forEach(t => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms); };
   const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -178,7 +202,9 @@
 
   /* ---------- Schema ----------
      State     { v: 3, quarter: Quarter | null, archive: Archived[], used: [starter ids], ui: { theme } }
-     Quarter   { id, name, start, end, objectives: Objective[1..3], lever: { week, items: { objId: { text, done } }, blocker, plan }, pulses: PulseLog[] }
+     Quarter   { id, name, start, end, objectives: Objective[1..3], lever: { week, items: { objId: Lever }, blocker, plan, startVals, carry: Lever[] }, pulses: PulseLog[], leverLog: WeekLog[] }
+     Lever     { text, done, doneAt, kr (krId it moves), by (0 Mon … 6 Sun), carried }
+     WeekLog   { week, items: [Lever + { oid, goal, krTitle, moved }], blocker, plan, pulse }   saved automatically when a week ends
      Objective { id, title, why, toward, primary, krs: KeyResult[2..3] }   exactly one is primary; toward = the long-term direction it serves
      KeyResult { id, title, start, target, current, unit }       target < start: lower is better; target = start: a ceiling
      PulseLog  { at, week, levers: [{ oid, goal, text, done }], lever, done (most important goal's), blocker, plan, values: { krId: current } }   done = the lever happened   one per week, logging again replaces it
@@ -295,25 +321,93 @@
         <div class="krs">${o.krs.map(k => krHTML(k, ti)).join("")}</div>
         ${paceHTML(o, ti)}</section>`).join("")}
       ${qr.objectives.length < MAX_OBJ ? `<button class="addcard" data-act="addobj">+ Another objective</button>` : ""}
+      ${(qr.lever.carry || []).filter(c => !(qr.lever.items[c.oid]?.text || "").trim()).map(c => `<div class="carry"><div class="ch">Not done last week</div><div class="ct">${esc(c.text)}</div>
+        <div class="ca"><button class="btn" data-act="carry" data-v="${esc(c.oid)}">Carry it over</button><button class="x" data-act="letgo" data-v="${esc(c.oid)}">Let it go</button></div></div>`).join("")}
       <section class="card lcard">
-        <div class="lh"><b>${objs.length > 1 ? "This week's levers" : "This week's lever"}</b><span>${named.length ? `${done} of ${named.length} done` : `Week of ${esc(nice(wk))}`}${C.howto?.lever ? ` · <button class="glink" data-act="how" data-v="lever">Guide</button>` : ""}</span></div>
-        ${objs.map((o, i) => { const it = items[i]; return `<div class="lv"><button class="tick ${it.done ? "on" : ""}" data-act="ltick" data-v="${esc(o.id)}" aria-pressed="${!!it.done}" aria-label="Done">${it.done ? "✓" : ""}</button><input id="${i ? "lever" + i : "lever"}" class="${it.done ? "done" : ""}" data-litem="${esc(o.id)}" maxlength="120" value="${esc(it.text || "")}" placeholder="${i ? "Optional: one action" : "The one action that moves it most"}" enterkeyhint="next" aria-label="Lever for ${esc(o.title)}">${objs.length > 1 ? `<span class="chipg">${esc(shortGoal(o.title))}</span>` : ""}</div>`; }).join("")}
+        <div class="lh"><b>${objs.length > 1 ? "This week's levers" : "This week's lever"}</b><button class="glink" data-act="lvlog">Log</button></div>
+        ${named.length ? `<div class="lprog"><div><i style="width:${Math.round(done / objs.length * 100)}%"></i></div><span>${done} of ${objs.length} done</span></div>` : ""}
+        ${objs.map((o, i) => { const it = items[i], t = String(it.text || "").trim();
+          if (!t) return `<button class="lv add" data-act="lvedit" data-v="${esc(o.id)}"><span class="tick plus" aria-hidden="true">+</span><span class="lt"><span class="lx">Set a lever</span><span class="lg">For: ${esc(o.title)}</span></span></button>`;
+          const k = it.kr && o.krs.find(x => x.id === it.kr), chips = [it.done && it.doneAt ? `<span class="c good">Done ${esc(DAYS[(new Date(it.doneAt).getDay() + 6) % 7])}</span>` : "", k ? `<span class="c acc">Moves ${esc(k.title)}</span>` : "", it.by != null && !it.done ? `<span class="c">By ${DAYS[it.by]}</span>` : "", it.carried && !it.done ? `<span class="c">Carried over</span>` : "", objs.length > 1 && !k ? `<span class="c">${esc(shortGoal(o.title))}</span>` : ""].join("");
+          return `<div class="lv ${it.done ? "done" : ""}"><button class="tick ${it.done ? "on" : ""}" data-act="ltick" data-v="${esc(o.id)}" aria-pressed="${!!it.done}" aria-label="${it.done ? "Done, tap to undo" : "Mark done"}">${it.done ? CHECK : ""}</button>
+            <button class="lt" data-act="lvedit" data-v="${esc(o.id)}"><span class="lx">${esc(t)}</span>${chips ? `<span class="chips">${chips}</span>` : ""}</button></div>`; }).join("")}
         ${blk ? `<div class="blk"><label for="blocker">Current blocker</label><input id="blocker" data-lever="blocker" maxlength="120" value="${esc(qr.lever.blocker || "")}" placeholder="What's in the way" enterkeyhint="next">
-          <div id="planf" ${String(qr.lever.blocker || "").trim() ? "" : "hidden"}><label for="plan">If it shows up, I will…</label><input id="plan" data-lever="plan" maxlength="120" value="${esc(qr.lever.plan || "")}" placeholder="The one thing you'll do the moment it appears" enterkeyhint="done"></div></div>`
-          : `<button class="blkadd" data-act="showblk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Name a blocker</button>`}
+          <div id="planf" ${String(qr.lever.blocker || "").trim() ? "" : "hidden"}><label for="plan">If it shows up, I will…</label><input id="plan" data-lever="plan" maxlength="120" value="${esc(qr.lever.plan || "")}" placeholder="The one thing you'll do the moment it appears" enterkeyhint="done"></div></div>` : ""}
+        <div class="lfoot">${blk ? "<span></span>" : `<button data-act="showblk">+ Name a blocker</button>`}${C.howto?.lever ? `<button class="glink" data-act="how" data-v="lever">How to pick a lever</button>` : ""}</div>
       </section>
       <div class="dock">${qr.pulses.length ? `<button class="past" data-act="pulses">${thisWeek ? `Logged ${esc(nice(thisWeek.at))}` : `Last pulse ${esc(nice(last.at))}`} · ${qr.pulses.length}</button>` : `<span>No pulse yet</span>`}
         <button class="btn" data-act="pulse">${thisWeek ? "Log again" : "Log pulse"}</button></div>`;
   }
-  let openBlk = false;
+  let openBlk = false, lvDraft = null;
+  const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const countable = t => /\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|every|each|daily|all week)\b/i.test(t);
+  function lvHint(t) { t = String(t || "").trim(); if (!t) return ["", ""]; return countable(t) ? ["ok", "Countable. By Friday it's plainly done or not."] : ["", "Make it countable: how many, by when?"]; }
+  /* set or edit one objective's lever */
+  function leverSheet(oid) {
+    const qr = S.quarter, o = qr.objectives.find(x => x.id === oid); if (!o) return; leverWeek(qr, dk(monday(new Date())));
+    const it = qr.lever.items[oid] || {}, ti = timeInfo(qr);
+    const behind = [...o.krs].sort((a, b) => progress(a) - progress(b))[0];
+    lvDraft = { oid, kr: it.kr ?? null, by: it.by ?? null }; const [hc, ht] = lvHint(it.text);
+    sheet(`<div class="eyebrow" style="color:var(--acc)">Lever · ${esc(o.title)}</div>
+      <label for="lvtext" class="lvq">What will you do this week?</label>
+      <input id="lvtext" class="lvin" maxlength="120" value="${esc(it.text || "")}" placeholder="One action you can finish by Friday" enterkeyhint="done" autocomplete="off">
+      <p class="lvhint ${hc}" id="lvhint">${ht ? (hc ? CHECK : "") + esc(ht) : ""}</p>
+      <div class="lvl">Moves which key result?</div>
+      <div class="kchips">${o.krs.map(k => `<button class="kc ${lvDraft.kr === k.id ? "on" : ""}" data-act="lvkr" data-v="${esc(k.id)}" aria-pressed="${lvDraft.kr === k.id}">${CHECK}${esc(k.title)}${o.krs.length > 1 && k === behind && progress(k) < 1 ? ` <em>most behind</em>` : ""}</button>`).join("")}</div>
+      <div class="lvl">By <span>(optional)</span></div>
+      <div class="days">${DAYS.map((d, i) => `<button class="dc ${lvDraft.by === i ? "on" : ""}" data-act="lvby" data-v="${i}" aria-pressed="${lvDraft.by === i}">${d}</button>`).join("")}</div>
+      ${C.howto?.lever?.fix?.[0] ? `<p class="lvtip"><b>Weak:</b> “${esc(C.howto.lever.fix[0].weak)}” · <b>Strong:</b> “${esc(C.howto.lever.fix[0].line)}” · <button class="link" data-act="how" data-v="lever">More in the guide</button></p>` : ""}
+      <button class="btn block" data-act="lvsave" style="margin-top:20px;border-radius:16px;padding:15px">Save lever</button>
+      <div class="lvfoot"><button class="x" data-act="close">Cancel</button>${(it.text || "").trim() ? `<button class="x danger" data-act="lvdel">Remove lever</button>` : ""}</div>`);
+    if (!(it.text || "").trim()) setTimeout(() => $("#lvtext")?.focus(), 250);
+  }
+  /* every week's levers, newest first; weeks before the log existed come from their pulse */
+  function lverLogWeeks(qr) {
+    const W = [...(qr.leverLog || [])], have = new Set(W.map(w => w.week));
+    for (const p of qr.pulses) if (!have.has(p.week)) { const ls = leversOf(p).filter(l => l.text); if (ls.length) { W.push({ week: p.week, items: ls.map(l => ({ text: l.text, done: !!l.done, goal: l.goal || "" })), blocker: p.blocker || "", plan: p.plan || "", pulse: true }); have.add(p.week); } }
+    return W.sort((a, b) => b.week.localeCompare(a.week));
+  }
+  function leverLogSheet() {
+    const qr = S.quarter, wk = dk(monday(new Date())); leverWeek(qr, wk); const cur = weekRecord(qr, qr.lever);
+    const weeks = [cur, ...lverLogWeeks(qr).filter(w => w.week !== wk)].filter(w => w.items.length || w.blocker);
+    const all = weeks.flatMap(w => w.items), past = weeks.filter(w => w.week !== wk).flatMap(w => w.items), dn = all.filter(i => i.done).length;
+    const tried = past.filter(i => i.done && i.kr && i.moved != null), worked = tried.filter(i => i.moved !== 0).length;
+    const mv = (i, now) => i.krTitle ? `${esc(i.krTitle)}${i.moved != null && i.moved !== 0 ? ` <b class="${i.done ? "g" : ""}">${i.moved > 0 ? "+" : "−"}${fmt(Math.abs(i.moved))}</b>` : i.moved === 0 && !now ? " <b>+0</b>" : ""}` : esc(i.goal || "");
+    const row = (i, now) => `<div class="lgr"><span class="tick sm ${i.done ? "on" : ""}" aria-label="${i.done ? "Done" : "Not done"}">${i.done ? CHECK : ""}</span><div><div class="lx ${i.done ? "" : "nd"}">${esc(i.text)}</div><div class="lm">${[mv(i, now), i.done && i.doneAt ? `done ${DAYS[(new Date(i.doneAt).getDay() + 6) % 7]}` : "", !i.done && i.carried ? "carried over" : ""].filter(Boolean).join(" · ")}</div></div></div>`;
+    sheet(`<div class="eyebrow">${esc(qr.name)} · saved automatically each week</div><h2 style="margin-top:6px">Lever log</h2>
+      ${all.length ? `<div class="lgsum"><div class="lgs"><span>Levers done this quarter</span><b>${dn} <small>of ${all.length}</small></b></div>
+        <div class="lgdots" style="grid-template-columns:repeat(${Math.min(all.length, 26)},minmax(0,1fr))" aria-hidden="true">${[...weeks].reverse().flatMap(w => w.items).slice(-26).map(i => `<i class="${i.done ? "on" : ""}"></i>`).join("")}</div>
+        ${tried.length ? `<p>When a lever was done, its key result moved ${worked} of ${tried.length} time${tried.length === 1 ? "" : "s"}.</p>` : `<p>Pick a key result for each lever to see which levers move the numbers.</p>`}</div>` : `<p class="lede" style="margin-top:12px">No levers yet. Set one on the levers card; each week is saved here on its own.</p>`}
+      ${weeks.map(w => `<div class="lgw"><div class="lgh"><span>${w.week === wk ? "This week" : "Week of " + esc(parseDay(w.week).toLocaleDateString("en-GB", { day: "numeric", month: "short" }))}</span><span>${w.items.filter(i => i.done).length} of ${w.items.length}${w.week === wk ? "" : w.pulse ? " · pulse logged" : " · no pulse"}</span></div>
+        ${w.items.map(i => row(i, w.week === wk)).join("")}${w.blocker ? `<div class="lgb">Blocker: ${esc(w.blocker)}${w.plan ? ` · If it shows up, I will: ${esc(w.plan)}` : ""}</div>` : ""}</div>`).join("")}
+      <button class="btn block" data-act="close" style="margin-top:22px">Close</button>`);
+  }
   const STOP = /^(and|or|the|a|an|of|that|to|every|in|my|for|with|on|at|by)$/i;
   const shortGoal = t => { const w = String(t).trim().replace(/^(get|find|feel|make|build|become|be|have|reach|grow|win)\s+(the\s+|a\s+|an\s+|my\s+)?/i, "").split(/\s+/), out = [];
     for (const x of w) { if (out.length && (out.join(" ") + " " + x).length > 16) break; out.push(x); } while (out.length > 1 && STOP.test(out[out.length - 1])) out.pop(); const r = out.join(" "); return r.charAt(0).toUpperCase() + r.slice(1); };
   /* one lever per goal each week; older weeks kept one lever for everything */
+  const snapVals = qr => Object.fromEntries(qr.objectives.flatMap(o => o.krs.map(k => [k.id, k.current ?? null])));
+  /* the week's record: each lever with the key result it aimed at and how far that number moved */
+  function weekRecord(qr, L) {
+    const krOf = id => qr.objectives.flatMap(o => o.krs).find(k => k.id === id);
+    const items = byPrimary(qr.objectives).map(o => { const it = L.items?.[o.id]; if (!it || !String(it.text || "").trim()) return null; const k = it.kr && krOf(it.kr);
+      const a = L.startVals?.[it.kr], z = k ? k.current : null, moved = k && a != null && z != null ? Math.round((+z - +a) * 100) / 100 : null;
+      return { oid: o.id, goal: o.title, text: it.text.trim(), done: !!it.done, doneAt: it.doneAt || null, kr: it.kr || null, krTitle: k ? k.title : "", by: it.by ?? null, carried: !!it.carried, moved }; }).filter(Boolean);
+    return { week: L.week, items, blocker: String(L.blocker || "").trim(), plan: String(L.plan || "").trim(), pulse: qr.pulses.some(p => p.week === L.week) };
+  }
+  function flushWeek(qr) {
+    const L = qr.lever; if (!L?.week) return; qr.leverLog ||= []; const r = weekRecord(qr, L);
+    if (!r.items.length && !r.blocker) return; const i = qr.leverLog.findIndex(x => x.week === r.week); if (i >= 0) qr.leverLog[i] = r; else qr.leverLog.push(r);
+  }
   function leverWeek(qr, wk) {
     const L = qr.lever || {};
-    if (L.week !== wk) { qr.lever = { week: wk, items: {}, blocker: "", plan: "" }; return; }
-    L.items ||= {}; if (L.text != null) { const pr = qr.objectives.find(o => o.primary) || qr.objectives[0]; if (pr && L.text && !L.items[pr.id]) L.items[pr.id] = { text: L.text, done: !!L.done }; delete L.text; delete L.done; }
+    if (L.week !== wk) {
+      let carry = [];
+      if (L.week && L.week < wk) { if (!L.text) { flushWeek(qr); carry = Object.entries(L.items || {}).filter(([oid, it]) => it && String(it.text || "").trim() && !it.done && qr.objectives.some(o => o.id === oid)).map(([oid, it]) => ({ oid, text: it.text.trim(), kr: it.kr || null, by: it.by ?? null })); } }
+      qr.lever = { week: wk, items: {}, blocker: "", plan: "", startVals: snapVals(qr), carry }; save?.(); return;
+    }
+    L.items ||= {}; L.startVals ||= snapVals(qr); if (L.text != null) { const pr = qr.objectives.find(o => o.primary) || qr.objectives[0]; if (pr && L.text && !L.items[pr.id]) L.items[pr.id] = { text: L.text, done: !!L.done }; delete L.text; delete L.done; }
   }
   const leversOf = p => p.levers || (p.lever ? [{ text: p.lever, done: p.done }] : []);
   const pulsesHTML = ps => ps.map(p => { const ls = leversOf(p).filter(l => l.text);
@@ -481,6 +575,7 @@
     if (!archived) { leverWeek(q, dk(monday(new Date()))); const ls = byPrimary(q.objectives).map(o => [o.title, q.lever.items[o.id]]).filter(([, it]) => it && it.text);
       if (ls.length) L.push(`**This week's levers:**`, ...ls.map(([g, it]) => `- ${it.done ? "[x]" : "[ ]"} ${it.text} (${g})`), ""); }
     if (!archived && (q.lever.blocker || "").trim()) L.push(`**Blocker:** ${q.lever.blocker}${q.lever.plan ? `  \n**If it shows up:** ${q.lever.plan}` : ""}`, "");
+    { const lw = lverLogWeeks(q).filter(w => w.items.length); if (lw.length) { L.push("### Lever log", ""); for (const w of [...lw].reverse()) { L.push(`- Week of ${w.week}${w.pulse ? "" : " (no pulse)"}:`); for (const i of w.items) L.push(`  - ${i.done ? "[x]" : "[ ]"} ${i.text}${i.krTitle ? ` → ${i.krTitle}${i.moved != null ? ` ${i.moved > 0 ? "+" : i.moved < 0 ? "−" : "+"}${fmt(Math.abs(i.moved))}` : ""}` : i.goal ? ` (${i.goal})` : ""}${i.carried ? " (carried over)" : ""}`); if (w.blocker) L.push(`  - Blocker: ${w.blocker}${w.plan ? `; if it shows up: ${w.plan}` : ""}`); } L.push(""); } }
     if (q.pulses.length) { L.push("### Weekly pulses", ""); for (const p of q.pulses) L.push(`- Week of ${p.week}: ${leversOf(p).filter(l => l.text).map(l => `${l.done ? "[x]" : "[ ]"} ${l.text}`).join("; ") || "no lever named"}${p.blocker ? ` (blocker: ${p.blocker}${p.plan ? `; if it shows up: ${p.plan}` : ""})` : ""}`); L.push(""); }
     return L.join("\n");
   }
@@ -545,13 +640,23 @@
     else if (a === "archivelist") archiveList();
     else if (a === "archiveview") archiveView(v);
     else if (a === "step") { const k = findKR(v); if (!k) return; const base = k.current ?? (isCeiling(k) ? 0 : +k.start || 0); setCurrent(v, Math.round((base + +el.dataset.d) * 1000) / 1000); }
-    else if (a === "ltick") { const qr = S.quarter; leverWeek(qr, dk(monday(new Date()))); const it = (qr.lever.items[v] ||= { text: "", done: false }); it.done = !it.done;
+    else if (a === "ltick") { const qr = S.quarter; leverWeek(qr, dk(monday(new Date()))); const it = (qr.lever.items[v] ||= { text: "", done: false }); if (!String(it.text || "").trim()) return leverSheet(v); it.done = !it.done; if (it.done) it.doneAt = new Date().toISOString(); else delete it.doneAt;
       const pw = qr.pulses.find(x => x.week === qr.lever.week); if (pw) { const l = (pw.levers || []).find(x => x.oid === v); if (l) l.done = it.done; const pr = byPrimary(qr.objectives)[0]; if (pr && pr.id === v) pw.done = it.done; }
       commit(it.done ? "Lever done" : ""); }
     else if (a === "pulses") { const qr = S.quarter; sheet(`<div class="eyebrow">${esc(qr.name)}</div><h2 style="margin-top:6px">Weekly pulses</h2><p class="lede">Week, lever (✓ done, ○ not), blocker.</p>${pulsesHTML([...qr.pulses].reverse())}<button class="btn ghost block" data-act="close" style="margin-top:20px">Close</button>`); }
+    else if (a === "lvedit") leverSheet(v);
+    else if (a === "lvkr" && lvDraft) { lvDraft.kr = lvDraft.kr === v ? null : v; document.querySelectorAll(".kc").forEach(b => { const on = b.dataset.v === lvDraft.kr; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); }
+    else if (a === "lvby" && lvDraft) { const n = +v; lvDraft.by = lvDraft.by === n ? null : n; document.querySelectorAll(".dc").forEach(b => { const on = +b.dataset.v === lvDraft.by; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); }
+    else if (a === "lvsave" && lvDraft) { const t = ($("#lvtext")?.value || "").trim(), qr = S.quarter; if (!t) { $("#lvtext")?.focus(); return toast("Name the action first"); }
+      const old = qr.lever.items[lvDraft.oid] || {}; qr.lever.items[lvDraft.oid] = { ...old, text: t, kr: lvDraft.kr, by: lvDraft.by, done: old.text && old.text.trim() === t ? !!old.done : false };
+      if (!qr.lever.items[lvDraft.oid].done) delete qr.lever.items[lvDraft.oid].doneAt; lvDraft = null; closeSheet(); commit("Lever set"); }
+    else if (a === "lvdel" && lvDraft) { delete S.quarter.lever.items[lvDraft.oid]; lvDraft = null; closeSheet(); commit("Lever removed"); }
+    else if (a === "lvlog") leverLogSheet();
+    else if (a === "carry") { const L = S.quarter.lever, c = (L.carry || []).find(x => x.oid === v); if (c) L.items[v] = { text: c.text, kr: c.kr, by: null, done: false, carried: true }; L.carry = (L.carry || []).filter(x => x.oid !== v); commit("Carried over"); }
+    else if (a === "letgo") { const L = S.quarter.lever; L.carry = (L.carry || []).filter(x => x.oid !== v); commit(""); }
     else if (a === "pulse") {
       const qr = S.quarter, wk = dk(monday(new Date())), values = Object.fromEntries(qr.objectives.flatMap(o => o.krs.map(k => [k.id, k.current])));
-      leverWeek(qr, wk); const levers = byPrimary(qr.objectives).map(o => ({ oid: o.id, goal: o.title, text: String(qr.lever.items[o.id]?.text || "").trim(), done: !!qr.lever.items[o.id]?.done }));
+      leverWeek(qr, wk); const levers = byPrimary(qr.objectives).map(o => ({ oid: o.id, goal: o.title, text: String(qr.lever.items[o.id]?.text || "").trim(), done: !!qr.lever.items[o.id]?.done, kr: qr.lever.items[o.id]?.kr || null, by: qr.lever.items[o.id]?.by ?? null }));
       const rec = { at: new Date().toISOString(), week: wk, levers, lever: levers[0]?.text || "", done: !!levers[0]?.done, blocker: String(qr.lever.blocker || "").trim(), plan: String(qr.lever.blocker || "").trim() ? String(qr.lever.plan || "").trim() : "", values };
       const i = qr.pulses.findIndex(p => p.week === wk); if (i >= 0) qr.pulses[i] = rec; else qr.pulses.push(rec);
       commit(levers.some(l => l.text) ? "Pulse logged" : "Pulse logged. Name a lever next time.");
@@ -596,10 +701,13 @@
     else if (a === "cancelreset") { view = "main"; render(); }
     else if (a === "archive") {
       const qr = S.quarter, results = Object.fromEntries(qr.objectives.flatMap(o => o.krs.map(k => [k.id, result(k)])));
+      leverWeek(qr, dk(monday(new Date()))); flushWeek(qr);
       S.archive.push({ ...JSON.parse(JSON.stringify(qr)), closedAt: new Date().toISOString(), lesson: (resetDraft?.lesson || "").trim(), results });
       S.quarter = null; resetDraft = null; draft = null; view = "setup"; commit(`${qr.name} archived`); scrollTo(0, 0);
     }
   });
+  document.addEventListener("input", e => { if (e.target.id === "lvtext") { const [c, t] = lvHint(e.target.value), h = $("#lvhint"); if (h) { h.className = "lvhint " + c; h.innerHTML = t ? (c ? CHECK : "") + esc(t) : ""; } } });
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "lvtext") { e.preventDefault(); document.querySelector('[data-act="lvsave"]')?.click(); } });
   document.addEventListener("input", e => {
     const t = e.target;
     if (t.dataset.litem && S?.quarter) { const L = S.quarter.lever; L.items ||= {}; (L.items[t.dataset.litem] ||= { text: "", done: false }).text = t.value; save(); }
