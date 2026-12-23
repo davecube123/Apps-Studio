@@ -140,6 +140,7 @@
   .pace svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; flex: none; }
   .addcard { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 14px; min-height: 52px; border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--hair); color: var(--muted); font-size: 14.5px; } .addcard:hover { color: var(--ink); }
   .lcard .lh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .lcard .lh b { font: 500 18px var(--serif); } .lcard .lh span { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .glink { font-size: 12.5px; color: var(--acc); text-decoration: underline; text-underline-offset: 3px; }
   .lcard .lv { display: flex; align-items: center; gap: 12px; min-height: 54px; } .lcard .lv + .lv, .lcard .lv + .blk, .lcard .lv + .blkadd { border-top: 1px solid var(--hair); }
   .lcard .lv input { font-size: 15.5px; padding: 8px 0; } .lcard .lv input.done { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
   .lcard .tick { width: 24px; height: 24px; box-shadow: inset 0 0 0 1.5px var(--muted); color: var(--card); } .lcard .tick.on { background: var(--ink); }
@@ -160,7 +161,7 @@
 <script>
 (() => {
   "use strict";
-  const VER = 15;
+  const VER = 16;
   const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const toast = (m, ms = 2200) => { document.querySelectorAll(".toast").forEach(t => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms); };
   const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -295,7 +296,7 @@
         ${paceHTML(o, ti)}</section>`).join("")}
       ${qr.objectives.length < MAX_OBJ ? `<button class="addcard" data-act="addobj">+ Another objective</button>` : ""}
       <section class="card lcard">
-        <div class="lh"><b>${objs.length > 1 ? "This week's levers" : "This week's lever"}</b><span>${named.length ? `${done} of ${named.length} done` : `Week of ${esc(nice(wk))}`}</span></div>
+        <div class="lh"><b>${objs.length > 1 ? "This week's levers" : "This week's lever"}</b><span>${named.length ? `${done} of ${named.length} done` : `Week of ${esc(nice(wk))}`}${C.howto?.lever ? ` · <button class="glink" data-act="how" data-v="lever">Guide</button>` : ""}</span></div>
         ${objs.map((o, i) => { const it = items[i]; return `<div class="lv"><button class="tick ${it.done ? "on" : ""}" data-act="ltick" data-v="${esc(o.id)}" aria-pressed="${!!it.done}" aria-label="Done">${it.done ? "✓" : ""}</button><input id="${i ? "lever" + i : "lever"}" class="${it.done ? "done" : ""}" data-litem="${esc(o.id)}" maxlength="120" value="${esc(it.text || "")}" placeholder="${i ? "Optional: one action" : "The one action that moves it most"}" enterkeyhint="next" aria-label="Lever for ${esc(o.title)}">${objs.length > 1 ? `<span class="chipg">${esc(shortGoal(o.title))}</span>` : ""}</div>`; }).join("")}
         ${blk ? `<div class="blk"><label for="blocker">Current blocker</label><input id="blocker" data-lever="blocker" maxlength="120" value="${esc(qr.lever.blocker || "")}" placeholder="What's in the way" enterkeyhint="next">
           <div id="planf" ${String(qr.lever.blocker || "").trim() ? "" : "hidden"}><label for="plan">If it shows up, I will…</label><input id="plan" data-lever="plan" maxlength="120" value="${esc(qr.lever.plan || "")}" placeholder="The one thing you'll do the moment it appears" enterkeyhint="done"></div></div>`
@@ -374,11 +375,11 @@
   }
   /* the written guide, from the sealed content */
   const shortRange = (a, b) => { const o = { day: "numeric", month: "short" }; return `${parseDay(a).toLocaleDateString("en-GB", o)} – ${parseDay(b).toLocaleDateString("en-GB", { ...o, year: "numeric" })}`; };
-  const howSheet = kind => sheet(`${howHTML(kind)}${kind === "objective" ? howHTML("direction") : ""}<button class="btn block" data-act="close" style="margin-top:22px">Got it</button>`);
+  const howSheet = kind => sheet(`${howHTML(kind)}${kind === "objective" ? howHTML("direction") : kind === "lever" ? howHTML("day") : ""}<button class="btn block" data-act="close" style="margin-top:22px">Got it</button>`);
   function howHTML(kind) {
     const h = C.howto?.[kind]; if (!h) return "";
     const li = xs => `<ul>${xs.map(x => `<li>${esc(x.line)}</li>`).join("")}</ul>`;
-    return `<div class="how"><h2 style="margin-top:${kind === "direction" ? 26 : 0}px">${esc(h.title)}</h2><div class="howbox">
+    return `<div class="how"><h2 style="margin-top:${kind === "direction" || kind === "day" ? 26 : 0}px">${esc(h.title)}</h2><div class="howbox">
       <div class="h">Guidelines</div>${li(h.rules)}
       ${h.good ? `<div class="h">Examples</div><ul>${h.good.map(x => `<li class="ex">${esc(x.line)}</li>`).join("")}</ul>` : ""}
       ${h.example ? `<div class="h">Example</div><p class="ex" style="margin:4px 0 2px">${esc(h.example.objective)}</p>${li(h.example.krs)}` : ""}
@@ -433,6 +434,7 @@
       ${S.legacy ? `<button class="mi" data-act="exportlegacy">Download the earlier Summit data<small>from before the redesign</small></button>` : ""}
       ${S.quarter ? `<button class="mi" data-act="remember">Remember why<small>for a hard day</small></button>` : ""}
       <button class="mi" data-act="guide">How Summit works</button>
+      ${C.howto?.lever ? `<button class="mi" data-act="how" data-v="lever">Levers and your day<small>how to pick one, how to spend the day</small></button>` : ""}
       <button class="mi" data-act="quickpin">${Vault.hasPin ? "Change or remove the quick PIN" : "Set a quick PIN"}</button><button class="mi" data-act="lock">Lock now</button>
       ${isStandalone() ? "" : `<button class="mi" data-act="install">Install Summit</button>`}
       <div class="seg" style="margin-top:18px">${[["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]].map(([k, l]) => `<button class="${th === k ? "on" : ""}" data-act="theme" data-v="${k}">${l}</button>`).join("")}</div>
