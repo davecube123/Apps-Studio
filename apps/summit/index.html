@@ -216,7 +216,7 @@
 <script>
 (() => {
   "use strict";
-  const VER = 21;
+  const VER = 22;
   const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const toast = (m, ms = 2200) => { document.querySelectorAll(".toast").forEach(t => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms); };
   const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -464,6 +464,9 @@
   const blankKR = () => ({ id: uid("k"), title: "", start: 0, target: "", unit: "", current: null });
   const blankObj = primary => ({ id: uid("o"), title: "", primary, krs: [blankKR(), blankKR()] });
   const kindOf = k => { const a = num(k.start), b = num(k.target); return a == null || b == null ? "" : b < a ? "lower is better" : b === a ? "ceiling" : ""; };
+  /* ready objectives: sealed in the content, loaded with one tap into a new objective slot */
+  const readyLeft = () => (C.ready || []).filter(r => !S.used.includes(r.id) && !(draft?.objectives || []).some(o => o.fromReady === r.id) && !(S.quarter?.objectives || []).some(o => o.title === r.objective.title));
+  const readyHTML = oi => readyLeft().length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${readyLeft().map(r => `<button class="btn ghost" data-act="loadready" data-v="${esc(r.id)}" data-o="${oi}">Load ${esc(r.name)}</button>`).join("")}</div>` : "";
   function objForm(o, oi, n) {
     return `<div class="sec" data-oi="${oi}"><div class="krhead"><span class="eyebrow">${o.primary ? "The most important objective" : "Objective"}</span>${C.howto ? `<button class="x guide" data-act="how" data-v="objective">Guide</button>` : ""}</div>
       <input class="in ${o.primary ? "big" : ""}" data-d="o.${oi}.title" value="${esc(o.title)}" placeholder="Where you want to be by the end"><p class="hint" data-hint="o.${oi}.title">${esc(hintFor("o", o.title))}</p>
@@ -483,7 +486,7 @@
     /* one objective at a time once the quarter is running */
     if (editing && draft.focus != null) {
       const oi = draft.focus, o = draft.objectives[oi], isNew = !S.quarter.objectives.some(x => x.id === o.id);
-      return `<div class="top"><span class="qname">${isNew ? "New objective" : "Objective"}</span>${close}</div>${objForm(o, oi, 1).replace('<div class="sec"', '<div class="sec" style="border:0;margin-top:12px"')}
+      return `<div class="top"><span class="qname">${isNew ? "New objective" : "Objective"}</span>${close}</div>${isNew ? readyHTML(oi) : ""}${objForm(o, oi, 1).replace('<div class="sec"', '<div class="sec" style="border:0;margin-top:12px"')}
         <button class="btn block" data-act="savesetup" style="margin-top:36px">Save</button>
         ${!isNew && draft.objectives.length > 1 ? `<div class="acts2">${o.primary ? "" : `<button class="x" data-act="dprimary" data-v="${oi}">Make most important</button>`}<button class="x" data-act="dremobj" data-v="${oi}">Remove objective</button></div>` : ""}`;
     }
@@ -497,6 +500,7 @@
       ${starter || lastQ ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${starter ? `<button class="btn ghost" data-act="starter">Load ${esc(starter.name)}</button>` : ""}${lastQ ? `<button class="btn ghost" data-act="fromlast">Carry on from ${esc(lastQ.name)}</button>` : ""}</div>` : ""}
       ${(S.someday || []).length ? `<div class="card sdcard"><div class="lh"><b>From your Someday list</b><span>${S.someday.length} saved</span></div><p class="note" style="margin:6px 0 0">Ideas you parked. One may be your next objective.</p>
         ${[...S.someday].reverse().slice(0, 5).map(c => `<div class="sdrow"><span>${esc(c.text)}</span><button class="kc" data-act="usesd" data-v="${esc(c.id)}">Use</button></div>`).join("")}</div>` : ""}
+      ${draft.objectives.length < MAX_OBJ || draft.objectives.some(o => !String(o.title || "").trim()) ? readyHTML(-1) : ""}
       <div class="sec"><input class="in" data-d="name" value="${esc(draft.name)}" aria-label="Quarter name">
         ${draft.showDates ? `<div class="krin" style="grid-template-columns:1fr 1fr"><input type="date" data-d="start" value="${esc(draft.start)}" aria-label="Starts"><input type="date" data-d="end" value="${esc(draft.end)}" aria-label="Ends"></div>`
           : `<p class="note" style="margin:8px 0 0">${esc(shortRange(draft.start, draft.end))} · <button class="x" data-act="ddates" style="text-decoration:underline;text-underline-offset:3px">Change dates</button></p>`}</div>
@@ -810,6 +814,10 @@
     else if (a === "how") howSheet(v);
     else if (a === "ddates") { readDraft(); draft.showDates = true; render(); }
     else if (a === "cancelsetup") { draft = null; view = "main"; render(); }
+    else if (a === "loadready") { readDraft(); const r = (C.ready || []).find(x => x.id === v); if (!r || !draft) return; let oi = +el.dataset.o;
+      if (oi < 0) { oi = draft.objectives.findIndex(o => !String(o.title || "").trim()); if (oi < 0) { if (draft.objectives.length >= MAX_OBJ) return toast("Three objectives already"); draft.objectives.push(blankObj(false)); oi = draft.objectives.length - 1; } }
+      const o = draft.objectives[oi], src = r.objective; Object.assign(o, { title: src.title, why: src.why || "", toward: src.toward || "", fromReady: r.id, krs: src.krs.map(k => ({ ...k, id: uid("k"), current: k.start })) });
+      render(); toast(`${r.name} filled in. Add your why, then save.`); }
     else if (a === "starter") { draft = cloneQ(C.starter.quarter); draft.objectives.forEach(o => { o.id = uid("o"); o.krs.forEach(k => { k.id = uid("k"); }); }); draft.fromStarter = C.starter.id; render(); toast(`${C.starter.name} filled in. Check it, then start.`); }
     else if (a === "fromlast") { const l = S.archive[S.archive.length - 1]; draft = { ...followingQuarter(l), objectives: l.objectives.map(o => ({ id: uid("o"), title: o.title, toward: o.toward || "", why: o.why || "", primary: o.primary, krs: o.krs.map(k => ({ id: uid("k"), title: k.title, start: k.current ?? k.start, target: k.target, unit: k.unit, current: k.current ?? k.start })) })) }; render(); }
     else if (a === "daddkr") { readDraft(); const o = draft.objectives[+v]; if (o.krs.length < MAX_KR) o.krs.push(blankKR()); render(); }
@@ -826,6 +834,7 @@
       const editing = !!S.quarter;
       if (editing) Object.assign(S.quarter, { name: draft.name.trim(), start: draft.start, end: draft.end, objectives });
       else { S.quarter = { ...newQuarter(draft.name.trim(), draft.start, draft.end), objectives }; if (draft.fromStarter) S.used.push(draft.fromStarter); }
+      draft.objectives.forEach(o => { if (o.fromReady && !S.used.includes(o.fromReady)) S.used.push(o.fromReady); });
       draft = null; view = "main"; commit(editing ? "Saved" : "The quarter is set"); scrollTo(0, 0);
     }
     else if (a === "startreset") { closeSheet(); draft = null; resetDraft = { lesson: "" }; view = "reset"; render(); scrollTo(0, 0); }
