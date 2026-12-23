@@ -216,7 +216,7 @@
 <script>
 (() => {
   "use strict";
-  const VER = 20;
+  const VER = 21;
   const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const toast = (m, ms = 2200) => { document.querySelectorAll(".toast").forEach(t => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), ms); };
   const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -232,7 +232,8 @@
   const num = v => v === "" || v == null || isNaN(+v) ? null : +v;
 
   /* ---------- Schema ----------
-     State     { v: 3, quarter: Quarter | null, archive: Archived[], used: [starter ids], ui: { theme }, captures: [{ id, text, at }], someday: [{ id, text, at }] }
+     State     { v: 3, quarter: Quarter | null, archive: Archived[], used: [starter ids], ui: { theme }, captures: [{ id, text, at }], someday: [{ id, text, at }], promoted: [{ id, text, at }] }
+               promoted = captures chosen as next week's lever on Friday, kept until written as a lever
                captures are cleared on Friday in the pulse; someday outlives quarters and is offered when one starts
      Quarter   { id, name, start, end, objectives: Objective[1..3], lever: { week, items: { objId: Lever }, blocker, plan, startVals, carry: Lever[] }, pulses: PulseLog[], leverLog: WeekLog[] }
      Lever     { text, done, doneAt, kr (krId it moves), by (0 Mon … 6 Sun), carried }
@@ -630,7 +631,7 @@
         : `<section class="card"><p style="margin:0;font-size:15px">All clear. Nothing is waiting in your head.</p></section><button class="btn block pnext" data-act="pfgo" data-v="3">Next: next week's levers</button>`}`; }
     const nx = qr.lever.next || {};
     return `${pfHead("Next week's levers", "pfback")}
-      ${pf.promoted.length ? `<section class="card"><div class="lh"><b style="font:600 13px var(--sans)">From your captures</b></div>${pf.promoted.map((t, i) => `<div class="pprom"><div>${esc(t)}</div><div class="kchips">${objs.map(o => `<button class="kc" data-act="pfuse" data-v="${i}" data-o="${esc(o.id)}">Use for ${esc(shortGoal(o.title))}</button>`).join("")}</div></div>`).join("")}</section>` : ""}
+      ${(S.promoted || []).length ? `<section class="card"><div class="lh"><b style="font:600 13px var(--sans)">From your captures</b></div>${S.promoted.map((c, i) => `<div class="pprom"><div>${esc(c.text)}</div><div class="kchips">${objs.map(o => `<button class="kc" data-act="pfuse" data-v="${i}" data-o="${esc(o.id)}">Use for ${esc(shortGoal(o.title))}</button>`).join("")}</div></div>`).join("")}</section>` : ""}
       ${objs.map(o => { const n = nx[o.id], cur = qr.lever.items[o.id], open = cur && String(cur.text || "").trim() && !cur.done, behind = [...o.krs].sort((a, b) => progress(a) - progress(b))[0], k = n?.kr && o.krs.find(x => x.id === n.kr);
         return `<section class="card ocard ${o.primary ? "primary" : ""}"><div class="eb"><span>${esc(o.title)}</span></div>
           ${behind && progress(behind) < 1 ? `<div class="chips"><span class="c warn">Most behind: ${esc(behind.title)}</span></div>` : ""}
@@ -765,21 +766,21 @@
     else if (a === "lvkr" && lvDraft) { lvDraft.kr = lvDraft.kr === v ? null : v; document.querySelectorAll(".sheet " + ".kc").forEach(b => { const on = b.dataset.v === lvDraft.kr; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); }
     else if (a === "lvby" && lvDraft) { const n = +v; lvDraft.by = lvDraft.by === n ? null : n; document.querySelectorAll(".sheet " + ".dc").forEach(b => { const on = +b.dataset.v === lvDraft.by; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); }
     else if (a === "lvsave" && lvDraft) { const t = ($("#lvtext")?.value || "").trim(), qr = S.quarter; if (!t) { $("#lvtext")?.focus(); return toast("Name the action first"); }
-      if (lvDraft.next) { (qr.lever.next ||= {})[lvDraft.oid] = { text: t, kr: lvDraft.kr, by: lvDraft.by, carried: false }; if (lvDraft.pre != null && pf) pf.promoted.splice(lvDraft.pre, 1); lvDraft = null; closeSheet(); commit("Set for next week"); return; }
+      if (lvDraft.next) { (qr.lever.next ||= {})[lvDraft.oid] = { text: t, kr: lvDraft.kr, by: lvDraft.by, carried: false }; if (lvDraft.pre != null) (S.promoted || []).splice(lvDraft.pre, 1); lvDraft = null; closeSheet(); commit("Set for next week"); return; }
       const old = qr.lever.items[lvDraft.oid] || {}; qr.lever.items[lvDraft.oid] = { ...old, text: t, kr: lvDraft.kr, by: lvDraft.by, done: old.text && old.text.trim() === t ? !!old.done : false };
       if (!qr.lever.items[lvDraft.oid].done) delete qr.lever.items[lvDraft.oid].doneAt; lvDraft = null; closeSheet(); commit("Lever set"); }
     else if (a === "lvdel" && lvDraft) { if (lvDraft.next) delete (S.quarter.lever.next || {})[lvDraft.oid]; else delete S.quarter.lever.items[lvDraft.oid]; lvDraft = null; closeSheet(); commit("Lever removed"); }
     else if (a === "capture") captureSheet();
     else if (a === "capsave") { const t = ($("#captext")?.value || "").trim(); if (!t) { $("#captext")?.focus(); return; } (S.captures ||= []).push({ id: uid("c"), text: t, at: new Date().toISOString() }); closeSheet(); commit("Captured. Back to your lever."); }
     else if (a === "capdel") { S.captures = (S.captures || []).filter(c => c.id !== v); save(); captureSheet(); render(); }
-    else if (a === "pflow") { closeSheet(); pf = { step: 1, cleared: [], promoted: [] }; view = "pulse"; render(); scrollTo(0, 0); }
+    else if (a === "pflow") { closeSheet(); pf = { step: 1, cleared: [] }; view = "pulse"; render(); scrollTo(0, 0); }
     else if (a === "pfclose") { pf = null; view = "main"; render(); scrollTo(0, 0); }
     else if (a === "pfback") { pf.step = pf.step === 3 && !(S.captures || []).length && !pf.cleared.length ? 1 : pf.step - 1; render(); scrollTo(0, 0); }
     else if (a === "pfgo") { pf.step = +v === 2 && !(S.captures || []).length ? 3 : +v; render(); scrollTo(0, 0); }
     else if (a === "clr") { const c = (S.captures || []).shift(); if (!c) return; const out = { lever: "Next week's lever", someday: "Someday", done: "Done", drop: "Let go" }[v];
-      if (v === "lever") pf.promoted.push(c.text); if (v === "someday") (S.someday ||= []).push({ id: c.id, text: c.text, at: new Date().toISOString() });
+      if (v === "lever") (S.promoted ||= []).push({ id: c.id, text: c.text, at: c.at }); if (v === "someday") (S.someday ||= []).push({ id: c.id, text: c.text, at: new Date().toISOString() });
       pf.cleared.push({ text: c.text, out }); save(); if (!S.captures.length) pf.step = 3; render(); scrollTo(0, 0); }
-    else if (a === "pfuse") { pf.usingIdx = +v; leverSheet(el.dataset.o, "pre", pf.promoted[+v]); }
+    else if (a === "pfuse") { pf.usingIdx = +v; leverSheet(el.dataset.o, "pre", (S.promoted || [])[+v]?.text); }
     else if (a === "nxedit") leverSheet(v, "next");
     else if (a === "nxdel") { delete (S.quarter.lever.next || {})[v]; commit(""); }
     else if (a === "nxcarry") { const it = S.quarter.lever.items[v]; if (it) (S.quarter.lever.next ||= {})[v] = { text: it.text, kr: it.kr || null, by: null, carried: true }; commit("Carried over to next week"); }
