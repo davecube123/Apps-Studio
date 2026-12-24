@@ -317,7 +317,7 @@
      PDFs show their original pages; EPUB and text are laid out as pages
      you turn. Books, quotes and notes stay on this device (IndexedDB).
      ===================================================================== */
-  const APP_VERSION = "23", APP_DATE = "22 Dec 2026";
+  const APP_VERSION = "24", APP_DATE = "24 Dec 2026";
   const $ = s => document.querySelector(s), DAY = 864e5;
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const clean = s => String(s || "").replace(/\s+/g, " ").trim();
@@ -1588,7 +1588,7 @@
 
   /* ---------- Dictionary: WordNet 3.1 (modern senses) and Webster's Unabridged 1913 (classic), offline ----------
      Both are split by first letter (dict/wn-a.json, dict/web-a.json …). A lookup loads only that letter's files;
-     the service worker keeps them, and "Download for offline" fetches the rest. Inflected forms are found by
+     the service worker keeps them, and the rest downloads on its own on Wi-Fi (or with "Download for offline"). Inflected forms are found by
      WordNet's suffix rules and by Webster's own entries for irregular forms ("Struck: imp. & p. p. of Strike"). */
   const DICT_CACHE = "commonplace-dict-v1", dictData = { wn: {}, web: {} }, dictP = {};
   const dictShard = w => /^[a-z]/.test(w) ? w[0] : "0";
@@ -1638,7 +1638,7 @@
     const open = document.querySelector(".sheet-back .dict");
     if (!open) sheet(`<div class="dict"><p class="fine">Looking up “${esc(word)}”…</p></div>`);
     let r; try { r = await dictFind(word); }
-    catch (e) { dictSheet(`<h2>${esc(word)}</h2><p class="sub" style="margin:8px 0 14px">The dictionary isn’t on this phone yet. Connect to the internet once and it downloads the part it needs; Settings → Dictionary keeps all of it offline.</p>${dictButtons(word, null)}`); return; }
+    catch (e) { dictSheet(`<h2>${esc(word)}</h2><p class="sub" style="margin:8px 0 14px">The dictionary isn’t on this phone yet. Connect to the internet once and it downloads the part it needs; on Wi-Fi the whole dictionary saves itself for offline.</p>${dictButtons(word, null)}`); return; }
     if (!r && word.includes(" ")) { const ws = word.split(/\s+/);
       dictSheet(`<h2>${esc(word)}</h2><p class="sub" style="margin:8px 0 12px">No entry for the whole phrase. Look up a word:</p><div class="row wrap" style="gap:8px">${ws.map(x => `<button class="chip" data-act="dlook" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>${dictButtons(word, null)}`); return; }
     if (!r) { dictSheet(`<h2>${esc(word)}</h2><p class="sub" style="margin:8px 0 14px">Not in WordNet or Webster’s 1913. Names, foreign words and very new words are often missing.</p>${dictButtons(word, null)}`); return; }
@@ -1681,16 +1681,35 @@
   async function dictStatus() {
     const el = $("#dictstat"); if (!el) return;
     try { const idx = await fetch("dict/index.json").then(r => r.json()), c = await caches.open(DICT_CACHE), have = (await c.keys()).filter(k => /\/dict\/(wn|web)-/.test(k.url)).length, all = idx.wn.length + idx.web.length;
-      el.textContent = have >= all ? "All on this phone · works offline" : have ? `${have} of ${all} parts on this phone` : `Downloads as you look words up (about 17 MB in all)`; el.dataset.all = all; el.dataset.have = have;
+      el.textContent = have >= all ? "All on this phone · works offline" : dictRun ? "Saving for offline in the background…" : have ? `${have} of ${all} parts on this phone · the rest downloads on its own on Wi-Fi` : `Downloads on its own on Wi-Fi (about 17 MB)`;
+      const b = $("#dictdl"); if (b && have >= all) { b.disabled = true; b.textContent = "Downloaded"; } else if (b && dictRun) { b.disabled = true; b.textContent = `Downloading… ${dictPct}%`; } el.dataset.all = all; el.dataset.have = have;
     } catch (e) { el.textContent = "Downloads as you look words up"; }
   }
-  async function dictDownloadAll() {
-    const b = $("#dictdl"); if (!b || b.disabled) return; b.disabled = true;
-    try { const idx = await fetch("dict/index.json").then(r => r.json()), c = await caches.open(DICT_CACHE), urls = [...idx.wn.map(s => `dict/wn-${s}.json`), ...idx.web.map(s => `dict/web-${s}.json`)];
-      let n = 0; for (const u of urls) { if (!(await c.match(u))) { const r = await fetch(u); if (!r.ok) throw new Error(); await c.put(u, r); } n++; b.textContent = `Downloading… ${Math.round(n / urls.length * 100)}%`; }
-      b.textContent = "Downloaded"; toast("The dictionary works offline now"); dictStatus();
-    } catch (e) { b.disabled = false; b.textContent = "Download for offline"; toast("Download stopped. Check the connection and try again."); }
+  /* The whole dictionary downloads on its own in the background, once, on Wi-Fi (or an unknown connection), never on mobile data or Data Saver.
+     The button in Settings still starts it by hand, on any connection. */
+  let dictRun = null, dictPct = 0;
+  function dictFetchAll() {
+    return dictRun ||= (async () => {
+      const idx = await fetch("dict/index.json").then(r => r.json()), c = await caches.open(DICT_CACHE), urls = [...idx.wn.map(s => `dict/wn-${s}.json`), ...idx.web.map(s => `dict/web-${s}.json`)];
+      let n = 0; for (const u of urls) { if (!(await c.match(u))) { const r = await fetch(u); if (!r.ok) throw new Error("missing"); await c.put(u, r); } n++; dictPct = Math.round(n / urls.length * 100); const b = $("#dictdl"); if (b) { b.disabled = true; b.textContent = `Downloading… ${dictPct}%`; } }
+    })().finally(() => { dictRun = null; });
   }
+  async function dictDone() { try { const idx = await fetch("dict/index.json").then(r => r.json()), c = await caches.open(DICT_CACHE), have = (await c.keys()).filter(k => /\/dict\/(wn|web)-/.test(k.url)).length; return have >= idx.wn.length + idx.web.length; } catch (e) { return false; } }
+  async function dictDownloadAll() {
+    const b = $("#dictdl"); if (!b || b.disabled) return; b.disabled = true; b.textContent = "Downloading…";
+    try { await dictFetchAll(); b.textContent = "Downloaded"; toast("The dictionary works offline now"); dictStatus(); }
+    catch (e) { b.disabled = false; b.textContent = "Download for offline"; toast("Download stopped. Check the connection and try again."); }
+  }
+  async function dictAuto() {
+    const cn = navigator.connection;
+    if (!navigator.onLine || !("caches" in window) || (cn && (cn.saveData || cn.type === "cellular"))) return;
+    if (await dictDone()) return;
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); await dictFetchAll(); dictStatus(); const b = $("#dictdl"); if (b) b.textContent = "Downloaded"; toast("Dictionary saved: it works offline now"); }
+    catch (e) { /* try again next time the app opens or comes back online */ }
+  }
+  setTimeout(dictAuto, 6000);
+  addEventListener("online", () => setTimeout(dictAuto, 3000));
+  if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener("change", () => setTimeout(dictAuto, 3000));
 
   /* The quote sheet: new or edit */
   let draft = null;
