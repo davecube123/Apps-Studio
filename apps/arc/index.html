@@ -128,7 +128,7 @@
 <input type="file" id="file" accept="application/json,.json" hidden>
 <script>
 "use strict";
-const VER = 3, KEY = "arc", DAY = 864e5;
+const VER = 4, KEY = "arc", DAY = 864e5;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -170,6 +170,9 @@ const actRow = (g, x, showGoal) => { const past = !x.done && !actOpen(x);
 // migrate weekly levers from v1/v2 into this week's actions
 if (S.goals.some(g => g.levers)) setTimeout(save, 0);
 S.goals.forEach(g => { if (g.levers && g.levers.length) { g.levers.forEach(l => acts(g).push({ id: l.id, t: l.t, scope: "week", from: iso(Date.now()), to: sunday(), done: false, created: Date.now() })); } delete g.levers; });
+const more = w => w.more || (w.more = []);
+const plansOf = g => [{ ob: g.woop.ob, if: g.woop.if, then: g.woop.then }, ...more(g.woop)].filter((x, i) => i === 0 || x.ob || x.if || x.then);
+const planTxt = x => x.if && x.then ? `If ${esc(x.if)}, then ${esc(x.then)}` : x.then ? esc(x.then) : "";
 const szl = g => g.quick ? "Tonight" : SIZES[g.size][0];
 const lessons = (except) => done().filter(g => g.lesson && g.id !== except);
 
@@ -192,7 +195,7 @@ function viewToday() {
     <p class="small" style="max-width:320px;margin:10px auto 22px">Small or big: a task for today or a year's ambition. Arc helps you aim it (OKR), plan around what stops you (WOOP) and learn from it (AAR).</p>
     <div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap"><a class="btn pri" href="#/new">New goal</a><a class="btn ghost" href="#/quick">Plan tonight</a></div><p style="margin-top:18px"><a class="link" href="#/guide">How to use Arc well</a></p>${ls.length ? `<div class="sec" style="text-align:left">${lessonBlock(ls)}</div>` : ""}</div>`;
   const due = active().filter(reviewDue);
-  const plan = f.woop.if && f.woop.then ? `If ${esc(f.woop.if)}, then ${esc(f.woop.then)}` : f.woop.w ? esc(f.woop.w) : "";
+  const fp = plansOf(f).filter(x => planTxt(x)), pi = (S.planIx || 0) % Math.max(1, fp.length), plan = fp.length ? planTxt(fp[pi]) : "";
   return head + `
     ${due.length ? `<a class="banner" href="#/r/${due[0].id}${daysLeft(due[0]) < 0 ? "/final" : ""}"><span class="dot"></span><span style="flex:1"><b>${due[0].quick ? "How did it go?" : daysLeft(due[0]) < 0 ? "Time's up" : "Review due"}</b> ${esc(due[0].title)}${due.length > 1 ? ` <span class="muted">+${due.length - 1} more</span>` : ""}</span><span class="amb" style="font-weight:700">Review</span></a>` : ""}
     <div class="k" style="margin-top:${due.length ? 22 : 8}px">${f.quick ? "Tonight's plan" : "Today's focus"}</div>
@@ -200,6 +203,7 @@ function viewToday() {
       <h1 style="margin-top:16px;font-size:23px">${esc(f.title)}</h1>
       <div class="small muted" style="margin-top:4px">${f.quick ? (daysLeft(f) < 0 ? "Last night" : "Tonight") : SIZES[f.size][0] + " · " + leftTxt(f)}</div>
       ${plan ? `<div class="small" style="margin-top:12px;max-width:340px">${plan}</div>` : ""}</a>
+      ${fp.length > 1 ? `<div style="text-align:center"><button class="link" data-act="cycleplan" aria-label="Show the next if–then plan" style="color:var(--mut)">Plan ${pi + 1} of ${fp.length} ›</button></div>` : ""}
     <div class="row" style="justify-content:center;margin-top:18px;gap:10px">
       <button class="btn pri" data-act="log" data-id="${f.id}">${f.krs.length ? "Log progress" : f.ticked ? "Undo done" : "Mark done"}</button>
       ${others.length ? `<button class="btn ghost sm" data-act="pickfocus" style="min-height:48px">Switch</button>` : ""}
@@ -250,8 +254,8 @@ function viewGoal(id) {
         + (past.length ? `<details style="margin-top:8px"><summary class="small muted" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Earlier · ${pd} of ${past.length} done</summary>${past.slice(0, 30).map(x => actRow(g, x, false)).join("")}</details>` : ""); })()}
     </section>
 
-    <section class="sec"><div class="row sp"><h2 class="k"><span class="amb">O</span> · Obstacle &nbsp; <span class="amb">P</span> · Plan</h2>${live ? `<a class="link" href="${g.quick ? `#/quick/${g.id}` : `#/edit/${g.id}`}" data-step="2">Edit</a>` : ""}</div>
-      <div class="woop" style="margin-top:8px"><b>O</b><span>${esc(g.woop.ob) || `<span class="muted">The obstacle inside you</span>`}</span><b>P</b><span>${g.woop.if || g.woop.then ? `<i>If</i> ${esc(g.woop.if)}, <i>then</i> ${esc(g.woop.then)}` : `<span class="muted">If … then …</span>`}</span></div>
+    <section class="sec"><div class="row sp"><h2 class="k"><span class="amb">O</span> · Obstacles &nbsp; <span class="amb">P</span> · Plans</h2>${live ? `<a class="link" href="${g.quick ? `#/quick/${g.id}` : `#/edit/${g.id}`}" data-step="2">Edit</a>` : ""}</div>
+      <div class="stack" style="margin-top:8px">${plansOf(g).map((x, n, all) => `<div class="woop"${all.length > 1 ? ` style="${n ? "border-top:1px solid var(--line);padding-top:12px" : ""}"` : ""}>${all.length > 1 ? `<span></span><span class="k" style="font-size:11px">${n ? `Plan ${n + 1}` : "Main plan"}</span>` : ""}<b>O</b><span>${esc(x.ob) || `<span class="muted">The obstacle inside you</span>`}</span><b>P</b><span>${x.if || x.then ? `<i>If</i> ${esc(x.if)}, <i>then</i> ${esc(x.then)}` : `<span class="muted">If … then …</span>`}</span></div>`).join("")}</div>
     </section>
 
     <section class="sec"><div class="row sp"><h2 class="k">After-action reviews</h2><span class="small muted">${g.quick ? "after the night" : CADENCE[g.size] ? `every ${CADENCE[g.size] === 7 ? "week" : "month"}` : "at the end"}</span></div>
@@ -276,12 +280,12 @@ const krRow = (g, k, live) => isTick(k) ? `<div class="kr"><div class="t" style=
   ${live ? `<button class="step" data-act="kr" data-id="${g.id}" data-k="${k.id}" data-d="1" aria-label="More">+</button>` : ""}</div>`;
 
 /* ---------- new / edit flow ---------- */
-const blankDraft = () => ({ title: "", size: "week", due: iso(Date.now() + 6 * DAY), krs: [], woop: { w: "", ob: "", if: "", then: "" }, focus: !active().length, step: 0, edit: null });
+const blankDraft = () => ({ title: "", size: "week", due: iso(Date.now() + 6 * DAY), krs: [], woop: { w: "", ob: "", if: "", then: "", more: [] }, focus: !active().length, step: 0, edit: null });
 const FLOW = [
   ["W · Wish", "What do you want?", "One line, and how big it is, from today to this year."],
   ["O · Outcomes", "What will be true when you get it?", "List the outcomes, each one measurable: these are your key results. Give a number to reach, or leave it as yes for done or not done."],
-  ["O · Obstacle", "What in you could stop you?", "Not the world: the habit, feeling or excuse inside you that's most likely to get in the way."],
-  ["P · Plan", "When it shows up, what will you do?", "An if–then plan for the obstacle. It's what makes WOOP work."]
+  ["O · Obstacle", "What in you could stop you?", "Not the world: the habit, feeling or excuse inside you that's most likely to get in the way. Start with the main one; add others only if you know they'll show up."],
+  ["P · Plan", "When it shows up, what will you do?", "An if–then plan for each obstacle. It's what makes WOOP work."]
 ];
 const krForm = (k, i) => `<div class="krf"><label class="sr" for="kt${i}">Outcome ${i + 1}</label><input class="in" id="kt${i}" data-kr="${i}" data-f="t" value="${esc(k.t)}" placeholder="${["e.g. Case studies published", "e.g. Site is live", "Another outcome"][i] || "Another outcome"}" autocomplete="off">
   <div class="nums" style="grid-template-columns:1.2fr 1fr 1fr 44px"><label class="small muted" style="display:flex;flex-direction:column;gap:4px">Target<input class="in" inputmode="decimal" data-kr="${i}" data-f="target" value="${k.target}" placeholder="yes"></label><label class="small muted" style="display:flex;flex-direction:column;gap:4px">Starts at<input class="in" inputmode="decimal" data-kr="${i}" data-f="start" value="${k.start}" placeholder="0"></label><label class="small muted" style="display:flex;flex-direction:column;gap:4px">Unit<input class="in" data-kr="${i}" data-f="unit" value="${esc(k.unit)}" placeholder="km, €…"></label><button class="iconb" data-act="krdel" data-v="${i}" aria-label="Remove" style="align-self:end">${I.x}</button></div></div>`;
@@ -293,14 +297,18 @@ function viewFlow() {
     <label class="f" for="d-due">Ends on</label><input class="in" type="date" id="d-due" data-d="due" value="${D.due}" min="${iso(Date.now())}">`;
   if (s === 1) body = `<div class="stack">${D.krs.map(krForm).join("")}
     ${D.krs.length < 5 ? `<button class="btn ghost block" data-act="kradd" style="border-style:dashed">+ Add an outcome</button>` : ""}</div>`;
-  if (s === 2) body = `<label class="sr" for="w3">Obstacle</label><input class="in" id="w3" data-w="ob" value="${esc(D.woop.ob)}" placeholder="e.g. I polish instead of shipping" style="margin-top:10px">
+  if (s === 2) body = `<label class="f" for="w3">${more(D.woop).length ? "Main obstacle" : "Obstacle"}</label><input class="in" id="w3" data-w="ob" value="${esc(D.woop.ob)}" placeholder="e.g. I polish instead of shipping">
+    ${more(D.woop).map((x, i) => `<div class="row" style="margin-top:4px"><label class="f" for="wm${i}" style="flex:1">Obstacle ${i + 2}</label><button class="iconb" data-act="wmdel" data-v="${i}" aria-label="Remove obstacle ${i + 2}" style="margin-top:8px">${I.x}</button></div><input class="in" id="wm${i}" data-wm="${i}" data-f="ob" value="${esc(x.ob)}" placeholder="Another obstacle">`).join("")}
+    ${more(D.woop).length < 2 ? `<button class="btn ghost block sm" data-act="wmadd" style="border-style:dashed;min-height:44px;margin-top:14px">+ Add another obstacle</button>` : ""}
     ${ls.length ? `<div class="card" style="margin-top:18px"><div class="k" style="font-size:11px">Your lessons from past goals</div>${ls.map(x => `<div class="small" style="margin-top:6px">“${esc(x.lesson)}”</div>`).join("")}</div>` : ""}`;
-  if (s === 3) body = `<div class="row" style="margin-top:10px"><span class="muted" style="width:40px">If</span><input class="in" id="w4" data-w="if" value="${esc(D.woop.if)}" placeholder="${esc(D.woop.ob ? D.woop.ob.toLowerCase().replace(/^i /, "I ") : "the obstacle shows up")}"></div>
-    <div class="row" style="margin-top:8px"><span class="muted" style="width:40px">then</span><input class="in" aria-label="then" data-w="then" value="${esc(D.woop.then)}" placeholder="I will …"></div>
+  if (s === 3) { const ph = o => esc(o ? o.charAt(0).toLowerCase() + o.slice(1).replace(/^i /, "I ") : "the obstacle shows up"); const pairs = [{ ob: D.woop.ob, if: D.woop.if, then: D.woop.then }, ...more(D.woop)];
+    body = pairs.map((x, i) => `${pairs.length > 1 || x.ob ? `<div class="k" style="font-size:11px;margin-top:${i ? 20 : 12}px">${pairs.length > 1 ? (i ? `Obstacle ${i + 1}` : "Main obstacle") + ": " : "Obstacle: "}<span style="text-transform:none;letter-spacing:0;color:var(--ink)">${esc(x.ob) || "—"}</span></div>` : ""}
+    <div class="row" style="margin-top:8px"><span class="muted" style="width:40px">If</span><input class="in" ${i ? `data-wm="${i - 1}" data-f="if"` : `id="w4" data-w="if"`} aria-label="If" value="${esc(x.if)}" placeholder="${ph(x.ob)}"></div>
+    <div class="row" style="margin-top:8px"><span class="muted" style="width:40px">then</span><input class="in" aria-label="then" ${i ? `data-wm="${i - 1}" data-f="then"` : `data-w="then"`} value="${esc(x.then)}" placeholder="I will …"></div>`).join("") + `
     <div class="card" style="margin-top:20px"><div class="k" style="font-size:11px">${esc(SIZES[D.size][0])} · ends ${fmt(endOf(D.due))}</div><div style="font-size:19px;font-weight:700;margin-top:6px">${esc(D.title)}</div>
       ${D.krs.filter(k => k.t).map(k => `<div class="small muted" style="margin-top:4px">· ${esc(k.t)}${String(k.target).trim() === "" ? "" : `: ${num(k.start)} → ${num(k.target)} ${esc(k.unit)}`}</div>`).join("")}
-      <div class="small muted" style="margin-top:10px">${CADENCE[D.size] ? `A two-minute review every ${CADENCE[D.size] === 7 ? "week" : "month"}, and a final one that saves a lesson.` : "A two-minute review at the end saves one lesson."}</div></div>
-    ${D.edit ? "" : `<label class="toggle"><input type="checkbox" data-act="dfocus" ${D.focus ? "checked" : ""}> Make it today's focus</label>`}`;
+      <div class="small muted" style="margin-top:10px">${pairs.length > 1 ? `${pairs.length} if–then plans. ` : ""}${CADENCE[D.size] ? `A two-minute review every ${CADENCE[D.size] === 7 ? "week" : "month"}, and a final one that saves a lesson.` : "A two-minute review at the end saves one lesson."}</div></div>
+    ${D.edit ? "" : `<label class="toggle"><input type="checkbox" data-act="dfocus" ${D.focus ? "checked" : ""}> Make it today's focus</label>`}`; }
   const last = s === FLOW.length - 1;
   return `<div class="row sp"><button class="iconb" data-act="${s ? "fback" : "fclose"}" aria-label="${s ? "Back" : "Close"}" style="margin-left:-10px">${s ? I.back : I.x}</button><span class="small muted" style="font-weight:600">${D.edit ? "Edit · " : ""}Step ${s + 1} of ${FLOW.length}</span>${s ? `<button class="iconb" data-act="fclose" aria-label="Close" style="margin-right:-10px">${I.x}</button>` : `<span style="width:44px"></span>`}</div>
     <div class="bars" style="grid-template-columns:repeat(${FLOW.length},1fr)">${FLOW.map((_, i) => `<i class="${i <= s ? "on" : ""}"></i>`).join("")}</div>
@@ -339,7 +347,7 @@ function reviewSteps(g, final) {
 }
 function viewReview(id, final) {
   const g = G(id); if (!g || g.status !== "active") return viewGoal(id);
-  if (!R || R.id !== id || R.final !== final) R = { id, final, step: 0, a: { planned: "", happened: "", why: "", change: "", lesson: "", score: Math.round(prog(g) * 10) / 10, newPlan: false } };
+  if (!R || R.id !== id || R.final !== final) R = { id, final, step: 0, a: { planned: "", happened: "", why: "", change: "", lesson: "", score: Math.round(prog(g) * 10) / 10, planMode: "" } };
   const steps = reviewSteps(g, final);
   const s = R.step, q = steps[s], last = s === steps.length - 1;
   const ph0 = g.krs.map(k => isTick(k) ? `${k.t}: ${k.cur >= 1 ? "yes" : "no"}` : `${k.t}: ${k.cur} of ${k.target}`).join("; ");
@@ -349,7 +357,9 @@ function viewReview(id, final) {
   if (q[0] === "score") body = `<div class="chips" style="margin-top:10px">${[0, .3, .5, .7, .8, 1].map(v => `<button class="chip ${R.a.score === v ? "on" : ""}" aria-pressed="${R.a.score === v}" data-act="score" data-v="${v}" style="min-width:56px;min-height:48px;font-size:16px">${v.toFixed(1)}</button>`).join("")}</div><p class="small muted">Your key results say ${pc(g)}%.</p>`;
   else if (g.quick && q[0] === "happened" && !R.a.happened && ph0) { R.a.happened = ph0; body = null; }
   if (body === null || body === undefined) body = `<label class="sr" for="ra">${q[1]}</label><textarea class="in" id="ra" data-r="${q[0]}" placeholder="${esc(ph[q[0]])}" style="margin-top:10px">${esc(R.a[q[0]])}</textarea>
-    ${q[0] === "change" && !final ? `<label class="toggle"><input type="checkbox" data-act="newplan" ${R.a.newPlan ? "checked" : ""}> Make this my new if–then plan</label>` : ""}`;
+    ${q[0] === "change" && !final && !g.quick ? (() => { const ps = plansOf(g); return `<div class="small muted" style="margin:16px 0 8px">Use it as an if–then plan?</div><div class="stack" style="gap:8px">
+      ${ps.length < 3 ? `<button class="chip ${R.a.planMode === "add" ? "on" : ""}" aria-pressed="${R.a.planMode === "add"}" data-act="pmode" data-v="add" style="text-align:left;min-height:44px">+ Add as a new plan</button>` : ""}
+      ${ps.map((x, i) => `<button class="chip ${R.a.planMode === String(i) ? "on" : ""}" aria-pressed="${R.a.planMode === String(i)}" data-act="pmode" data-v="${i}" style="text-align:left;min-height:44px;font-weight:500;padding:8px 14px;border-radius:14px">Replace ${i ? `plan ${i + 1}` : "the main plan"}${planTxt(x) ? `: <span style="opacity:.75">${planTxt(x)}</span>` : ""}</button>`).join("")}</div>`; })() : ""}`;
   const prev = steps.slice(0, s).filter(x => R.a[x[0]] !== "" && x[0] !== "score").map(x => `<div><b>${x[1]}</b> ${esc(R.a[x[0]])}</div>`).join("");
   return `<div class="row sp"><button class="iconb" data-act="${s ? "rback" : "rclose"}" aria-label="${s ? "Back" : "Close"}" style="margin-left:-10px">${s ? I.back : I.x}</button><span class="small muted" style="font-weight:600">${g.quick ? "Tonight's review" : final ? "Final review" : "Review"} · ${s + 1}/${steps.length}</span>${s ? `<button class="iconb" data-act="rclose" aria-label="Close" style="margin-right:-10px">${I.x}</button>` : `<span style="width:44px"></span>`}</div>
     <div class="bars" style="grid-template-columns:repeat(${steps.length},1fr)">${steps.map((_, i) => `<i class="${i <= s ? "on" : ""}"></i>`).join("")}</div>
@@ -374,10 +384,10 @@ function viewGuide() {
       <p>The first four are WOOP, a method built by psychologist Gabriele Oettingen. Picturing the outcome and then the obstacle, together, works better than positive thinking alone: it gives you energy and a plan for the moment things get hard.</p>`)}
     ${sec("wish", "1 · Wish", li(["Make it <b>challenging but possible</b>. WOOP works best on wishes you believe you can reach; if you don't, it will rightly tell you to let go.", "One line, in your own words. Name the result, not the effort: “Launch my portfolio site”, not “Work on the site”.", "Pick the <b>size</b> honestly. It sets the deadline and how often you review."]))}
     ${sec("outcomes", "2 · Outcomes", li(["Ask: <i>when I get this, what will be true?</i> Write two or three answers. Each is an outcome and a key result at once.", "Make each one <b>measurable</b>: a number from where you are to where you'll be (“Case studies published: 0 → 4”), or a <b>yes/no</b> (“Site is live”).", "Outcomes, not tasks. “Send 20 pitches” is an action (log it below); “3 new clients” is an outcome.", "Aim a little beyond comfortable. In OKR, hitting 70% of a stretch goal is a strong result; hitting 100% every time means you aimed low."]) + ex("<b>Wish</b> Launch my portfolio site<br><b>Outcomes</b> Site is live (yes) · Case studies published 0 → 4 · Enquiries from the site 0 → 3"))}
-    ${sec("obstacle", "3 · Obstacle and 4 · Plan", li(["The obstacle is <b>inside you</b>: a habit, feeling, belief or excuse, not the weather or your boss. Ask: <i>what in me is most likely to stop me?</i> Choose the main one.", "Then plan for it, in one sentence: <b>If</b> [the moment it shows up], <b>then</b> I will [one specific action].", "If–then plans (implementation intentions) are among the best-tested tools in psychology: a 2006 review of 94 studies by Gollwitzer and Sheeran found a medium-to-large effect on reaching goals. They work because the decision is made in advance; the moment itself becomes the cue.", "Make the “if” something you'll notice (a time, a place, a feeling) and the “then” something small you can do right away."]) + ex("<b>Obstacle</b> I polish instead of shipping<br><b>Plan</b> <i>If</i> I catch myself tweaking a finished page, <i>then</i> I publish it and note the tweak for later."))}
+    ${sec("obstacle", "3 · Obstacle and 4 · Plan", li(["The obstacle is <b>inside you</b>: a habit, feeling, belief or excuse, not the weather or your boss. Ask: <i>what in me is most likely to stop me?</i> Choose the main one.", "Then plan for it, in one sentence: <b>If</b> [the moment it shows up], <b>then</b> I will [one specific action].", "If–then plans (implementation intentions) are among the best-tested tools in psychology: a 2006 review of 94 studies by Gollwitzer and Sheeran found a medium-to-large effect on reaching goals. They work because the decision is made in advance; the moment itself becomes the cue.", "Make the “if” something you'll notice (a time, a place, a feeling) and the “then” something small you can do right away.", "Start with <b>one main obstacle</b>. Add a second or third (up to three) only once you've seen it actually show up: one well-rehearsed plan beats several vague ones. Each obstacle gets its own if–then; Today shows the main one, and you can tap through the rest."]) + ex("<b>Obstacle</b> I polish instead of shipping<br><b>Plan</b> <i>If</i> I catch myself tweaking a finished page, <i>then</i> I publish it and note the tweak for later."))}
     ${sec("actions", "High-leverage actions", li(["Your outcomes are <b>lag measures</b>: they tell you whether you got there, but only after the fact. Actions are <b>lead measures</b>: in your control, done now, and they move the outcomes. (The idea comes from <i>The 4 Disciplines of Execution</i>.)", "To find one, ask: <i>what single action, done now, would move this most, or make the rest easier?</i>", "Open the goal, tap <b>Log an action</b>, and choose when: <b>Now</b> (this moment), <b>Today</b>, <b>This week</b>, or a <b>Period</b> you set. Already did it? Log it as done.", "Keep it to <b>one to three open actions</b> per goal. More than that and they turn into a to-do list.", "Check them off as you go. A missed action isn't a failure; it's data for your next review.", "Repeat what works: past actions appear as one-tap suggestions."]))}
     ${sec("rhythm", "Your rhythm", li(["<b>Morning, one minute:</b> open Today. Look at your focus and its if–then. Add today's high-leverage action if there isn't one.", "<b>During the day:</b> tick actions and log progress on outcomes as it happens. A tap is enough.", "<b>Evening:</b> for a night that matters, make a <b>quick plan</b>: wish, outcomes, obstacle and if–then on one screen. Review it the next morning.", "<b>Once a week, two minutes:</b> review each goal Arc flags, update its if–then, and log this week's actions.", "<b>One focus at a time.</b> Keep a few goals moving, but give one the front page each day. Use <b>Switch</b> when that changes."]))}
-    ${sec("review", "Reviews", `<p>The after-action review was developed by the US Army to learn from every exercise, and it suits a single evening as well as a quarter.</p>` + li(["<b>What did you plan?</b> Arc fills this in from your outcomes and actions.", "<b>What actually happened?</b> Facts, not judgments.", "<b>Why the difference?</b> Look for causes you control. What went well counts too: find out why so you can repeat it.", "<b>What will you keep, and what will you change?</b> One change, written as your next if–then. Tick the box and it becomes your new plan.", "At the end, give an <b>honest score</b> from 0 to 1 and write <b>one lesson</b> you'd tell yourself before the next goal. Make it an instruction: “Block the hour before lunch”, not “I was distracted”.", "Finished goals keep their score and lesson. <b>Try it again, better</b> restarts a goal with what you learned."]))}
+    ${sec("review", "Reviews", `<p>The after-action review was developed by the US Army to learn from every exercise, and it suits a single evening as well as a quarter.</p>` + li(["<b>What did you plan?</b> Arc fills this in from your outcomes and actions.", "<b>What actually happened?</b> Facts, not judgments.", "<b>Why the difference?</b> Look for causes you control. What went well counts too: find out why so you can repeat it.", "<b>What will you keep, and what will you change?</b> One change, written as your next if–then. Add it as a new if–then plan, or let it replace the plan it fixes.", "At the end, give an <b>honest score</b> from 0 to 1 and write <b>one lesson</b> you'd tell yourself before the next goal. Make it an instruction: “Block the hour before lunch”, not “I was distracted”.", "Finished goals keep their score and lesson. <b>Try it again, better</b> restarts a goal with what you learned."]))}
     ${sec("sizes", "Small and big", li(["<b>Tonight or one moment:</b> quick plan. Review the next morning.", "<b>A day or a week:</b> one or two outcomes, a review at the end.", "<b>A month or a quarter:</b> two or three outcomes, a review every week.", "<b>A year:</b> a review every month. Break it into quarter goals for the next three months, so the big one keeps moving."]))}
     ${sec("traps", "Traps to avoid", li(["<b>Too many goals.</b> Three to five ongoing is plenty, with one focus.", "<b>Tasks posing as outcomes.</b> If you can do it today with certainty, it's an action.", "<b>A vague plan.</b> “Try harder” isn't an if–then. Name the moment and the action.", "<b>Skipping reviews.</b> They take two minutes and are where the learning happens.", "<b>Only tracking outcomes.</b> If the numbers aren't moving, look at your actions: are they really the high-leverage ones?"]))}
     </div>
@@ -394,7 +404,7 @@ function render() {
     else if (!S.draft || !S.draft.quick || S.draft.edit) S.draft = { ...blankDraft(), quick: true, size: "day", due: iso(Date.now()), krs: [{ t: "", start: 0, target: "", unit: "" }] };
     html = viewQuick(); flow = true;
   } else if (p[0] === "new" || p[0] === "edit") {
-    if (p[0] === "edit") { const g = G(p[1]); if (!S.draft || S.draft.edit !== p[1]) { if (!g) { location.replace("#/"); return; } S.draft = { title: g.title, size: g.size, due: g.due, krs: g.krs.map(k => ({ ...k, target: isTick(k) ? "" : k.target })), woop: { ...g.woop }, step: Math.min(editStep, FLOW.length - 1), edit: g.id }; } }
+    if (p[0] === "edit") { const g = G(p[1]); if (!S.draft || S.draft.edit !== p[1]) { if (!g) { location.replace("#/"); return; } S.draft = { title: g.title, size: g.size, due: g.due, krs: g.krs.map(k => ({ ...k, target: isTick(k) ? "" : k.target })), woop: { ...g.woop, more: more(g.woop).map(x => ({ ...x })) }, step: Math.min(editStep, FLOW.length - 1), edit: g.id }; } }
     else if (!S.draft || S.draft.edit || S.draft.quick) S.draft = blankDraft();
     html = viewFlow(); flow = true;
   } else if (p[0] === "r") { html = viewReview(p[1], p[2] === "final"); flow = !!(G(p[1]) && G(p[1]).status === "active"); }
@@ -472,15 +482,15 @@ function finishFlow() {
   const D = S.draft;
   const krs = D.krs.filter(k => k.t.trim()).map(k => { const yn = String(k.target).trim() === ""; return { id: k.id || uid(), t: k.t.trim(), start: yn ? 0 : num(k.start), target: yn ? 1 : num(k.target), unit: yn ? "" : (k.unit || "").trim(), cur: k.cur !== undefined ? num(k.cur) : yn ? 0 : num(k.start) }; });
   D.woop.w = D.title.trim();
-  if (D.edit) { const g = G(D.edit); Object.assign(g, { title: D.title.trim(), size: D.size, due: D.due, krs, woop: { ...D.woop } }); S.draft = null; save(); location.replace(`#/g/${g.id}`); toast("Saved"); return; }
-  const g = { id: uid(), title: D.title.trim(), size: D.size, due: D.due, krs, actions: [], woop: { ...D.woop }, aars: [], status: "active", created: Date.now(), ticked: false, quick: !!D.quick };
+  if (D.edit) { const g = G(D.edit); Object.assign(g, { title: D.title.trim(), size: D.size, due: D.due, krs, woop: { ...D.woop, more: more(D.woop).filter(x => x.ob || x.if || x.then) } }); S.draft = null; save(); location.replace(`#/g/${g.id}`); toast("Saved"); return; }
+  const g = { id: uid(), title: D.title.trim(), size: D.size, due: D.due, krs, actions: [], woop: { ...D.woop, more: more(D.woop).filter(x => x.ob || x.if || x.then) }, aars: [], status: "active", created: Date.now(), ticked: false, quick: !!D.quick };
   S.goals.push(g); if (D.focus) S.focus = g.id; S.draft = null; save();
   location.replace(D.focus ? "#/" : `#/g/${g.id}`); toast(D.quick ? "Tonight's plan is set" : "Goal started");
 }
 document.addEventListener("click", async e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   const a = el.dataset.act, id = el.dataset.id, g = id ? G(id) : null;
-  if (el.tagName === "INPUT") { if (a === "dfocus") S.draft.focus = el.checked; if (a === "newplan") R.a.newPlan = el.checked; if (a === "adone") { A.done = el.checked; drawAct(); return; } save(); return; }
+  if (el.tagName === "INPUT") { if (a === "dfocus") S.draft.focus = el.checked; if (a === "adone") { A.done = el.checked; drawAct(); return; } save(); return; }
   if (a === "close") close();
   else if (a === "settings") settingsSheet();
   else if (a === "back") { e.preventDefault(); if (history.length > 1 && lastFrom) history.back(); else location.hash = "#/goals"; }
@@ -493,7 +503,7 @@ document.addEventListener("click", async e => {
   else if (a === "pickfocus") focusSheet();
   else if (a === "del") { if (confirm(`Delete “${g.title}” and its reviews?`)) { S.goals = S.goals.filter(x => x !== g); save(); location.replace("#/goals"); toast("Deleted"); } }
   else if (a === "reopen") { g.status = "active"; if (daysLeft(g) < 0) g.due = iso(Date.now() + Math.max(SIZES[g.size][2], 1) * DAY); save(); render(); toast("Reopened"); }
-  else if (a === "again") { S.draft = { ...blankDraft(), title: g.title, size: g.size, due: iso(Date.now() + SIZES[g.size][2] * DAY), krs: g.krs.map(k => ({ t: k.t, start: isTick(k) ? "" : k.start, target: isTick(k) ? "" : k.target, unit: k.unit })), woop: { w: g.woop.w, ob: g.woop.ob, if: "", then: "" }, focus: true }; save(); location.hash = "#/new"; if (g.lesson) setTimeout(() => toast("Last time: " + g.lesson.slice(0, 60)), 400); }
+  else if (a === "again") { S.draft = { ...blankDraft(), title: g.title, size: g.size, due: iso(Date.now() + SIZES[g.size][2] * DAY), krs: g.krs.map(k => ({ t: k.t, start: isTick(k) ? "" : k.start, target: isTick(k) ? "" : k.target, unit: k.unit })), woop: { w: g.woop.w, ob: g.woop.ob, if: "", then: "", more: more(g.woop).map(x => ({ ob: x.ob, if: "", then: "" })) }, focus: true }; save(); location.hash = "#/new"; if (g.lesson) setTimeout(() => toast("Last time: " + g.lesson.slice(0, 60)), 400); }
   /* flow */
   else if (a === "dsize") { const D = S.draft; D.size = el.dataset.v; D.due = iso(Date.now() + SIZES[D.size][2] * DAY); save(); render(); }
   else if (a === "kradd") { S.draft.krs.push({ t: "", start: "", target: "", unit: "" }); save(); render(); const ins = document.querySelectorAll("[data-f=t]"); ins[ins.length - 1].focus(); }
@@ -508,6 +518,10 @@ document.addEventListener("click", async e => {
     D.focus = true; return finishFlow();
   }
   else if (a === "actadd") actSheet(g);
+  else if (a === "wmadd") { more(S.draft.woop).push({ ob: "", if: "", then: "" }); save(); render(); const ins = document.querySelectorAll("[data-wm][data-f=ob]"); ins[ins.length - 1].focus(); }
+  else if (a === "wmdel") { more(S.draft.woop).splice(+el.dataset.v, 1); save(); render(); }
+  else if (a === "cycleplan") { S.planIx = (S.planIx || 0) + 1; save(); render(); }
+  else if (a === "pmode") { R.a.planMode = R.a.planMode === el.dataset.v ? "" : el.dataset.v; render(); }
   else if (a === "goto") { const t = document.getElementById(el.dataset.v); if (t) t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
   else if (a === "ascope") { A.scope = el.dataset.v; drawAct(); }
   else if (a === "asug") { A.t = el.dataset.v; drawAct(); }
@@ -538,7 +552,8 @@ document.addEventListener("click", async e => {
     if (R.step < n - 1) { R.step++; render(); return; }
     const entry = { at: Date.now(), final: R.final, planned: R.a.planned.trim(), happened: R.a.happened.trim(), why: R.a.why.trim(), change: R.a.change.trim() };
     gg.aars.push(entry);
-    if (!R.final && R.a.newPlan && entry.change) { const m = entry.change.match(/^\s*if\s+(.+?),\s*then\s+(.+)$/i); if (m) { gg.woop.if = m[1]; gg.woop.then = m[2].replace(/^i will\s+/i, ""); } else { gg.woop.then = entry.change; } }
+    if (!R.final && R.a.planMode && entry.change) { const m = entry.change.match(/^\s*if\s+(.+?),\s*then\s+(.+)$/i), np = m ? { if: m[1], then: m[2].replace(/^i will\s+/i, "") } : { if: "", then: entry.change };
+      if (R.a.planMode === "add") more(gg.woop).push({ ob: entry.why.slice(0, 120), ...np }); else if (R.a.planMode === "0") Object.assign(gg.woop, np); else Object.assign(more(gg.woop)[+R.a.planMode - 1], np); }
     if (gg.quick) { entry.planned = gg.krs.map(k => isTick(k) ? k.t : `${k.t}: ${k.target}`).join("; ") || gg.title; R.a.score = Math.round(prog(gg) * 10) / 10; R.a.lesson = entry.change; }
     if (R.final) { gg.status = "done"; gg.closedAt = Date.now(); gg.score = R.a.score; gg.lesson = R.a.lesson.trim() || entry.change; if (S.focus === gg.id) S.focus = null; }
     const fin = R.final; R = null; save(); location.replace(`#/g/${gg.id}`); toast(fin ? "Goal closed. Its lesson is saved" : "Review saved");
@@ -559,6 +574,7 @@ document.addEventListener("input", e => {
   if (t.dataset.d && D) { D[t.dataset.d] = t.value; save(); }
   else if (t.dataset.kr !== undefined && D) { D.krs[+t.dataset.kr][t.dataset.f] = t.value; save(); }
   else if (t.dataset.a && A && $("#asheet")) A[t.dataset.a] = t.value;
+  else if (t.dataset.wm !== undefined && D) { more(D.woop)[+t.dataset.wm][t.dataset.f] = t.value; save(); }
   else if (t.dataset.w && D) { D.woop[t.dataset.w] = t.value; save(); }
   else if (t.dataset.r && R) R.a[t.dataset.r] = t.value;
 });
