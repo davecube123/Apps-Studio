@@ -128,7 +128,7 @@
 <input type="file" id="file" accept="application/json,.json" hidden>
 <script>
 "use strict";
-const VER = 5, KEY = "arc", DAY = 864e5;
+const VER = 6, KEY = "arc", DAY = 864e5;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -173,6 +173,13 @@ S.goals.forEach(g => { if (g.levers && g.levers.length) { g.levers.forEach(l => 
 const more = w => w.more || (w.more = []);
 const plansOf = g => [{ ob: g.woop.ob, if: g.woop.if, then: g.woop.then }, ...more(g.woop)].filter((x, i) => i === 0 || x.ob || x.if || x.then);
 const planTxt = x => x.if && x.then ? `If ${esc(x.if)}, then ${esc(x.then)}` : x.then ? esc(x.then) : "";
+const CAP = { krs: 3, obstacles: 3, actions: 3, perSize: 3 };
+const HORIZON = [["year", "This year"], ["quarter", "This quarter"], ["month", "This month"], ["week", "This week"], ["day", "Today"], ["quick", "Tonight"]];
+const RANK = { day: 0, week: 1, month: 2, quarter: 3, year: 4 };
+const sizeCount = (size, except) => active().filter(g => !g.quick && g.size === size && g.id !== except).length;
+const quickActive = except => active().find(g => g.quick && g.id !== except);
+const TASKY = /^(send|write|call|email|draft|make|do|finish|work|read|go|buy|clean|fix|post|run|start|try|practice|practise|study|meet|visit|book|plan|prepare|review|update|create|build|learn)\b/i;
+const kids = g => active().filter(x => x.parent === g.id);
 const szl = g => g.quick ? "Tonight" : SIZES[g.size][0];
 const lessons = (except) => done().filter(g => g.lesson && g.id !== except);
 const STOP = new Set("that this with from your have will what when then into more less than them they their there about after before just make made over each only also very much some week month year today tonight".split(" "));
@@ -212,6 +219,7 @@ function viewToday() {
       ${fp.length > 1 ? `<div style="text-align:center"><button class="link" data-act="cycleplan" aria-label="Show the next if–then plan" style="color:var(--mut)">Plan ${pi + 1} of ${fp.length} ›</button></div>` : ""}
     <div class="row" style="justify-content:center;margin-top:18px;gap:10px">
       <button class="btn pri" data-act="log" data-id="${f.id}">${f.krs.length ? "Log progress" : f.ticked ? "Undo done" : "Mark done"}</button>
+      <button class="btn ghost sm" data-act="rehearse" data-id="${f.id}" style="min-height:48px">Rehearse</button>
       ${others.length ? `<button class="btn ghost sm" data-act="pickfocus" style="min-height:48px">Switch</button>` : ""}
     </div>
     ${(() => { const rows = [f, ...others].flatMap(g => acts(g).filter(x => actNow(x) && (actOpen(x) || x.done)).map(x => [g, x])).sort((a, b) => (a[0] !== f) - (b[0] !== f) || a[1].done - b[1].done || ORD[a[1].scope] - ORD[b[1].scope]);
@@ -226,19 +234,26 @@ function lessonBlock(ls) {
 }
 
 function viewGoals() {
-  const on = S.goalsTab !== "done", sf = S.sizeF;
-  let list = on ? active().sort((a, b) => endOf(a.due) - endOf(b.due)) : done();
-  if (sf !== "all") list = list.filter(g => g.size === sf);
+  const on = S.goalsTab !== "done", sf = S.sizeF, f = focusGoal();
+  const row = g => `<a class="grow" href="#/g/${g.id}" style="padding:12px 0"><div class="row sp" style="align-items:flex-start;gap:12px"><div style="flex:1;min-width:0"><div class="t" style="font-size:17px;margin:0">${esc(g.title)}</div>
+      <div class="small muted" style="margin-top:2px">${g.id === (f || {}).id ? `<span class="amb">Focus</span> · ` : ""}${reviewDue(g) ? `<span class="dot"></span> review due · ` : ""}${leftTxt(g)}${g.parent && G(g.parent) && G(g.parent).status === "active" ? ` · for ${esc(G(g.parent).title)}` : ""}</div></div>
+      <b class="small" style="width:44px;text-align:right">${pc(g)}%</b></div><div class="bar" style="margin-top:10px"><i style="width:${pc(g)}%"></i></div></a>`;
+  let body;
+  if (on) {
+    const groups = HORIZON.map(([k, label]) => [k, label, active().filter(g => k === "quick" ? g.quick : !g.quick && g.size === k).sort((a, b) => endOf(a.due) - endOf(b.due))]);
+    body = active().length ? groups.filter(([k, , l]) => l.length || ["quarter", "month", "week"].includes(k)).map(([k, label, l]) => `<section style="margin-top:22px"><div class="row sp"><h2 class="k">${label}</h2><span class="small muted">${k === "quick" ? "" : `${l.length} of ${CAP.perSize}`}</span></div>
+      ${l.length ? `<div>${l.map(row).join("")}</div>` : `<a class="small muted" href="#/new" data-size="${k}" style="display:block;padding:12px 0;border-bottom:1px solid var(--line)">+ A ${SIZES[k][0].toLowerCase()} goal</a>`}</section>`).join("")
+      : `<div class="empty">Nothing ongoing yet.<div style="margin-top:16px"><a class="btn pri sm" href="#/new">New goal</a></div></div>`;
+  } else {
+    const list = done().filter(g => sf === "all" || (sf === "quick" ? g.quick : !g.quick && g.size === sf));
+    body = `<div class="chips" style="margin-top:14px">${["all", ...HORIZON.map(h => h[0])].map(k => `<button class="chip ${sf === k ? "on" : ""}" aria-pressed="${sf === k}" data-act="size" data-v="${k}">${k === "all" ? "All" : k === "quick" ? "Tonight" : SIZES[k][0]}</button>`).join("")}</div>
+    <div style="margin-top:6px">${list.length ? list.map(g => `<a class="grow" href="#/g/${g.id}"><div class="row sp"><span class="k" style="font-size:11px">${szl(g)} · <span style="color:var(--grn)">${g.score.toFixed(1)}</span></span><span class="small muted">${fmt(g.closedAt)}</span></div>
+      <div class="t">${esc(g.title)}</div>${g.lesson ? `<p class="small" style="margin:8px 0 0;color:#cfccc4"><b>Next time:</b> ${esc(g.lesson)}</p>` : ""}</a>`).join("") : `<div class="empty">Finished goals and their lessons will gather here.</div>`}</div>`;
+  }
   return `<div class="row sp"><h1>Goals</h1><span class="row" style="gap:0"><a class="iconb" href="#/guide" aria-label="Guide">${I.book}</a><button class="iconb" data-act="settings" aria-label="Settings">${I.gear}</button></span></div>
     <p class="small muted" style="margin:4px 0 0">${active().length} ongoing · ${done().length} completed</p>
-    <div class="seg" role="tablist"><button role="tab" aria-selected="${on}" class="${on ? "on" : ""}" data-act="seg" data-v="on">Ongoing</button><button role="tab" aria-selected="${!on}" class="${on ? "" : "on"}" data-act="seg" data-v="done">Completed</button></div>
-    <div class="chips" style="margin-top:14px">${["all", ...Object.keys(SIZES)].map(s => `<button class="chip ${sf === s ? "on" : ""}" aria-pressed="${sf === s}" data-act="size" data-v="${s}">${s === "all" ? "All" : SIZES[s][0]}</button>`).join("")}</div>
-    <div style="margin-top:6px">${list.length ? list.map(g => on ? `
-      <a class="grow" href="#/g/${g.id}"><div class="row sp"><span class="k" style="font-size:11px">${szl(g)}${g.id === (focusGoal() || {}).id ? ` · <span class="amb">Focus</span>` : ""}</span><span class="small muted">${reviewDue(g) ? `<span class="dot"></span> ` : ""}${leftTxt(g)}</span></div>
-        <div class="t">${esc(g.title)}</div><div class="row" style="margin-top:10px"><span class="bar" style="flex:1"><i style="width:${pc(g)}%"></i></span><span class="small" style="font-weight:700;width:40px;text-align:right">${pc(g)}%</span></div></a>` : `
-      <a class="grow" href="#/g/${g.id}"><div class="row sp"><span class="k" style="font-size:11px">${szl(g)} · <span style="color:var(--grn)">${g.score.toFixed(1)}</span></span><span class="small muted">${fmt(g.closedAt)}</span></div>
-        <div class="t">${esc(g.title)}</div>${g.lesson ? `<p class="small" style="margin:8px 0 0;color:#cfccc4"><b>Next time:</b> ${esc(g.lesson)}</p>` : ""}</a>`).join("")
-      : `<div class="empty">${on ? `Nothing ongoing${sf !== "all" ? " at this size" : ""}.<div style="margin-top:16px"><a class="btn pri sm" href="#/new">New goal</a></div>` : "Finished goals and their lessons will gather here."}</div>`}</div>`;
+    <div class="seg" role="tablist"><button role="tab" aria-selected="${on}" class="${on ? "on" : ""}" data-act="seg" data-v="on">All wishes</button><button role="tab" aria-selected="${!on}" class="${on ? "" : "on"}" data-act="seg" data-v="done">Completed</button></div>
+    ${body}`;
 }
 
 function viewGoal(id) {
@@ -247,6 +262,8 @@ function viewGoal(id) {
   return `<a class="link" href="#/goals" data-act="back" style="color:var(--mut)">${I.back} Goals</a>
     <div class="k" style="margin-top:6px"><span class="amb">${szl(g)}</span> · ${live ? leftTxt(g) : `closed ${fmt(g.closedAt)}`}${isF ? " · Focus" : ""}</div>
     <h1 style="margin-top:6px"><span class="sr">Wish: </span>${esc(g.title)}</h1>
+    ${g.parent && G(g.parent) ? `<a class="small" href="#/g/${g.parent}" style="display:inline-block;margin-top:6px;color:var(--mut)">Part of <b style="color:var(--ink)">${esc(G(g.parent).title)}</b> ›</a>` : ""}
+    ${kids(g).length ? `<div class="small muted" style="margin-top:6px">Moved by: ${kids(g).map(k => `<a href="#/g/${k.id}" style="color:var(--ink)">${esc(k.title)}</a> <span>${pc(k)}%</span>`).join(" · ")}</div>` : ""}
     <div class="row" style="margin-top:14px"><span class="bar a" style="flex:1;height:6px"><i style="width:${pc(g)}%"></i></span><b style="width:48px;text-align:right">${pc(g)}%</b></div>
     ${!live ? `<div class="card" style="margin-top:18px"><div class="k">Final score <span style="color:var(--grn)">${g.score.toFixed(1)}</span></div>${g.lesson ? `<p style="margin:8px 0 0">“${esc(g.lesson)}”</p>` : ""}</div>` : ""}
 
@@ -286,26 +303,29 @@ const krRow = (g, k, live) => isTick(k) ? `<div class="kr"><div class="t" style=
   ${live ? `<button class="step" data-act="kr" data-id="${g.id}" data-k="${k.id}" data-d="1" aria-label="More">+</button>` : ""}</div>`;
 
 /* ---------- new / edit flow ---------- */
-const blankDraft = () => ({ title: "", size: "week", due: iso(Date.now() + 6 * DAY), krs: [], woop: { w: "", ob: "", if: "", then: "", more: [] }, focus: !active().length, step: 0, edit: null });
+const blankDraft = () => ({ parent: "", title: "", size: "week", due: iso(Date.now() + 6 * DAY), krs: [], woop: { w: "", ob: "", if: "", then: "", more: [] }, focus: !active().length, step: 0, edit: null });
 const FLOW = [
   ["W · Wish", "What do you want?", "One line, and how big it is, from today to this year."],
-  ["O · Outcomes", "What will be true when you get it?", "List the outcomes, each one measurable: these are your key results. Give a number to reach, or leave it as yes for done or not done."],
+  ["O · Outcomes", "What will be true when you get it?", "Up to three outcomes, each measurable: these are your key results. A number to reach, or leave it as yes for done or not done."],
   ["O · Obstacle", "What in you could stop you?", "Not the world: the habit, feeling or excuse inside you that's most likely to get in the way. Start with the main one; add others only if you know they'll show up."],
   ["P · Plan", "When it shows up, what will you do?", "An if–then plan for each obstacle. It's what makes WOOP work."]
 ];
-const krForm = (k, i) => `<div class="krf"><label class="sr" for="kt${i}">Outcome ${i + 1}</label><input class="in" id="kt${i}" data-kr="${i}" data-f="t" value="${esc(k.t)}" placeholder="${["e.g. Case studies published", "e.g. Site is live", "Another outcome"][i] || "Another outcome"}" autocomplete="off">
+const krForm = (k, i) => `<div class="krf"><div class="small nudge" style="color:var(--amb)" ${TASKY.test(k.t.trim()) ? "" : "hidden"}>This reads like an action. Outcomes are results: what will be true? (Log actions on the goal later.)</div><label class="sr" for="kt${i}">Outcome ${i + 1}</label><input class="in" id="kt${i}" data-kr="${i}" data-f="t" value="${esc(k.t)}" placeholder="${["e.g. Case studies published", "e.g. Site is live", "Another outcome"][i] || "Another outcome"}" autocomplete="off">
   <div class="nums" style="grid-template-columns:1.2fr 1fr 1fr 44px"><label class="small muted" style="display:flex;flex-direction:column;gap:4px">Target<input class="in" inputmode="decimal" data-kr="${i}" data-f="target" value="${k.target}" placeholder="yes"></label><label class="small muted" style="display:flex;flex-direction:column;gap:4px">Starts at<input class="in" inputmode="decimal" data-kr="${i}" data-f="start" value="${k.start}" placeholder="0"></label><label class="small muted" style="display:flex;flex-direction:column;gap:4px">Unit<input class="in" data-kr="${i}" data-f="unit" value="${esc(k.unit)}" placeholder="km, €…"></label><button class="iconb" data-act="krdel" data-v="${i}" aria-label="Remove" style="align-self:end">${I.x}</button></div></div>`;
 function viewFlow() {
   const D = S.draft, s = D.step, f = FLOW[s], ls = relLessons(D.title + " " + D.krs.map(k => k.t).join(" "), D.size, D.edit).slice(0, 3);
   let body = "";
   if (s === 0) body = `<label class="f" for="d-title">Wish</label><input class="in" id="d-title" data-d="title" value="${esc(D.title)}" placeholder="e.g. Launch my portfolio site" autocomplete="off" enterkeyhint="next">
     <label class="f">Size</label><div class="chips">${Object.entries(SIZES).map(([k, v]) => `<button class="chip ${D.size === k ? "on" : ""}" aria-pressed="${D.size === k}" data-act="dsize" data-v="${k}">${v[0]}</button>`).join("")}</div>
-    <label class="f" for="d-due">Ends on</label><input class="in" type="date" id="d-due" data-d="due" value="${D.due}" min="${iso(Date.now())}">`;
+    <label class="f" for="d-due">Ends on</label><input class="in" type="date" id="d-due" data-d="due" value="${D.due}" min="${iso(Date.now())}">
+    ${sizeCount(D.size, D.edit) >= CAP.perSize ? `<p class="small" style="color:var(--amb);margin:10px 0 0">You already have ${CAP.perSize} ${SIZES[D.size][0].toLowerCase()} goals. Finish or close one first, or pick another size: focus beats volume.</p>` : ""}
+    ${(() => { const ps = active().filter(g => !g.quick && g.id !== D.edit && RANK[g.size] > RANK[D.size]); return ps.length ? `<label class="f">Part of a bigger goal? <span style="font-weight:400">(optional)</span></label><div class="chips">${[{ id: "", title: "No" }, ...ps].map(g => `<button class="chip ${D.parent === g.id ? "on" : ""}" aria-pressed="${D.parent === g.id}" data-act="dparent" data-v="${g.id}" style="font-weight:500">${g.id ? `<span class="muted" style="font-size:12px">${SIZES[g.size][0]}</span> ` : ""}${esc(g.title)}</button>`).join("")}</div>` : ""; })()}`;
   if (s === 1) body = `<div class="stack">${D.krs.map(krForm).join("")}
-    ${D.krs.length < 5 ? `<button class="btn ghost block" data-act="kradd" style="border-style:dashed">+ Add an outcome</button>` : ""}</div>`;
-  if (s === 2) body = `<label class="f" for="w3">${more(D.woop).length ? "Main obstacle" : "Obstacle"}</label><input class="in" id="w3" data-w="ob" value="${esc(D.woop.ob)}" placeholder="e.g. I polish instead of shipping">
+    ${D.krs.length < CAP.krs ? `<button class="btn ghost block" data-act="kradd" style="border-style:dashed">+ Add an outcome</button>` : `<p class="small muted" style="margin:0">Three is the most. Fewer, sharper outcomes get done.</p>`}
+    <div class="card" style="margin-top:8px"><div class="k amb" style="font-size:11px">Picture it</div><div class="small" style="margin-top:6px">Once they're written, close your eyes for a few seconds. Imagine the moment these are true. Where are you? How does it feel? This picture is what gives WOOP its pull.</div></div></div>`;
+  if (s === 2) body = `<div class="small muted" style="margin-top:6px">Now picture the moment it goes wrong: what in you gets in the way? See it as clearly as the outcome.</div><label class="f" for="w3">${more(D.woop).length ? "Main obstacle" : "Obstacle"}</label><input class="in" id="w3" data-w="ob" value="${esc(D.woop.ob)}" placeholder="e.g. I polish instead of shipping">
     ${more(D.woop).map((x, i) => `<div class="row" style="margin-top:4px"><label class="f" for="wm${i}" style="flex:1">Obstacle ${i + 2}</label><button class="iconb" data-act="wmdel" data-v="${i}" aria-label="Remove obstacle ${i + 2}" style="margin-top:8px">${I.x}</button></div><input class="in" id="wm${i}" data-wm="${i}" data-f="ob" value="${esc(x.ob)}" placeholder="Another obstacle">`).join("")}
-    ${more(D.woop).length < 2 ? `<button class="btn ghost block sm" data-act="wmadd" style="border-style:dashed;min-height:44px;margin-top:14px">+ Add another obstacle</button>` : ""}
+    ${more(D.woop).length < CAP.obstacles - 1 ? `<button class="btn ghost block sm" data-act="wmadd" style="border-style:dashed;min-height:44px;margin-top:14px">+ Add another obstacle</button>` : ""}
     ${ls.length ? `<div class="card" style="margin-top:18px"><div class="k" style="font-size:11px">Lessons from similar goals</div>${ls.map(x => `<div class="small" style="margin-top:6px">“${esc(x.lesson)}”</div>`).join("")}</div>` : ""}`;
   if (s === 3) { const ph = o => esc(o ? o.charAt(0).toLowerCase() + o.slice(1).replace(/^i /, "I ") : "the obstacle shows up"); const pairs = [{ ob: D.woop.ob, if: D.woop.if, then: D.woop.then }, ...more(D.woop)];
     body = pairs.map((x, i) => `${pairs.length > 1 || x.ob ? `<div class="k" style="font-size:11px;margin-top:${i ? 20 : 12}px">${pairs.length > 1 ? (i ? `Obstacle ${i + 1}` : "Main obstacle") + ": " : "Obstacle: "}<span style="text-transform:none;letter-spacing:0;color:var(--ink)">${esc(x.ob) || "—"}</span></div>` : ""}
@@ -331,7 +351,7 @@ function viewQuick() {
     <label class="f">Outcomes · how you'll know</label>
     <div class="stack">${D.krs.map((k, i) => `<div class="row" style="gap:8px"><input class="in" aria-label="Outcome ${i + 1}" data-kr="${i}" data-f="t" value="${esc(k.t)}" placeholder="${["e.g. Pages written", "e.g. In bed by 11", "Another measure"][i]}" autocomplete="off" style="flex:1"><input class="in" inputmode="decimal" aria-label="Target" data-kr="${i}" data-f="target" value="${k.target}" placeholder="yes" style="width:76px;text-align:center"><button class="iconb" data-act="krdel" data-v="${i}" aria-label="Remove">${I.x}</button></div>`).join("")}
       ${D.krs.length < 3 ? `<button class="btn ghost block sm" data-act="kradd" style="border-style:dashed;min-height:44px">+ Outcome</button>` : ""}
-      <p class="small muted" style="margin:0">A number to reach, or leave it as <b>yes</b> for done or not done.</p></div>
+      <p class="small muted" style="margin:0">A number to reach, or leave it as <b>yes</b> for done or not done. Then picture the moment they're true, and the moment something in you gets in the way.</p></div>
     <label class="f" for="q-ob">Obstacle</label><input class="in" id="q-ob" data-w="ob" value="${esc(D.woop.ob)}" placeholder="What in you could get in the way tonight?">
     <label class="f" for="q-if">Plan</label><div class="row"><span class="muted" style="width:40px">If</span><input class="in" id="q-if" data-w="if" value="${esc(D.woop.if)}" placeholder="that happens"></div>
     <div class="row" style="margin-top:8px"><span class="muted" style="width:40px">then</span><input class="in" aria-label="then" data-w="then" value="${esc(D.woop.then)}" placeholder="I will …"></div>
@@ -386,7 +406,7 @@ function viewGuide() {
   const sec = (id, t, body) => `<section class="sec" id="${id}"><h2 style="font-size:21px;margin-bottom:8px">${t}</h2>${body}</section>`;
   const li = a => `<ul style="padding-left:20px;margin:8px 0;display:flex;flex-direction:column;gap:8px">${a.map(x => `<li>${x}</li>`).join("")}</ul>`;
   const ex = t => `<div class="card small" style="margin-top:10px;color:#cfccc4">${t}</div>`;
-  const toc = [["loop", "The loop"], ["wish", "Wish"], ["outcomes", "Outcomes"], ["obstacle", "Obstacle and plan"], ["actions", "High-leverage actions"], ["rhythm", "Your rhythm"], ["review", "Reviews"], ["sizes", "Small and big"], ["traps", "Traps"]];
+  const toc = [["loop", "The loop"], ["wish", "Wish"], ["outcomes", "Outcomes"], ["obstacle", "Obstacle and plan"], ["okr", "OKR tips"], ["actions", "High-leverage actions"], ["rhythm", "Your rhythm"], ["review", "Reviews"], ["sizes", "Small and big"], ["traps", "Traps"]];
   return `<a class="link" href="#/" data-act="back" style="color:var(--mut)">${I.back} Back</a>
     <div class="k amb" style="margin-top:6px">Guide</div><h1 style="margin-top:6px">How to use Arc well</h1>
     <p class="muted" style="margin:8px 0 0">Ten minutes to read once. After that, the app walks you through it.</p>
@@ -394,15 +414,17 @@ function viewGuide() {
     <div style="font-size:16px;line-height:1.55;color:#dedbd3">
     ${sec("loop", "The loop", `<p>Every goal, from tonight to this year, runs the same loop:</p>
       <ol style="padding-left:20px;display:flex;flex-direction:column;gap:6px;margin:8px 0"><li><b>Wish</b>: what you want.</li><li><b>Outcomes</b>: what will be true when you get it, each one measurable. These are your key results (OKR).</li><li><b>Obstacle</b>: what in you could stop you.</li><li><b>Plan</b>: if the obstacle shows up, then what you'll do.</li><li><b>Act</b>: the few high-leverage actions that move the outcomes, checked off now, today or this week.</li><li><b>Review</b>: did you make last time's change, what happened, what worked, what didn't, and what you'll change next.</li><li><b>Carry the lesson</b> into the next goal. Arc shows it to you while you plan.</li></ol>
-      <p>The first four are WOOP, a method built by psychologist Gabriele Oettingen. Picturing the outcome and then the obstacle, together, works better than positive thinking alone: it gives you energy and a plan for the moment things get hard.</p>`)}
+      <p>The first four are WOOP, a method built by psychologist Gabriele Oettingen. Its power comes from <b>mental contrasting</b>: vividly picturing the outcome, then the obstacle, in that order. Studies show this beats positive thinking alone, which can sap the energy to act. So don't just type: when Arc says <i>picture it</i>, take those few seconds.</p>
+      <p><b>Rehearse</b> on Today runs your WOOP in about 30 seconds. Doing it most mornings keeps the if–then plan ready to fire.</p>`)}
     ${sec("wish", "1 · Wish", li(["Make it <b>challenging but possible</b>. WOOP works best on wishes you believe you can reach; if you don't, it will rightly tell you to let go.", "One line, in your own words. Name the result, not the effort: “Launch my portfolio site”, not “Work on the site”.", "Pick the <b>size</b> honestly. It sets the deadline and how often you review."]))}
     ${sec("outcomes", "2 · Outcomes", li(["Ask: <i>when I get this, what will be true?</i> Write two or three answers. Each is an outcome and a key result at once.", "Make each one <b>measurable</b>: a number from where you are to where you'll be (“Case studies published: 0 → 4”), or a <b>yes/no</b> (“Site is live”).", "Outcomes, not tasks. “Send 20 pitches” is an action (log it below); “3 new clients” is an outcome.", "Aim a little beyond comfortable. In OKR, hitting 70% of a stretch goal is a strong result; hitting 100% every time means you aimed low."]) + ex("<b>Wish</b> Launch my portfolio site<br><b>Outcomes</b> Site is live (yes) · Case studies published 0 → 4 · Enquiries from the site 0 → 3"))}
     ${sec("obstacle", "3 · Obstacle and 4 · Plan", li(["The obstacle is <b>inside you</b>: a habit, feeling, belief or excuse, not the weather or your boss. Ask: <i>what in me is most likely to stop me?</i> Choose the main one.", "Then plan for it, in one sentence: <b>If</b> [the moment it shows up], <b>then</b> I will [one specific action].", "If–then plans (implementation intentions) are among the best-tested tools in psychology: a 2006 review of 94 studies by Gollwitzer and Sheeran found a medium-to-large effect on reaching goals. They work because the decision is made in advance; the moment itself becomes the cue.", "Make the “if” something you'll notice (a time, a place, a feeling) and the “then” something small you can do right away.", "Start with <b>one main obstacle</b>. Add a second or third (up to three) only once you've seen it actually show up: one well-rehearsed plan beats several vague ones. Each obstacle gets its own if–then; Today shows the main one, and you can tap through the rest."]) + ex("<b>Obstacle</b> I polish instead of shipping<br><b>Plan</b> <i>If</i> I catch myself tweaking a finished page, <i>then</i> I publish it and note the tweak for later."))}
-    ${sec("actions", "High-leverage actions", li(["Your outcomes are <b>lag measures</b>: they tell you whether you got there, but only after the fact. Actions are <b>lead measures</b>: in your control, done now, and they move the outcomes. (The idea comes from <i>The 4 Disciplines of Execution</i>.)", "To find one, ask: <i>what single action, done now, would move this most, or make the rest easier?</i>", "Open the goal, tap <b>Log an action</b>, and choose when: <b>Now</b> (this moment), <b>Today</b>, <b>This week</b>, or a <b>Period</b> you set. Already did it? Log it as done.", "Keep it to <b>one to three open actions</b> per goal. More than that and they turn into a to-do list.", "Check them off as you go. A missed action isn't a failure; it's data for your next review.", "Repeat what works: past actions appear as one-tap suggestions."]))}
-    ${sec("rhythm", "Your rhythm", li(["<b>Morning, one minute:</b> open Today. Look at your focus and its if–then. Add today's high-leverage action if there isn't one.", "<b>During the day:</b> tick actions and log progress on outcomes as it happens. A tap is enough.", "<b>Evening:</b> for a night that matters, make a <b>quick plan</b>: wish, outcomes, obstacle and if–then on one screen. Review it the next morning.", "<b>Once a week, two minutes:</b> review each goal Arc flags, update its if–then, and log this week's actions.", "<b>One focus at a time.</b> Keep a few goals moving, but give one the front page each day. Use <b>Switch</b> when that changes."]))}
+    ${sec("okr", "OKR tips that matter", li(["<b>Few goals.</b> At most three ongoing goals per horizon (week, month, quarter…). OKR teams that set many objectives finish few; Arc holds you to three.", "<b>Three outcomes at most.</b> Each one a result you can count or check, not a task. Arc flags outcomes that read like actions.", "<b>Stretch, then grade honestly.</b> Aim where 0.7 feels like a win. At the end, score 0 to 1 without rounding up.", "<b>Align.</b> Link a month goal to the quarter or year goal it serves (“Part of a bigger goal?”). The bigger goal's page shows what's moving it.", "<b>Check in weekly.</b> Progress on outcomes, this week's actions, a two-minute review. Set goals at the start of a period and change them only when something real changes."]))}
+    ${sec("actions", "High-leverage actions", li(["Your outcomes are <b>lag measures</b>: they tell you whether you got there, but only after the fact. Actions are <b>lead measures</b>: in your control, done now, and they move the outcomes. (The idea comes from <i>The 4 Disciplines of Execution</i>.)", "To find one, ask: <i>what single action, done now, would move this most, or make the rest easier?</i>", "Open the goal, tap <b>Log an action</b>, and choose when: <b>Now</b> (this moment), <b>Today</b>, <b>This week</b>, or a <b>Period</b> you set. Already did it? Log it as done.", "Arc caps it at <b>three open actions</b> per goal. More than that and they turn into a to-do list.", "Check them off as you go. A missed action isn't a failure; it's data for your next review.", "Repeat what works: past actions appear as one-tap suggestions."]))}
+    ${sec("rhythm", "Your rhythm", li(["<b>Morning, one minute:</b> open Today and tap <b>Rehearse</b>: wish, outcomes, obstacle, plan, pictured one by one. Add today's high-leverage action if there isn't one.", "<b>During the day:</b> tick actions and log progress on outcomes as it happens. A tap is enough.", "<b>Evening:</b> for a night that matters, make a <b>quick plan</b>: wish, outcomes, obstacle and if–then on one screen. Review it the next morning.", "<b>Once a week, two minutes:</b> review each goal Arc flags, update its if–then, and log this week's actions.", "<b>One focus at a time.</b> Keep a few goals moving, but give one the front page each day. Use <b>Switch</b> when that changes."]))}
     ${sec("review", "Reviews", `<p>The after-action review was developed by the US Army to learn from every exercise, and it suits a single evening as well as a quarter. A 2013 meta-analysis (Tannenbaum and Cerasoli) found structured debriefs improve performance by about 20–25% on average, for individuals as well as teams, when they are reflective, specific and about learning rather than blame.</p>` + li(["<b>Did you make last time's change?</b> Each review starts by checking the change you committed to last time. Following through is the whole point; your goal page shows how many changes you've kept.", "<b>What did you plan?</b> and <b>What happened?</b> Arc fills both in from your outcomes and actions; adjust and move on.", "<b>What worked, and why?</b> Reviewing successes, not only failures, makes you learn more (Ellis and Davidi, 2005).", "<b>What didn't work, and why?</b> Look for causes you control: a choice, a habit, a plan. Facts, not blame.", "<b>What will you keep, and what will you change?</b> One change, written as your next if–then. Add it as a new if–then plan, or let it replace the plan it fixes.", "At the end, give an <b>honest score</b> from 0 to 1 and write <b>one lesson</b> you'd tell yourself before the next goal. Make it an instruction: “Block the hour before lunch”, not “I was distracted”.", "Finished goals keep their score and lesson. <b>Try it again, better</b> restarts a goal with what you learned."]))}
     ${sec("sizes", "Small and big", li(["<b>Tonight or one moment:</b> quick plan. Review the next morning.", "<b>A day or a week:</b> one or two outcomes, a review at the end.", "<b>A month or a quarter:</b> two or three outcomes, a review every week.", "<b>A year:</b> a review every month. Break it into quarter goals for the next three months, so the big one keeps moving."]))}
-    ${sec("traps", "Traps to avoid", li(["<b>Too many goals.</b> Three to five ongoing is plenty, with one focus.", "<b>Tasks posing as outcomes.</b> If you can do it today with certainty, it's an action.", "<b>A vague plan.</b> “Try harder” isn't an if–then. Name the moment and the action.", "<b>Skipping reviews.</b> They take two minutes and are where the learning happens.", "<b>Only tracking outcomes.</b> If the numbers aren't moving, look at your actions: are they really the high-leverage ones?"]))}
+    ${sec("traps", "Traps to avoid", li(["<b>Too many goals.</b> Three per horizon is the cap, and one focus a day.", "<b>Tasks posing as outcomes.</b> If you can do it today with certainty, it's an action.", "<b>A vague plan.</b> “Try harder” isn't an if–then. Name the moment and the action.", "<b>Skipping reviews.</b> They take two minutes and are where the learning happens.", "<b>Only tracking outcomes.</b> If the numbers aren't moving, look at your actions: are they really the high-leverage ones?"]))}
     </div>
     <div class="sec stack"><a class="btn pri block" href="#/new">Start a goal</a><a class="btn ghost block" href="#/quick">Plan tonight</a></div>`;
 }
@@ -414,11 +436,13 @@ function render() {
   let html, flow = false, tab = "";
   if (p[0] === "quick") {
     if (p[1]) { const g = G(p[1]); if (!g) { location.replace("#/"); return; } if (!S.draft || S.draft.edit !== p[1]) S.draft = { title: g.title, size: "day", due: g.due, krs: g.krs.map(k => ({ ...k, target: isTick(k) ? "" : k.target })), woop: { ...g.woop }, quick: true, edit: g.id }; }
+    else if (quickActive()) { const q = quickActive(); location.replace(`#/g/${q.id}`); setTimeout(() => toast("Review tonight's plan first: one at a time"), 300); return; }
     else if (!S.draft || !S.draft.quick || S.draft.edit) S.draft = { ...blankDraft(), quick: true, size: "day", due: iso(Date.now()), krs: [{ t: "", start: 0, target: "", unit: "" }] };
     html = viewQuick(); flow = true;
   } else if (p[0] === "new" || p[0] === "edit") {
-    if (p[0] === "edit") { const g = G(p[1]); if (!S.draft || S.draft.edit !== p[1]) { if (!g) { location.replace("#/"); return; } S.draft = { title: g.title, size: g.size, due: g.due, krs: g.krs.map(k => ({ ...k, target: isTick(k) ? "" : k.target })), woop: { ...g.woop, more: more(g.woop).map(x => ({ ...x })) }, step: Math.min(editStep, FLOW.length - 1), edit: g.id }; } }
+    if (p[0] === "edit") { const g = G(p[1]); if (!S.draft || S.draft.edit !== p[1]) { if (!g) { location.replace("#/"); return; } S.draft = { parent: g.parent || "", title: g.title, size: g.size, due: g.due, krs: g.krs.map(k => ({ ...k, target: isTick(k) ? "" : k.target })), woop: { ...g.woop, more: more(g.woop).map(x => ({ ...x })) }, step: Math.min(editStep, FLOW.length - 1), edit: g.id }; } }
     else if (!S.draft || S.draft.edit || S.draft.quick) S.draft = blankDraft();
+    if (S.draft.parent === undefined) S.draft.parent = "";
     html = viewFlow(); flow = true;
   } else if (p[0] === "r") { html = viewReview(p[1], p[2] === "final"); flow = !!(G(p[1]) && G(p[1]).status === "active"); }
   else if (p[0] === "g") html = viewGoal(p[1]);
@@ -464,7 +488,8 @@ function settingsSheet() {
 let A = null;
 function actSheet(g, scope, after) {
   const prev = [...new Set(S.goals.flatMap(x => acts(x).filter(y => x === g || y.done).map(y => y.t)).reverse())].slice(0, 6);
-  A = { after: !!after, gid: g.id, t: "", scope: scope || "day", from: iso(Date.now()), to: iso(Date.now() + 3 * DAY), done: false, prev };
+  const full = acts(g).filter(actOpen).length >= CAP.actions;
+  A = { full, after: !!after, gid: g.id, t: "", scope: scope || "day", from: iso(Date.now()), to: iso(Date.now() + 3 * DAY), done: full, prev };
   sheet(`<div id="asheet"></div>`); drawAct(); const i = $("#a-t"); if (i && matchMedia("(hover: hover)").matches) i.focus();
 }
 function drawAct() {
@@ -476,7 +501,19 @@ function drawAct() {
     <label class="f">When</label><div class="chips">${Object.entries(SCOPES).map(([k, v]) => `<button class="chip ${A.scope === k ? "on" : ""}" aria-pressed="${A.scope === k}" data-act="ascope" data-v="${k}">${v}</button>`).join("")}</div>
     ${A.scope === "period" ? `<div class="row" style="margin-top:10px"><label class="sr" for="a-f">From</label><input class="in" type="date" id="a-f" data-a="from" value="${A.from}"><span class="muted">to</span><label class="sr" for="a-to">To</label><input class="in" type="date" id="a-to" data-a="to" value="${A.to}"></div>` : `<p class="small muted" style="margin:8px 0 0">${A.scope === "now" ? "Right now, this moment." : A.scope === "day" ? "Any time today." : `By Sunday, ${fmt(endOf(sunday()))}.`}</p>`}
     <label class="toggle"><input type="checkbox" data-act="adone" ${A.done ? "checked" : ""}> I've already done it</label>
+    ${A.full ? `<p class="small" style="color:var(--amb);margin:6px 0 0">You have 3 open actions, the most. Log one you've done, or check one off first.</p>` : ""}
     <button class="btn pri block" data-act="asave" style="margin-top:10px">${A.done ? "Log it" : "Add"}</button>`;
+}
+function rehearse(g, i) {
+  const ps = plansOf(g).filter(x => x.ob || planTxt(x)), krs = g.krs.map(k => esc(k.t) + (isTick(k) ? "" : ` · ${k.target}${k.unit ? " " + esc(k.unit) : ""}`));
+  const cards = [["W · Wish", esc(g.title), "Say it to yourself."], ["O · Outcomes", krs.length ? krs.join("<br>") : esc(g.title), "Picture the moment these are true. Stay with it for a breath or two."],
+    ...ps.map(x => ["O · Obstacle", esc(x.ob) || "What in you could get in the way?", "Now see the moment it shows up, as clearly as the outcome."]).slice(0, 1),
+    ...ps.filter(x => planTxt(x)).map(x => ["P · Plan", planTxt(x), "Run it in your head: the cue appears, and you act."])];
+  const c = cards[i];
+  sheet(`<div class="row sp"><span class="small muted" style="font-weight:600">Rehearse · ${i + 1}/${cards.length}</span><button class="iconb" data-act="close" aria-label="Close">${I.x}</button></div>
+    <div class="bars" style="grid-template-columns:repeat(${cards.length},1fr);margin:6px 0 18px">${cards.map((_, n) => `<i class="${n <= i ? "on" : ""}"></i>`).join("")}</div>
+    <div class="k amb">${c[0]}</div><div style="font-size:22px;font-weight:700;line-height:1.3;margin-top:8px;min-height:90px">${c[1]}</div><p class="muted">${c[2]}</p>
+    <button class="btn pri block" data-act="${i < cards.length - 1 ? "rh" : "close"}" data-id="${g.id}" data-v="${i + 1}" style="margin-top:12px">${i < cards.length - 1 ? "Next" : "Done"}</button>`);
 }
 function focusSheet() {
   const f = focusGoal();
@@ -495,8 +532,8 @@ function finishFlow() {
   const D = S.draft;
   const krs = D.krs.filter(k => k.t.trim()).map(k => { const yn = String(k.target).trim() === ""; return { id: k.id || uid(), t: k.t.trim(), start: yn ? 0 : num(k.start), target: yn ? 1 : num(k.target), unit: yn ? "" : (k.unit || "").trim(), cur: k.cur !== undefined ? num(k.cur) : yn ? 0 : num(k.start) }; });
   D.woop.w = D.title.trim();
-  if (D.edit) { const g = G(D.edit); Object.assign(g, { title: D.title.trim(), size: D.size, due: D.due, krs, woop: { ...D.woop, more: more(D.woop).filter(x => x.ob || x.if || x.then) } }); S.draft = null; save(); location.replace(`#/g/${g.id}`); toast("Saved"); return; }
-  const g = { id: uid(), title: D.title.trim(), size: D.size, due: D.due, krs, actions: [], woop: { ...D.woop, more: more(D.woop).filter(x => x.ob || x.if || x.then) }, aars: [], status: "active", created: Date.now(), ticked: false, quick: !!D.quick };
+  if (D.edit) { const g = G(D.edit); Object.assign(g, { parent: D.parent || "", title: D.title.trim(), size: D.size, due: D.due, krs, woop: { ...D.woop, more: more(D.woop).filter(x => x.ob || x.if || x.then) } }); S.draft = null; save(); location.replace(`#/g/${g.id}`); toast("Saved"); return; }
+  const g = { id: uid(), parent: D.parent || "", title: D.title.trim(), size: D.size, due: D.due, krs, actions: [], woop: { ...D.woop, more: more(D.woop).filter(x => x.ob || x.if || x.then) }, aars: [], status: "active", created: Date.now(), ticked: false, quick: !!D.quick };
   S.goals.push(g); if (D.focus) S.focus = g.id; S.draft = null; save();
   location.replace(D.focus ? "#/" : `#/g/${g.id}`); toast(D.quick ? "Tonight's plan is set" : "Goal started");
 }
@@ -518,8 +555,9 @@ document.addEventListener("click", async e => {
   else if (a === "reopen") { g.status = "active"; if (daysLeft(g) < 0) g.due = iso(Date.now() + Math.max(SIZES[g.size][2], 1) * DAY); save(); render(); toast("Reopened"); }
   else if (a === "again") { S.draft = { ...blankDraft(), title: g.title, size: g.size, due: iso(Date.now() + SIZES[g.size][2] * DAY), krs: g.krs.map(k => ({ t: k.t, start: isTick(k) ? "" : k.start, target: isTick(k) ? "" : k.target, unit: k.unit })), woop: { w: g.woop.w, ob: g.woop.ob, if: "", then: "", more: more(g.woop).map(x => ({ ob: x.ob, if: "", then: "" })) }, focus: true }; save(); location.hash = "#/new"; if (g.lesson) setTimeout(() => toast("Last time: " + g.lesson.slice(0, 60)), 400); }
   /* flow */
+  else if (a === "dparent") { S.draft.parent = el.dataset.v; save(); render(); }
   else if (a === "dsize") { const D = S.draft; D.size = el.dataset.v; D.due = iso(Date.now() + SIZES[D.size][2] * DAY); save(); render(); }
-  else if (a === "kradd") { S.draft.krs.push({ t: "", start: "", target: "", unit: "" }); save(); render(); const ins = document.querySelectorAll("[data-f=t]"); ins[ins.length - 1].focus(); }
+  else if (a === "kradd") { if (S.draft.krs.length >= CAP.krs) return; S.draft.krs.push({ t: "", start: "", target: "", unit: "" }); save(); render(); const ins = document.querySelectorAll("[data-f=t]"); ins[ins.length - 1].focus(); }
   else if (a === "plus") sheet(`<div class="row sp"><h2>New</h2><button class="iconb" data-act="close" aria-label="Close">${I.x}</button></div>
     <div class="stack" style="margin-top:8px"><a class="card" href="#/quick" data-act="close" style="display:block;background:var(--card2)"><div style="font-weight:700;font-size:17px">Quick plan</div><div class="small muted">Tonight or one moment: the same WOOP on one screen.</div></a>
     <a class="card" href="#/new" data-act="close" style="display:block;background:var(--card2)"><div style="font-weight:700;font-size:17px">Goal</div><div class="small muted">A day to a year: your wish, measurable outcomes, the obstacle and your plan, with reviews.</div></a></div>`);
@@ -531,6 +569,8 @@ document.addEventListener("click", async e => {
     D.focus = true; return finishFlow();
   }
   else if (a === "actadd") actSheet(g);
+  else if (a === "rehearse") rehearse(g, 0);
+  else if (a === "rh") rehearse(g, +el.dataset.v);
   else if (a === "wmadd") { more(S.draft.woop).push({ ob: "", if: "", then: "" }); save(); render(); const ins = document.querySelectorAll("[data-wm][data-f=ob]"); ins[ins.length - 1].focus(); }
   else if (a === "wmdel") { more(S.draft.woop).splice(+el.dataset.v, 1); save(); render(); }
   else if (a === "cycleplan") { S.planIx = (S.planIx || 0) + 1; save(); render(); }
@@ -539,6 +579,7 @@ document.addEventListener("click", async e => {
   else if (a === "ascope") { A.scope = el.dataset.v; drawAct(); }
   else if (a === "asug") { A.t = el.dataset.v; drawAct(); }
   else if (a === "asave") {
+    if (!A.done && acts(G(A.gid)).filter(actOpen).length >= CAP.actions) { toast("3 open actions is the most. Check one off first"); return; }
     if (!A.t.trim()) { toast("Name the action"); $("#a-t").focus(); return; }
     const today = iso(Date.now()), rng = { now: [today, today], day: [today, today], week: [today, sunday()], period: [A.from || today, A.to || A.from || today] }[A.scope];
     if (rng[1] < rng[0]) { toast("The end comes before the start"); return; }
@@ -552,6 +593,8 @@ document.addEventListener("click", async e => {
   else if (a === "fnext") {
     const D = S.draft;
     if (D.step === 0 && !D.title.trim()) { toast("Name the goal first"); $("#d-title").focus(); return; }
+    if (D.step === 0 && sizeCount(D.size, D.edit) >= CAP.perSize) { toast(`${CAP.perSize} ${SIZES[D.size][0].toLowerCase()} goals is the most`); return; }
+    if (D.step === 0 && D.parent && G(D.parent) && RANK[G(D.parent).size] <= RANK[D.size]) D.parent = "";
     if (D.step === 1 && D.krs.some(k => k.t.trim() && String(k.target).trim() !== "" && (!Number.isFinite(+k.target) || !Number.isFinite(+k.start)))) { toast("Numbers only, or leave “to” as yes"); return; }
     if (D.step === FLOW.length - 1) return finishFlow();
     D.step++; save(); render();
@@ -583,12 +626,12 @@ document.addEventListener("click", async e => {
   else if (a === "doinstall" && deferred) { const ev = deferred; deferred = null; ev.prompt(); ev.userChoice.finally(close); }
   else if (a === "copylink") { try { await navigator.clipboard.writeText(location.href.split("#")[0]); toast("Link copied"); } catch { prompt("Copy this link:", location.href.split("#")[0]); } }
 });
-document.addEventListener("click", e => { const l = e.target.closest("a[data-step]"); if (l) editStep = +l.dataset.step; }, true);
+document.addEventListener("click", e => { const l = e.target.closest("a[data-step]"); if (l) editStep = +l.dataset.step; const z = e.target.closest("a[data-size]"); if (z && SIZES[z.dataset.size]) { S.draft = { ...blankDraft(), size: z.dataset.size, due: iso(Date.now() + SIZES[z.dataset.size][2] * DAY) }; save(); } }, true);
 let lastFrom = false; addEventListener("hashchange", () => { lastFrom = true; });
 document.addEventListener("input", e => {
   const t = e.target, D = S.draft;
   if (t.dataset.d && D) { D[t.dataset.d] = t.value; save(); }
-  else if (t.dataset.kr !== undefined && D) { D.krs[+t.dataset.kr][t.dataset.f] = t.value; save(); }
+  else if (t.dataset.kr !== undefined && D) { D.krs[+t.dataset.kr][t.dataset.f] = t.value; save(); if (t.dataset.f === "t") { const n = t.closest(".krf") && t.closest(".krf").querySelector(".nudge"); if (n) n.hidden = !TASKY.test(t.value.trim()); } }
   else if (t.dataset.a && A && $("#asheet")) A[t.dataset.a] = t.value;
   else if (t.dataset.wm !== undefined && D) { more(D.woop)[+t.dataset.wm][t.dataset.f] = t.value; save(); }
   else if (t.dataset.w && D) { D.woop[t.dataset.w] = t.value; save(); }
