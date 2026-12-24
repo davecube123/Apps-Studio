@@ -70,7 +70,7 @@
   .plan { display: flex; flex-direction: column; gap: 4px; padding: 14px 0; border-bottom: 1px solid #1f2227; }
   .plan:last-child { border-bottom: 0; }
   .plan .ob { font-size: 13px; color: var(--mut); }
-  .plan .it { font-size: 16px; line-height: 1.45; }
+  .plan .it { font-size: 15px; line-height: 1.45; }
   .plan .it i { color: var(--amb); font-style: normal; font-weight: 600; }
   .gc { padding: 4px 0 2px; }
   .gc + .gc { margin-top: 22px; }
@@ -94,6 +94,31 @@
   .nti { width: 100%; background: none; border: 0; outline: none; font-size: 26px; font-weight: 700; letter-spacing: -.02em; padding: 6px 0; }
   .nbody { width: 100%; background: none; border: 0; outline: none; resize: none; font-size: 17px; line-height: 1.6; min-height: 50vh; padding: 0; color: #e6e3db; }
   .nti::placeholder, .nbody::placeholder { color: #5f6168; }
+  .ph { margin: 0; font-size: 13px; font-weight: 600; color: var(--mut); letter-spacing: .02em; }
+  .gr { padding: 12px 0 4px; border-top: 1px solid #1f2227; }
+  .gr:first-of-type { border-top: 0; }
+  .gr .tt { font-size: 17px; font-weight: 600; line-height: 1.3; min-width: 0; }
+  .gr .pc { font-size: 14px; color: var(--mut); }
+  .gr .ks { font-size: 13px; color: var(--mut); min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .has { margin-top: 6px; }
+  .ha { display: flex; align-items: center; gap: 10px; min-height: 36px; }
+  .hc { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #4a4d55; flex: 0 0 auto; display: grid; place-items: center; font-size: 11px; font-weight: 800; position: relative; }
+  .hc::after { content: ""; position: absolute; inset: -12px; }
+  .hc.on { background: var(--amb); border-color: var(--amb); color: #0f1114; }
+  .ht { flex: 1; min-width: 0; font-size: 15px; color: #dedbd3; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ht.dn { color: var(--mut); text-decoration: line-through; }
+  .addh { font-size: 13px; color: var(--mut); min-height: 34px; padding: 0 0 0 30px; }
+  .gs { margin-top: 30px; }
+  .tlk { color: var(--mut); font-size: 14px; font-weight: 500; min-height: 44px; padding: 0 10px; display: inline-flex; align-items: center; }
+  .tlk.amb { color: var(--amb); }
+  .row.sp > .tlk:last-child, .row.sp > span > .tlk:last-child { margin-right: -10px; }
+  .yn2 { font-size: 14px; color: var(--mut); min-height: 36px; padding: 0 2px 0 10px; }
+  .yn2.on { color: var(--grn); font-weight: 600; }
+  .st2 { width: 32px; height: 36px; color: var(--mut); font-size: 19px; display: grid; place-items: center; }
+  .tf { font-size: 13px; color: var(--mut); min-height: 36px; font-weight: 500; }
+  .tf.on { color: var(--ink); font-weight: 650; }
+  .revl { display: flex; justify-content: space-between; align-items: center; min-height: 48px; margin-top: 6px; border-top: 1px solid #1f2227; font-size: 15px; font-weight: 600; color: var(--ink); }
+  .revl.due { color: var(--amb); }
   /* goals */
   .seg { display: flex; gap: 22px; border-bottom: 1px solid var(--line); margin-top: 16px; }
   .seg button { padding: 10px 0; font-weight: 700; font-size: 15px; color: var(--mut); border-bottom: 2px solid transparent; margin-bottom: -1px; }
@@ -103,11 +128,11 @@
   .grow .t { font-size: 18px; font-weight: 600; line-height: 1.3; margin-top: 4px; }
   .empty { text-align: center; padding: 40px 10px; color: var(--mut); }
   /* goal page */
-  .kr { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #1f2227; }
+  .kr { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #1f2227; }
   .kr:last-child { border-bottom: 0; }
   .kr .t { flex: 1; min-width: 0; }
-  .step { width: 40px; height: 40px; border-radius: 50%; background: var(--card); border: 1.5px solid transparent; display: grid; place-items: center; font-size: 20px; font-weight: 600; }
-  .val { min-width: 64px; text-align: center; font-weight: 700; font-size: 15px; }
+  .step { width: 34px; height: 34px; border-radius: 50%; background: var(--card); border: 1.5px solid transparent; display: grid; place-items: center; font-size: 20px; font-weight: 600; }
+  .val { min-width: 56px; text-align: center; font-weight: 700; font-size: 15px; }
   .woop { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; font-size: 15px; }
   .woop b { color: var(--amb); font-weight: 800; }
   .aar { font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
@@ -158,7 +183,7 @@
 <input type="file" id="file" accept="application/json,.json" hidden>
 <script>
 "use strict";
-const VER = 11, KEY = "arc", DAY = 864e5;
+const VER = 12, KEY = "arc", DAY = 864e5;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -183,7 +208,8 @@ const krP = k => { const span = k.target - k.start; if (!span) return k.cur >= k
 const prog = g => g.krs.length ? g.krs.reduce((a, k) => a + krP(k), 0) / g.krs.length : (g.status === "done" || g.ticked ? 1 : 0);
 const pc = g => Math.round(prog(g) * 100);
 const num = v => { const n = +v; return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0; };
-const reviewDue = g => { const c = CADENCE[g.size]; if (g.status !== "active") return false; if (daysLeft(g) < 0) return true; if (!c) return false; const last = g.aars.length ? g.aars[g.aars.length - 1].at : g.created; return Date.now() - last >= c * DAY; };
+const later = g => g.start && g.start > iso(Date.now());
+const reviewDue = g => { const c = CADENCE[g.size]; if (g.status !== "active" || later(g)) return false; if (daysLeft(g) < 0) return true; if (!c) return false; const last = g.aars.length ? g.aars[g.aars.length - 1].at : g.created; return Date.now() - last >= c * DAY; };
 const focusGoal = () => { const a = active(); return a.find(g => g.id === S.focus) || a.sort((x, y) => endOf(x.due) - endOf(y.due))[0] || null; };
 const wk = (t = Date.now()) => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return iso(d); };
 const acts = g => g.actions || (g.actions = []);
@@ -196,9 +222,9 @@ const ORD = { now: 0, day: 1, tom: 1, date: 1, week: 2, period: 3 };
 const tomorrow = () => iso(Date.now() + DAY);
 const openSoon = g => acts(g).filter(x => actOpen(x) && x.from <= sunday()).length;
 const actRow = (g, x, showGoal, noDel) => { const past = !x.done && !actOpen(x);
-  return `<div class="kr"><button class="step" data-act="acttick" data-id="${g.id}" data-a="${x.id}" aria-pressed="${!!x.done}" aria-label="${x.done ? "Done" : "Mark done"}: ${esc(x.t)}" style="background:none;border-color:${x.done ? "var(--amb);background:var(--amb);color:#0f1114" : "#3a3d44"};${past ? "opacity:.5" : ""}">${x.done ? "✓" : past ? "✗" : ""}</button>
-    <div class="t"><div style="font-size:15px;${x.done ? "color:var(--mut);text-decoration:line-through" : ""}">${esc(x.t)}</div><div class="small muted">${showGoal ? esc(g.title) + " · " : ""}${past ? "missed · " : ""}${scopeTxt(x)}</div></div>
-    ${noDel ? "" : `<button class="iconb" data-act="actdel" data-id="${g.id}" data-a="${x.id}" aria-label="Remove ${esc(x.t)}" style="color:#5a5d63">${I.x}</button>`}</div>`; };
+  return `<div class="ha" style="min-height:44px;border-bottom:1px solid #1f2227"><button class="hc ${x.done ? "on" : ""}" data-act="acttick" data-id="${g.id}" data-a="${x.id}" aria-pressed="${!!x.done}" aria-label="${x.done ? "Done" : "Mark done"}: ${esc(x.t)}" style="${past ? "opacity:.5" : ""}">${x.done ? "✓" : past ? "✗" : ""}</button>
+    <span class="ht ${x.done ? "dn" : ""}">${esc(x.t)}</span><span class="meta" style="font-size:12px;white-space:nowrap">${showGoal ? esc(g.title) + " · " : ""}${past ? "missed · " : ""}${scopeTxt(x)}</span>
+    ${noDel ? "" : `<button class="iconb" data-act="actdel" data-id="${g.id}" data-a="${x.id}" aria-label="Remove ${esc(x.t)}" style="color:#4f5258;width:32px;height:32px;margin-right:-6px">${I.x}</button>`}</div>`; };
 // migrate weekly levers from v1/v2 into this week's actions
 if (S.goals.some(g => g.levers)) setTimeout(save, 0);
 S.goals.forEach(g => { if (g.levers && g.levers.length) { g.levers.forEach(l => acts(g).push({ id: l.id, t: l.t, scope: "week", from: iso(Date.now()), to: sunday(), done: false, created: Date.now() })); } delete g.levers; });
@@ -245,30 +271,23 @@ function viewToday() {
   if (!f) return head + `<div class="empty" style="padding-top:50px">${arcSVG(0)}<h1 style="color:var(--ink);margin-top:10px">Start with one goal</h1>
     <p class="small" style="max-width:320px;margin:10px auto 22px">Small or big: a plan for tonight or a year's ambition. Arc helps you aim it (OKR), plan around what stops you (WOOP) and learn from it (AAR).</p>
     <div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap"><a class="btn pri" href="#/new">New goal</a><a class="btn ghost" href="#/quick">Plan tonight</a></div><p style="margin-top:18px"><a class="link" href="#/guide">How to use Arc well</a></p>${done().length ? `<p><a class="link" href="#/goals" style="color:var(--mut)">Completed · ${done().length}</a></p>` : ""}</div>`;
-  const hf = S.homeF || "all", inF = g => hf === "all" || (hf === "quick" ? g.quick : !g.quick && g.size === hf);
-  const due = active().filter(reviewDue);
-  const rows = active().filter(inF).flatMap(g => acts(g).filter(x => actNow(x) && (actOpen(x) || x.done)).map(x => [g, x])).sort((a, b) => (a[0] !== f) - (b[0] !== f) || a[1].done - b[1].done || ORD[a[1].scope] - ORD[b[1].scope]);
-  const card = g => { const isF = g.id === f.id, fp = isF ? plansOf(g).filter(x => planTxt(x)) : [], pi = (S.planIx || 0) % Math.max(1, fp.length);
-    return `<div class="gc${isF ? " f" : ""}"><a class="hd" href="#/g/${g.id}"><div class="row sp" style="align-items:flex-start;gap:12px"><span class="tt">${esc(g.title)}</span><span class="pc">${pc(g)}%</span></div>
-      <div class="meta" style="margin-top:3px;font-size:13px">${isF ? `<span class="amb">Focus</span> · ` : ""}${reviewDue(g) ? `<span class="dot"></span> review due · ` : ""}${g.quick ? (daysLeft(g) < 0 ? "last night" : "tonight") : leftTxt(g)}${kids(g).length ? ` · moved by ${kids(g).length} goal${kids(g).length > 1 ? "s" : ""}` : ""}</div></a>
-      <div style="margin-top:8px">${g.krs.length ? g.krs.map(k => isTick(k)
-        ? `<button class="kl" data-act="tick" data-id="${g.id}" data-k="${k.id}" aria-pressed="${k.cur >= 1}" aria-label="${esc(k.t)}: ${k.cur >= 1 ? "done" : "not yet"}. Tap to change"><span class="n">${esc(k.t)}</span><span class="yn ${k.cur >= 1 ? "on" : ""}">${k.cur >= 1 ? "✓ done" : "not yet"}</span></button>`
-        : `<button class="kl" data-act="log" data-id="${g.id}" aria-label="${esc(k.t)}: ${k.cur} of ${k.target}. Log progress"><span class="n">${esc(k.t)}</span><span class="v">${k.cur}<span> / ${k.target}${esc(k.unit ? " " + k.unit : "")}</span></span></button>`).join("")
-        : `<button class="kl" data-act="log" data-id="${g.id}" aria-pressed="${!!g.ticked}"><span class="n">Done when it's done</span><span class="yn ${g.ticked ? "on" : ""}">${g.ticked ? "✓ done" : "not yet"}</span></button>`}</div>
-      ${isF && fp.length ? `<div style="border-top:1px solid #22252b;padding:10px 0 4px;font-size:14px;color:var(--mut);line-height:1.45">${planTxt(fp[pi])}</div>` : ""}
-      ${(() => { const nx = acts(g).filter(x => actOpen(x) && !actNow(x)).sort((a, b) => a.from < b.from ? -1 : 1)[0]; return nx ? `<div class="meta" style="border-top:1px solid #22252b;padding:10px 0 2px;font-size:13px">Next action · <span style="color:var(--ink)">${esc(nx.t)}</span> · ${scopeTxt(nx)}</div>` : ""; })()}
-      <div class="row" style="gap:0;margin:-2px -12px 0;flex-wrap:wrap"><button class="link" data-act="actadd" data-id="${g.id}" style="padding:0 12px;font-weight:500">+ Action</button><a class="link" href="${g.quick ? `#/quick/${g.id}` : `#/edit/${g.id}`}" data-step="0" style="padding:0 12px;color:var(--mut);font-weight:500">Edit</a>${isF ? `<button class="link" data-act="rehearse" data-id="${g.id}" style="padding:0 12px;color:var(--mut);font-weight:500">Rehearse</button>${fp.length > 1 ? `<button class="link" data-act="cycleplan" style="color:var(--mut);padding:0 12px;margin-left:auto">Plan ${pi + 1}/${fp.length} ›</button>` : ""}` : ""}</div></div>`; };
-  const groups = [["quick", "Tonight"], ["day", "Today"], ["week", "This week"], ["month", "This month"], ["quarter", "This quarter"], ["year", "This year"]].map(([k, label]) => [k, label, active().filter(g => k === "quick" ? g.quick : !g.quick && g.size === k).sort((a, b) => (b.id === f.id) - (a.id === f.id) || endOf(a.due) - endOf(b.due))]).filter(x => (x[2].length || ["week", "month", "quarter", "year"].includes(x[0])) && (hf === "all" || x[0] === hf));
+  const hf = S.homeF || "all";
+  const dl = g => { if (g.quick) return daysLeft(g) < 0 ? "done?" : "tonight"; const d = daysLeft(g); return d < 0 ? "overdue" : d === 0 ? "today" : `${d}d`; };
+  const krSum = g => g.krs.length ? g.krs.map(k => isTick(k) ? `${esc(k.t)} ${k.cur >= 1 ? "✓" : "–"}` : `${esc(k.t)} ${k.cur}/${k.target}`).join(" · ") : (g.ticked ? "Done" : "Done when it's done");
+  const actsOf = g => acts(g).filter(x => (actOpen(x) && x.from <= iso(Date.now() + 7 * DAY)) || (x.done && actNow(x))).sort((a, b) => a.done - b.done || (a.from < b.from ? -1 : a.from > b.from ? 1 : 0) || ORD[a.scope] - ORD[b.scope]);
+  const row = g => { const isF = g.id === f.id, xs = actsOf(g), more = Math.max(0, xs.length - 3);
+    return `<div class="gr gc${isF ? " f" : ""}"><a class="hd" href="#/g/${g.id}"><div class="row sp" style="gap:12px;align-items:baseline"><span class="tt">${reviewDue(g) ? `<span class="dot" title="Review due" style="margin-right:8px;vertical-align:2px"></span>` : ""}${esc(g.title)}</span><span class="pc">${pc(g)}%</span></div>
+      <div class="row sp" style="gap:12px;align-items:baseline;margin-top:2px"><span class="ks">${krSum(g)}</span><span class="meta" style="font-size:12px;white-space:nowrap;${isF ? "color:var(--amb)" : ""}">${isF ? "focus · " : ""}${dl(g)}</span></div></a>
+      ${xs.length ? `<div class="has">${xs.slice(0, 3).map(x => `<div class="ha"><button class="hc ${x.done ? "on" : ""}" data-act="acttick" data-id="${g.id}" data-a="${x.id}" aria-pressed="${!!x.done}" aria-label="${x.done ? "Done" : "Mark done"}: ${esc(x.t)}">${x.done ? "✓" : ""}</button><span class="ht ${x.done ? "dn" : ""}">${esc(x.t)}</span><span class="meta" style="font-size:12px;white-space:nowrap">${scopeTxt(x)}</span></div>`).join("")}${more ? `<a class="meta" href="#/g/${g.id}" style="font-size:12px;display:block;padding:4px 0 0 30px">+${more} more</a>` : ""}</div>` : ""}
+      <button class="addh" data-act="actadd" data-id="${g.id}" style="${xs.length ? "" : "padding-left:0"}">+ action</button></div>`; };
+  const lat = active().filter(later).sort((a, b) => a.start < b.start ? -1 : 1);
+  const groups = [["quick", "Tonight"], ["day", "Today"], ["week", "This week"], ["month", "This month"], ["quarter", "This quarter"], ["year", "This year"]].map(([k, label]) => [k, label, active().filter(g => !later(g) && (k === "quick" ? g.quick : !g.quick && g.size === k)).sort((a, b) => (b.id === f.id) - (a.id === f.id) || endOf(a.due) - endOf(b.due))]).filter(x => (x[2].length || (hf === x[0] && x[0] !== "quick")) && (hf === "all" || x[0] === hf));
   const fk = [["all", "All"], ...[["quick", "Tonight"], ["day", "Today"], ["week", "Week"], ["month", "Month"], ["quarter", "Quarter"], ["year", "Year"]].filter(([k]) => ["week", "month", "quarter", "year"].includes(k) || active().some(g => k === "quick" ? g.quick : !g.quick && g.size === k))];
-  const filt = `<div class="scroller" style="margin-top:18px;gap:8px">${fk.map(([k, t]) => { const n = k === "all" ? active().length : active().filter(g => k === "quick" ? g.quick : !g.quick && g.size === k).length; return `<button class="chip ${hf === k ? "on" : ""}" aria-pressed="${hf === k}" data-act="homef" data-v="${k}" style="flex:0 0 auto">${t}${n ? ` <span style="opacity:.55;font-weight:500">${n}</span>` : ""}</button>`; }).join("")}</div>`;
+  const filt = `<div class="scroller" style="margin-top:14px;gap:6px">${fk.map(([k, t]) => `<button class="chip ${hf === k ? "on" : ""}" aria-pressed="${hf === k}" data-act="homef" data-v="${k}" style="flex:0 0 auto;min-height:34px;font-size:13px">${t}</button>`).join("")}</div>`;
   return head + filt + `
-    ${due.length ? `<a class="banner" href="#/r/${due[0].id}${daysLeft(due[0]) < 0 ? "/final" : ""}" style="margin-top:16px"><span class="dot"></span><span style="flex:1"><b>${due[0].quick ? "How did it go?" : daysLeft(due[0]) < 0 ? "Time's up" : "Review due"}</b> ${esc(due[0].title)}${due.length > 1 ? ` <span class="muted">+${due.length - 1} more</span>` : ""}</span><span class="amb" style="font-weight:700">Review</span></a>` : ""}
-    <section style="margin-top:26px"><div class="row sp"><h2 class="k">Actions now</h2><button class="link" data-act="actadd" data-id="${f.id}">+ Add</button></div>
-      ${rows.length ? `<div>${rows.slice(0, 8).map(([g, x]) => actRow(g, x, true, true)).join("")}</div>` : `<p class="meta" style="margin:2px 0 0">What one action would move “${esc(f.title)}” most, now, today or this week?</p>`}
-      ${(() => { const up = active().flatMap(g => acts(g).filter(x => actOpen(x) && !actNow(x)).map(x => [g, x])).sort((a, b) => a[1].from < b[1].from ? -1 : 1); return up.length ? `<details style="margin-top:6px"><summary class="meta" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Coming up · ${up.length} scheduled</summary>${up.slice(0, 20).map(([g, x]) => actRow(g, x, true)).join("")}</details>` : ""; })()}</section>
-    ${groups.map(([k, label, l]) => `<section style="margin-top:40px"><div class="row sp" style="margin-bottom:${l.length ? 10 : 0}px"><h2 class="k" style="${l.length ? "" : "color:var(--mut)"}">${label}</h2><span class="row" style="gap:4px">${k !== "quick" && l.length ? `<span class="meta" style="font-size:12px">${l.length}/${CAP.perSize}</span>` : ""}${k === "quick" ? "" : l.length < CAP.perSize ? `<a class="iconb" href="#/new" data-size="${k}" aria-label="Add a ${SIZES[k][0].toLowerCase()} goal" style="color:var(--amb);width:40px;height:40px;font-size:24px;font-weight:500">+</a>` : ""}</span></div>${l.map(card).join("")}</section>`).join("")}
-    ${ls.length ? `<div class="sec">${lessonBlock(ls)}</div>` : ""}
-    ${done().length ? `<div style="text-align:center;margin-top:26px"><a class="link" href="#/goals" style="color:var(--mut)">Completed · ${done().length} ›</a></div>` : ""}`;
+    ${groups.map(([k, label, l]) => `<section style="margin-top:26px"><div class="row sp"><h2 class="ph">${label}</h2>${k === "quick" ? "" : l.length < CAP.perSize ? `<a class="iconb" href="#/new" data-size="${k}" aria-label="Add a ${SIZES[k][0].toLowerCase()} goal" style="color:var(--mut);width:40px;height:32px;font-size:20px;margin-right:-10px">+</a>` : ""}</div>${l.length ? l.map(row).join("") : `<a class="meta" href="#/new" data-size="${k}" style="display:block;padding:10px 0;font-size:14px">No ${SIZES[k][0].toLowerCase()} goals yet. Add one</a>`}</section>`).join("")}
+    ${lat.length && hf === "all" ? `<section style="margin-top:26px"><h2 class="ph">Later</h2>${lat.map(g => `<a class="gr gc" href="#/g/${g.id}" style="display:block"><div class="row sp" style="gap:12px;align-items:baseline"><span class="tt" style="color:#cfccc4">${esc(g.title)}</span><span class="meta" style="font-size:12px;white-space:nowrap">from ${fmt(endOf(g.start))}</span></div></a>`).join("")}</section>` : ""}
+    ${done().length ? `<div style="text-align:center;margin-top:30px"><a class="link" href="#/goals" style="color:var(--mut);font-weight:500">Completed · ${done().length}</a></div>` : ""}`;
 }
 function lessonBlock(ls) {
   return `<div class="row sp"><h2 class="k">A lesson for this</h2>${ls.length > 1 ? `<a class="link" href="#/goals" style="color:var(--mut)">All</a>` : ""}</div>
@@ -285,52 +304,53 @@ function viewGoals() {
 }
 
 function viewGoal(id) {
-  const g = G(id); if (!g) return `<div class="empty">This goal is gone. <a class="link" href="#/">Back to today</a></div>`;
-  const live = g.status === "active", isF = live && (focusGoal() || {}).id === g.id, ls = relLessons(goalText(g), g.size, g.id).slice(0, 2);
-  return `<div class="row sp"><a class="link" href="${g.status === "done" ? "#/goals" : "#/"}" data-act="back" style="color:var(--mut)">${I.back} ${g.status === "done" ? "Completed" : "Goals"}</a>${live ? `<a class="btn ghost sm" href="${g.quick ? `#/quick/${g.id}` : `#/edit/${g.id}`}" data-step="0">Edit</a>` : ""}</div>
-    <h1 style="margin-top:10px"><span class="sr">Wish: </span>${esc(g.title)}</h1>
-    <div class="meta" style="margin-top:6px">${szl(g)} · ${live ? leftTxt(g) : `closed ${fmt(g.closedAt)}`}${isF ? ` · <span class="amb">Focus</span>` : ""}</div>
-    ${g.parent && G(g.parent) ? `<a class="meta" href="#/g/${g.parent}" style="display:inline-block;margin-top:2px">Part of <span style="color:var(--ink)">${esc(G(g.parent).title)}</span> ›</a>` : ""}
-    ${kids(g).length ? `<div class="small muted" style="margin-top:6px">Moved by: ${kids(g).map(k => `<a href="#/g/${k.id}" style="color:var(--ink)">${esc(k.title)}</a> <span>${pc(k)}%</span>`).join(" · ")}</div>` : ""}
-    <div class="row" style="margin-top:18px"><span class="bar a" style="flex:1;height:5px"><i style="width:${pc(g)}%"></i></span><b style="width:48px;text-align:right">${pc(g)}%</b></div>
-    ${!live ? `<div class="card" style="margin-top:18px"><div class="k">Final score <span style="color:var(--grn)">${g.score.toFixed(1)}</span></div>${g.lesson ? `<p style="margin:8px 0 0">“${esc(g.lesson)}”</p>` : ""}</div>` : ""}
+  const g = G(id); if (!g) return `<div class="empty">This goal is gone. <a class="link" href="#/">Back to goals</a></div>`;
+  const live = g.status === "active", isF = live && (focusGoal() || {}).id === g.id, ed = g.quick ? `#/quick/${g.id}` : `#/edit/${g.id}`;
+  const head = (t, right) => `<div class="row sp" style="margin-bottom:2px"><h2 class="ph">${t}</h2>${right || ""}</div>`;
+  const tl = (href, t, step) => `<a class="tlk" href="${href}"${step != null ? ` data-step="${step}"` : ""}>${t}</a>`;
+  const soon = iso(Date.now() + 7 * DAY), all = acts(g), up = all.filter(x => actOpen(x) && x.from > soon).sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : 0), cur = all.filter(x => !up.includes(x) && (actOpen(x) || (x.done && actNow(x)))).sort((a, b) => a.done - b.done || (a.from < b.from ? -1 : a.from > b.from ? 1 : 0) || ORD[a.scope] - ORD[b.scope]), past = all.filter(x => !cur.includes(x) && !up.includes(x)).sort((a, b) => endOf(b.to) - endOf(a.to));
+  const nf = S.noteF || "all", items = [...jr(g).map(n => ({ k: "n", at: n.at, n })), ...g.aars.map((a, i) => ({ k: "r", at: a.at, a, i }))].sort((x, y) => y.at - x.at), both = jr(g).length && g.aars.length, show = items.filter(x => nf === "all" || (nf === "notes" ? x.k === "n" : x.k === "r"));
+  const rd = live && !g.quick && reviewDue(g) && daysLeft(g) >= 0;
+  return `<div class="row sp"><a class="link" href="${live ? "#/" : "#/goals"}" data-act="back" style="color:var(--mut);font-weight:500">${I.back} ${live ? "Goals" : "Completed"}</a>${live ? `<span class="row" style="gap:0">${plansOf(g).some(x => planTxt(x)) ? `<button class="tlk" data-act="rehearse" data-id="${g.id}">Rehearse</button>` : ""}${tl(ed, "Edit", 0)}</span>` : ""}</div>
+    <h1 style="margin-top:8px;font-size:26px"><span class="sr">Wish: </span>${esc(g.title)}</h1>
+    <div class="meta" style="margin-top:6px">${g.quick ? "Tonight" : SIZES[g.size][0]} · ${live ? leftTxt(g) : `closed ${fmt(g.closedAt)}`}${isF ? ` · <span class="amb">focus</span>` : ""} · <span style="color:var(--ink)">${pc(g)}%</span></div>
+    ${g.parent && G(g.parent) ? `<a class="meta" href="#/g/${g.parent}" style="display:block;margin-top:2px">Part of ${esc(G(g.parent).title)} ›</a>` : ""}
+    ${kids(g).length ? `<div class="meta" style="margin-top:2px">Moved by ${kids(g).map(k => `<a href="#/g/${k.id}" style="color:var(--ink)">${esc(k.title)}</a> ${pc(k)}%`).join(" · ")}</div>` : ""}
+    <div class="bar a" style="margin-top:14px;height:3px"><i style="width:${pc(g)}%"></i></div>
+    ${!live ? `<div style="margin-top:18px"><div class="meta">Final score <span style="color:var(--grn);font-weight:700">${g.score.toFixed(1)}</span></div>${g.lesson ? `<div class="lesson" style="margin-top:8px">${esc(g.lesson)}</div>` : ""}</div>` : ""}
 
-    <section class="sec"><div class="row sp"><h2 class="k">Outcomes</h2>${live ? `<a class="link" style="color:var(--mut)" href="${g.quick ? `#/quick/${g.id}` : `#/edit/${g.id}`}" data-step="1">Edit</a>` : ""}</div>
-      ${g.krs.length ? `<div>${g.krs.map(k => krRow(g, k, live)).join("")}</div>` : `<p class="small muted" style="margin:6px 0 0">No measurable outcomes: ${g.status === "done" || g.ticked ? "done." : "it's done when it's done."}</p>${live ? `<button class="btn ghost sm" data-act="log" data-id="${g.id}" style="margin-top:8px">${g.ticked ? "Undo done" : "Mark done"}</button>` : ""}`}
+    <section class="gs">${head("Outcomes", live ? tl(ed, "Edit", 1) : "")}
+      ${g.krs.length ? g.krs.map(k => krRow(g, k, live)).join("") : `<div class="kr"><div class="t" style="font-size:15px">Done when it's done</div>${live ? `<button class="yn2 ${g.ticked ? "on" : ""}" data-act="log" data-id="${g.id}" aria-pressed="${!!g.ticked}">${g.ticked ? "✓ done" : "not yet"}</button>` : ""}</div>`}
     </section>
 
-    <section class="sec"><div class="row sp"><h2 class="k">High-leverage actions</h2>${live ? `<button class="link" data-act="actadd" data-id="${g.id}">+ Add</button>` : ""}</div>
-      ${(() => { const all = acts(g), cur = all.filter(x => actOpen(x) || (x.done && actNow(x))).sort((a, b) => a.done - b.done || (a.from < b.from ? -1 : a.from > b.from ? 1 : 0) || ORD[a.scope] - ORD[b.scope]), past = all.filter(x => !cur.includes(x)).sort((a, b) => endOf(b.to) - endOf(a.to)), pd = past.filter(x => x.done).length;
-        return (cur.length ? `<div>${cur.map(x => actRow(g, x, false)).join("")}</div>` : `<p class="small muted" style="margin:6px 0 0">${live ? "The few actions that move your outcomes most. Log one for this moment, today, this week or any period, then check it off." : "None logged."}</p>`)
-        + (past.length ? `<details style="margin-top:8px"><summary class="small muted" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Earlier · ${pd} of ${past.length} done</summary>${past.slice(0, 30).map(x => actRow(g, x, false)).join("")}</details>` : ""); })()}
+    <section class="gs">${head("Actions", live ? `<button class="tlk amb" data-act="actadd" data-id="${g.id}" aria-label="Add a high-leverage action">+ Add</button>` : "")}
+      ${cur.length ? cur.map(x => actRow(g, x, false)).join("") : `<p class="meta" style="margin:4px 0 0">${live ? (up.length ? "Nothing in the next 7 days." : "The few high-leverage actions that move your outcomes most.") : "None logged."}</p>`}
+      ${up.length ? `<details><summary class="meta" style="min-height:40px;display:flex;align-items:center;cursor:pointer;font-size:13px">Coming up · ${up.length}</summary>${up.slice(0, 200).map(x => actRow(g, x, false)).join("")}</details>` : ""}
+      ${past.length ? `<details><summary class="meta" style="min-height:40px;display:flex;align-items:center;cursor:pointer;font-size:13px">Earlier · ${past.filter(x => x.done).length} of ${past.length} done</summary>${past.slice(0, 30).map(x => actRow(g, x, false)).join("")}</details>` : ""}
     </section>
 
-    <section class="sec"><div class="row sp"><h2 class="k">If–then plans</h2>${live ? `<a class="link" style="color:var(--mut)" href="${g.quick ? `#/quick/${g.id}` : `#/edit/${g.id}`}" data-step="2">Edit</a>` : ""}</div>
-      <div style="margin-top:2px">${plansOf(g).map(x => `<div class="plan"><span class="ob">${x.ob ? `Obstacle · ${esc(x.ob)}` : "Obstacle · not named yet"}</span><span class="it">${x.if || x.then ? `<i>If</i> ${esc(x.if)}, <i>then</i> ${esc(x.then)}` : `<span class="muted">If … then …</span>`}</span></div>`).join("")}</div>
+    ${plansOf(g).some(x => x.ob || planTxt(x)) || live ? `<section class="gs">${head("If–then plans", live ? tl(ed, "Edit", 2) : "")}
+      ${plansOf(g).map(x => `<div class="plan"><span class="ob">${x.ob ? esc(x.ob) : "Obstacle not named yet"}</span><span class="it">${x.if || x.then ? `<i>If</i> ${esc(x.if)}, <i>then</i> ${esc(x.then)}` : `<span class="muted">If … then …</span>`}</span></div>`).join("")}
+    </section>` : ""}
+
+    <section class="gs">${head("Notes", `<a class="tlk amb" href="#/n/${g.id}/new">+ Note</a>`)}
+      ${both ? `<div class="row" style="gap:14px;margin:2px 0 2px">${[["all", "All"], ["notes", "Notes"], ["reviews", "Reviews"]].map(([k, t]) => `<button class="tf ${nf === k ? "on" : ""}" aria-pressed="${nf === k}" data-act="notef" data-v="${k}">${t}</button>`).join("")}</div>` : ""}
+      ${show.length ? show.slice(0, 60).map(x => x.k === "n" ? noteRow(g, x.n) : revRow(g, x.a, x.i)).join("") : `<p class="meta" style="margin:4px 0 0">Ideas, links, what you learn. Each note is dated; reviews land here too.</p>`}
+      ${live && !g.quick ? `<a class="revl ${rd ? "due" : ""}" href="#/r/${g.id}"><span>${rd ? `<span class="dot" style="margin-right:8px;vertical-align:1px"></span>Review due` : "Review now"}</span><span class="meta" style="font-size:12px">${CADENCE[g.size] ? `every ${CADENCE[g.size] === 7 ? "week" : "month"}` : "at the end"}${kept(g) ? ` · kept ${kept(g).txt}` : ""} ›</span></a>` : ""}
     </section>
 
-    <section class="sec"><div class="row sp"><h2 class="k">Notes</h2><a class="link" href="#/n/${g.id}/new">+ Note</a></div>
-      <div class="meta" style="margin-top:2px;font-size:13px">${g.quick ? "Review after the night" : "Reviews " + (CADENCE[g.size] ? `every ${CADENCE[g.size] === 7 ? "week" : "month"}` : "at the end")}${kept(g) ? ` · changes kept ${kept(g).txt}` : ""}</div>
-      ${(() => { const nf = S.noteF || "all", items = [...jr(g).map(n => ({ k: "n", at: n.at, n })), ...g.aars.map((a, i) => ({ k: "r", at: a.at, a, i }))].sort((x, y) => y.at - x.at), both = jr(g).length && g.aars.length, show = items.filter(x => nf === "all" || (nf === "notes" ? x.k === "n" : x.k === "r"));
-        return `${both ? `<div class="chips" style="margin-top:12px">${[["all", "All"], ["notes", "Notes"], ["reviews", "Reviews"]].map(([k, t]) => `<button class="chip ${nf === k ? "on" : ""}" aria-pressed="${nf === k}" data-act="notef" data-v="${k}" style="min-height:34px">${t}</button>`).join("")}</div>` : ""}
-        <div style="margin-top:6px">${show.length ? show.slice(0, 60).map(x => x.k === "n" ? noteRow(g, x.n) : revRow(g, x.a, x.i)).join("") : `<p class="meta" style="margin:8px 0 0">Ideas, links, what you learn along the way. Each note is dated; your reviews land here too.</p>`}</div>`; })()}
-      ${live && !g.quick ? `<a class="btn ${reviewDue(g) && daysLeft(g) >= 0 ? "pri" : "ghost"} block" href="#/r/${g.id}" style="margin-top:14px">Review now</a>` : ""}
-    </section>
-
-    ${ls.length && live ? `<section class="sec"><h2 class="k">A lesson for this</h2><a class="lesson" href="#/g/${ls[0].id}" style="margin-top:12px">${esc(ls[0].lesson)}<div class="meta" style="margin-top:4px;font-size:13px">from ${esc(ls[0].title)}</div></a></section>` : ""}
-
-    <section class="sec stack">${live ? `
-      <a class="btn ${daysLeft(g) < 0 || g.quick ? "pri" : "ghost"} block" href="#/r/${g.id}/final">${g.quick ? "Review the night" : "Close with a final review"}</a>
-      ${isF ? "" : `<button class="btn block" data-act="focus" data-id="${g.id}" style="background:none;color:var(--mut)">Make this my focus</button>`}` : `
-      <button class="btn pri block" data-act="again" data-id="${g.id}">Try it again, better</button>
-      <button class="btn ghost block" data-act="reopen" data-id="${g.id}">Reopen</button>`}
-      <div style="text-align:center"><button class="link" data-act="del" data-id="${g.id}" style="color:#6a6d73;font-weight:500">Delete goal</button></div></section>`;
+    <div class="row" style="justify-content:center;flex-wrap:wrap;gap:0;margin-top:34px">${live ? `
+      <a class="tlk" href="#/r/${g.id}/final" style="${daysLeft(g) < 0 || g.quick ? "color:var(--amb)" : ""}">${g.quick ? "Review the night" : "Close goal"}</a>
+      ${isF ? "" : `<button class="tlk" data-act="focus" data-id="${g.id}">Make focus</button>`}` : `
+      <button class="tlk amb" data-act="again" data-id="${g.id}">Try it again, better</button>
+      <button class="tlk" data-act="reopen" data-id="${g.id}">Reopen</button>`}
+      <button class="tlk" data-act="del" data-id="${g.id}" style="color:#5f6268">Delete</button></div>`;
 }
 const isTick = k => k.start === 0 && k.target === 1;
-const krRow = (g, k, live) => isTick(k) ? `<div class="kr"><div class="t" style="font-size:15px">${esc(k.t)}</div>${live ? `<button class="step" data-act="tick" data-id="${g.id}" data-k="${k.id}" aria-pressed="${k.cur >= 1}" aria-label="${esc(k.t)}" style="${k.cur >= 1 ? "background:var(--amb);color:#0f1114;border-color:var(--amb)" : "background:none;border-color:#3a3d44"}">${k.cur >= 1 ? "✓" : ""}</button>` : `<span class="val">${k.cur >= 1 ? "✓ yes" : "✗ no"}</span>`}</div>` : `<div class="kr"><div class="t"><div style="font-size:15px">${esc(k.t)}</div><div class="bar" style="margin-top:8px"><i style="width:${Math.round(krP(k) * 100)}%"></i></div></div>
-  ${live ? `<button class="step" data-act="kr" data-id="${g.id}" data-k="${k.id}" data-d="-1" aria-label="Less">−</button>` : ""}
-  <button class="val" ${live ? `data-act="krset" data-id="${g.id}" data-k="${k.id}"` : "disabled"} aria-label="${esc(k.t)}: ${k.cur} of ${k.target}">${k.cur}<span class="muted" style="font-weight:500">/${k.target}${esc(k.unit ? " " + k.unit : "")}</span></button>
-  ${live ? `<button class="step" data-act="kr" data-id="${g.id}" data-k="${k.id}" data-d="1" aria-label="More">+</button>` : ""}</div>`;
+const krRow = (g, k, live) => isTick(k) ? `<div class="kr"><div class="t" style="font-size:15px">${esc(k.t)}</div>${live ? `<button class="yn2 ${k.cur >= 1 ? "on" : ""}" data-act="tick" data-id="${g.id}" data-k="${k.id}" aria-pressed="${k.cur >= 1}" aria-label="${esc(k.t)}: ${k.cur >= 1 ? "done" : "not yet"}. Tap to change">${k.cur >= 1 ? "✓ done" : "not yet"}</button>` : `<span class="yn2 ${k.cur >= 1 ? "on" : ""}">${k.cur >= 1 ? "✓ done" : "not reached"}</span>`}</div>` : `<div class="kr"><div class="t" style="font-size:15px">${esc(k.t)}</div>
+  ${live ? `<button class="st2" data-act="kr" data-id="${g.id}" data-k="${k.id}" data-d="-1" aria-label="Less">−</button>` : ""}
+  <button class="val" ${live ? `data-act="krset" data-id="${g.id}" data-k="${k.id}"` : "disabled"} aria-label="${esc(k.t)}: ${k.cur} of ${k.target}">${k.cur}<span class="muted" style="font-weight:400"> / ${k.target}${esc(k.unit ? " " + k.unit : "")}</span></button>
+  ${live ? `<button class="st2" data-act="kr" data-id="${g.id}" data-k="${k.id}" data-d="1" aria-label="More">+</button>` : ""}</div>`;
 
 /* ---------- new / edit flow ---------- */
 const blankDraft = () => ({ parent: "", title: "", size: "week", due: iso(Date.now() + 6 * DAY), krs: [], woop: { w: "", ob: "", if: "", then: "", more: [] }, focus: !active().length, step: 0, edit: null });
@@ -440,8 +460,8 @@ function viewNote(gid, nid) {
   return `<div class="row sp"><a class="link" href="#/g/${g.id}" style="color:var(--mut);min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${I.back} ${esc(g.title)}</a>${jr(g).includes(n) ? `<button class="iconb" data-act="ndel" data-id="${g.id}" aria-label="Delete note" style="color:var(--mut)">${I.trash}</button>` : `<span style="width:44px"></span>`}</div>
     <div class="meta" style="font-size:13px;margin-top:8px">${whenTxt(n.at)}${n.edited ? ` · edited ${whenTxt(n.edited)}` : ""}</div>
     <label class="sr" for="n-title">Title</label><input class="nti" id="n-title" data-n="title" value="${esc(n.title)}" placeholder="Title" autocomplete="off">
-    ${g.krs.length ? `<div class="chips" style="margin:6px 0 4px">${[{ id: "", t: "General" }, ...g.krs].map(k => `<button class="chip ${(n.kr || "") === k.id ? "on" : ""}" aria-pressed="${(n.kr || "") === k.id}" data-act="nkr" data-v="${k.id}" style="min-height:32px;font-size:13px;font-weight:500">${esc(k.t)}</button>`).join("")}</div>` : ""}
-    <div class="row" style="gap:8px;margin:10px 0 12px;border-bottom:1px solid #22252b;padding-bottom:12px"><button class="chip" data-act="nfmt" data-v="b" aria-label="Bulleted list">• List</button><button class="chip" data-act="nfmt" data-v="n" aria-label="Numbered list">1. List</button></div>
+    <div class="row" style="gap:4px;margin:4px 0 12px;border-bottom:1px solid #22252b;padding-bottom:8px"><button class="iconb" data-act="nfmt" data-v="b" aria-label="Bulleted list" style="color:var(--mut);font-size:20px;width:40px;height:40px">•</button><button class="iconb" data-act="nfmt" data-v="n" aria-label="Numbered list" style="color:var(--mut);font-size:14px;font-weight:700;width:40px;height:40px">1.</button>
+      ${g.krs.length ? `<label class="sr" for="n-kr">About</label><select id="n-kr" data-nkr="1" style="margin-left:auto;background:none;border:0;color:var(--mut);font-size:13px;max-width:60%;text-align:right"><option value="">About: General</option>${g.krs.map(k => `<option value="${k.id}" ${n.kr === k.id ? "selected" : ""}>About: ${esc(k.t)}</option>`).join("")}</select>` : ""}</div>
     <label class="sr" for="n-body">Note</label><textarea class="nbody" id="n-body" data-n="body" placeholder="Write… Start a line with • or 1. for a list.">${esc(n.body)}</textarea>`;
 }
 function viewRv(gid, i) {
@@ -465,14 +485,15 @@ function viewGuide() {
     ${sec("loop", "The loop", `<p>Every goal, from tonight to this year, runs the same loop:</p>
       <ol style="padding-left:20px;display:flex;flex-direction:column;gap:6px;margin:8px 0"><li><b>Wish</b>: what you want.</li><li><b>Outcomes</b>: what will be true when you get it, each one measurable. These are your key results (OKR).</li><li><b>Obstacle</b>: what in you could stop you.</li><li><b>Plan</b>: if the obstacle shows up, then what you'll do.</li><li><b>Act</b>: the few high-leverage actions that move the outcomes, checked off now, today or this week.</li><li><b>Review</b>: did you make last time's change, what happened, what worked, what didn't, and what you'll change next.</li><li><b>Carry the lesson</b> into the next goal. Arc shows it to you while you plan.</li></ol>
       <p>The first four are WOOP, a method built by psychologist Gabriele Oettingen. Its power comes from <b>mental contrasting</b>: vividly picturing the outcome, then the obstacle, in that order. Studies show this beats positive thinking alone, which can sap the energy to act. So don't just type: when Arc says <i>picture it</i>, take those few seconds.</p>
-      <p><b>Rehearse</b>, on your focus goal's card, runs your WOOP in about 30 seconds. Doing it most mornings keeps the if–then plan ready to fire.</p>`)}
+      <p><b>Rehearse</b>, at the top of a goal's page, runs your WOOP in about 30 seconds. Doing it most mornings keeps the if–then plan ready to fire.</p>`)}
     ${sec("wish", "1 · Wish", li(["Make it <b>challenging but possible</b>. WOOP works best on wishes you believe you can reach; if you don't, it will rightly tell you to let go.", "One line, in your own words. Name the result, not the effort: “Launch my portfolio site”, not “Work on the site”.", "Pick the <b>size</b> honestly. It sets the deadline and how often you review."]))}
     ${sec("outcomes", "2 · Outcomes", li(["Ask: <i>when I get this, what will be true?</i> Write two or three answers. Each is an outcome and a key result at once.", "Make each one <b>measurable</b>: a number from where you are to where you'll be (“Case studies published: 0 → 4”), or a <b>yes/no</b> (“Site is live”).", "Outcomes, not tasks. “Send 20 pitches” is an action (log it below); “3 new clients” is an outcome.", "Aim a little beyond comfortable. In OKR, hitting 70% of a stretch goal is a strong result; hitting 100% every time means you aimed low."]) + ex("<b>Wish</b> Launch my portfolio site<br><b>Outcomes</b> Site is live (yes) · Case studies published 0 → 4 · Enquiries from the site 0 → 3"))}
     ${sec("obstacle", "3 · Obstacle and 4 · Plan", li(["The obstacle is <b>inside you</b>: a habit, feeling, belief or excuse, not the weather or your boss. Ask: <i>what in me is most likely to stop me?</i> Choose the main one.", "Then plan for it, in one sentence: <b>If</b> [the moment it shows up], <b>then</b> I will [one specific action].", "If–then plans (implementation intentions) are among the best-tested tools in psychology: a 2006 review of 94 studies by Gollwitzer and Sheeran found a medium-to-large effect on reaching goals. They work because the decision is made in advance; the moment itself becomes the cue.", "Make the “if” something you'll notice (a time, a place, a feeling) and the “then” something small you can do right away.", "Start with <b>one main obstacle</b>. Add a second or third (up to three) only once you've seen it actually show up: one well-rehearsed plan beats several vague ones. Each obstacle gets its own if–then; Today shows the main one, and you can tap through the rest."]) + ex("<b>Obstacle</b> I polish instead of shipping<br><b>Plan</b> <i>If</i> I catch myself tweaking a finished page, <i>then</i> I publish it and note the tweak for later."))}
     ${sec("okr", "OKR tips that matter", li(["<b>Few goals.</b> At most three ongoing goals per horizon (week, month, quarter…). OKR teams that set many objectives finish few; Arc holds you to three.", "<b>Three outcomes at most.</b> Each one a result you can count or check, not a task. Arc flags outcomes that read like actions.", "<b>Stretch, then grade honestly.</b> Aim where 0.7 feels like a win. At the end, score 0 to 1 without rounding up.", "<b>Align.</b> Link a month goal to the quarter or year goal it serves (“Part of a bigger goal?”). The bigger goal's page shows what's moving it.", "<b>Check in weekly.</b> Progress on outcomes, this week's actions, a two-minute review. Set goals at the start of a period and change them only when something real changes."]))}
     ${sec("actions", "High-leverage actions", li(["Your outcomes are <b>lag measures</b>: they tell you whether you got there, but only after the fact. Actions are <b>lead measures</b>: in your control, done now, and they move the outcomes. (The idea comes from <i>The 4 Disciplines of Execution</i>.)", "To find one, ask: <i>what single action, done now, would move this most, or make the rest easier?</i>", "Tap <b>+ Action</b> on any goal and choose when: <b>Now</b>, <b>Today</b>, <b>Tomorrow</b>, <b>This week</b>, <b>On a day</b> you pick, or a <b>Period</b>. Scheduled ones wait under <b>Coming up</b> and move to <b>Actions now</b> on their day. Already did it? Log it as done.", "Arc caps it at <b>three open actions this week</b> per goal; later ones can be scheduled freely. More than that at once and they turn into a to-do list.", "Check them off as you go. A missed action isn't a failure; it's data for your next review.", "Repeat what works: past actions appear as one-tap suggestions."]))}
-    ${sec("rhythm", "Your rhythm", li(["<b>Morning, one minute:</b> open Arc and tap <b>Rehearse</b> on your focus goal: wish, outcomes, obstacle, plan, pictured one by one. Add today's high-leverage action if there isn't one.", "<b>During the day:</b> tick actions and log progress on outcomes as it happens. A tap is enough.", "<b>Evening:</b> for a night that matters, make a <b>quick plan</b>: wish, outcomes, obstacle and if–then on one screen. Review it the next morning.", "<b>Once a week, two minutes:</b> review each goal Arc flags, update its if–then, and log this week's actions.", "<b>One focus at a time.</b> Keep a few goals moving, but give one the front page each day. Use <b>Switch</b> when that changes."]))}
+    ${sec("rhythm", "Your rhythm", li(["<b>Morning, one minute:</b> open your focus goal and tap <b>Rehearse</b>: wish, outcomes, obstacle, plan, pictured one by one. Add today's high-leverage action if there isn't one.", "<b>During the day:</b> tick the actions listed under each goal on the home screen; open a goal to log progress on its outcomes. A tap is enough.", "<b>Evening:</b> for a night that matters, make a <b>quick plan</b>: wish, outcomes, obstacle and if–then on one screen. Review it the next morning.", "<b>Once a week, two minutes:</b> review each goal Arc flags, update its if–then, and log this week's actions.", "<b>One focus at a time.</b> Keep a few goals moving, but give one the front page each day. Use <b>Switch</b> when that changes."]))}
     ${sec("review", "Reviews", `<p>The after-action review was developed by the US Army to learn from every exercise, and it suits a single evening as well as a quarter. A 2013 meta-analysis (Tannenbaum and Cerasoli) found structured debriefs improve performance by about 20–25% on average, for individuals as well as teams, when they are reflective, specific and about learning rather than blame.</p>` + li(["<b>Did you make last time's change?</b> Each review starts by checking the change you committed to last time. Following through is the whole point; your goal page shows how many changes you've kept.", "<b>What did you plan?</b> and <b>What happened?</b> Arc fills both in from your outcomes and actions; adjust and move on.", "<b>What worked, and why?</b> Reviewing successes, not only failures, makes you learn more (Ellis and Davidi, 2005).", "<b>What didn't work, and why?</b> Look for causes you control: a choice, a habit, a plan. Facts, not blame.", "<b>What will you keep, and what will you change?</b> One change, written as your next if–then. Add it as a new if–then plan, or let it replace the plan it fixes.", "At the end, give an <b>honest score</b> from 0 to 1 and write <b>one lesson</b> you'd tell yourself before the next goal. Make it an instruction: “Block the hour before lunch”, not “I was distracted”.", "Finished goals keep their score and lesson. <b>Try it again, better</b> restarts a goal with what you learned."]))}
+    ${sec("plans", "Importing a plan", li(["A longer plan (a course, a book, a training block) can arrive as an Arc plan file: Settings, <b>Import a plan</b>.", "It adds the plan's goals, outcomes, scheduled actions and notes. Actions that finish an outcome step move its count when you tick them.", "Import a newer version of the same plan any time: unfinished plan actions move to the new dates, while finished ones, your progress, reviews, edited notes and your own actions stay. Importing the same file twice changes nothing."]))}
     ${sec("notes", "Notes", li(["Each goal has its own notebook: tap <b>+ Note</b> on the goal page. A note has a title and a body; start a line with <b>•</b> or <b>1.</b> (or tap the list buttons) and the list carries on when you press Enter. Press Enter twice to end it.", "Every note is time-stamped. Tie one to an outcome when it is about that result; leave it on General otherwise.", "Your reviews live in the same list as a special kind of note, so the story of a goal reads top to bottom: newest first."]))}
     ${sec("sizes", "Small and big", li(["<b>Tonight or one moment:</b> quick plan. Review the next morning.", "<b>A day or a week:</b> one or two outcomes, a review at the end.", "<b>A month or a quarter:</b> two or three outcomes, a review every week.", "<b>A year:</b> a review every month. Break it into quarter goals for the next three months, so the big one keeps moving."]))}
     ${sec("traps", "Traps to avoid", li(["<b>Too many goals.</b> Three per horizon is the cap, and one focus a day.", "<b>Tasks posing as outcomes.</b> If you can do it today with certainty, it's an action.", "<b>A vague plan.</b> “Try harder” isn't an if–then. Name the moment and the action.", "<b>Skipping reviews.</b> They take two minutes and are where the learning happens.", "<b>Only tracking outcomes.</b> If the numbers aren't moving, look at your actions: are they really the high-leverage ones?"]))}
@@ -535,6 +556,7 @@ function settingsSheet() {
       ${isStandalone() ? "" : `<button class="btn pri block" data-act="install">Install Arc</button>`}
       <button class="btn block" data-act="export">Back up goals</button>
       <button class="btn block" data-act="import">Restore from a backup</button>
+      <button class="btn block" data-act="importplan">Import a plan</button>
       <button class="btn block" data-act="wipe" style="background:none;color:var(--mut)">Erase everything</button>
     </div>
     <p class="small muted" style="text-align:center;margin:16px 0 0">Arc v${VER} · <a href="../../" class="amb">Apps Studio</a></p>`);
@@ -646,7 +668,8 @@ document.addEventListener("click", async e => {
     if (rng[1] < rng[0]) { toast("The end comes before the start"); return; }
     const gg = G(A.gid); acts(gg).push({ id: uid(), t: A.t.trim(), scope: A.scope === "tom" ? "day" : A.scope, from: rng[0], to: rng[1], done: A.done, doneAt: A.done ? Date.now() : null, created: Date.now() }); save(); close(); render(); toast(A.done ? "Logged as done" : "Action added");
   }
-  else if (a === "acttick") { const x = acts(g).find(y => y.id === el.dataset.a); x.done = !x.done; x.doneAt = x.done ? Date.now() : null; save(); const y = scrollY; render(); scrollTo(0, y); if (x.done) toast("Done. That's what moves it"); }
+  else if (a === "acttick") { const x = acts(g).find(y => y.id === el.dataset.a); x.done = !x.done; x.doneAt = x.done ? Date.now() : null;
+    (x.adds || []).forEach(([gid, kid]) => { const k = G(gid) && G(gid).krs.find(q => q.id === kid); if (k) k.cur = Math.max(k.start, Math.min(k.target, k.cur + (x.done ? 1 : -1))); }); save(); const y = scrollY; render(); scrollTo(0, y); if (x.done) toast("Done. That's what moves it"); }
   else if (a === "actdel") { const x = acts(g).find(y => y.id === el.dataset.a); if (confirm(`Remove “${x.t}”?`)) { g.actions = acts(g).filter(y => y !== x); save(); const y = scrollY; render(); scrollTo(0, y); } }
   else if (a === "krdel") { S.draft.krs.splice(+el.dataset.v, 1); save(); render(); }
   else if (a === "fclose") { const ed = S.draft && S.draft.edit; S.draft = null; save(); location.replace(ed ? `#/g/${ed}` : "#/"); }
@@ -680,7 +703,8 @@ document.addEventListener("click", async e => {
   }
   /* settings */
   else if (a === "export") { const b = new Blob([JSON.stringify({ app: "arc", v: VER, at: Date.now(), goals: S.goals, focus: S.focus })], { type: "application/json" }), u = URL.createObjectURL(b), l = document.createElement("a"); l.href = u; l.download = `arc-backup-${iso(Date.now())}.json`; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
-  else if (a === "import") $("#file").click();
+  else if (a === "import") { fileMode = "restore"; $("#file").click(); }
+  else if (a === "importplan") { fileMode = "plan"; $("#file").click(); }
   else if (a === "wipe") { if (confirm("Erase every goal, review and lesson on this phone?") && confirm("Really erase everything? This can't be undone.")) { S = { goals: [], focus: null, draft: null, goalsTab: "on", sizeF: "all" }; save(); close(); location.hash = "#/"; render(); } }
   else if (a === "install") showInstall(true);
   else if (a === "notnow") { try { localStorage.setItem("arc-install-snooze", Date.now()); } catch {} close(); }
@@ -703,6 +727,7 @@ document.addEventListener("input", e => {
   else if (t.dataset.w && D) { D.woop[t.dataset.w] = t.value; save(); }
   else if (t.dataset.r && R) R.a[t.dataset.r] = t.value;
 });
+document.addEventListener("change", e => { if (e.target.dataset && e.target.dataset.nkr) { const [, , gid, nid] = location.hash.split("/"), n = curNote(gid, nid); if (n) { n.kr = e.target.value; if (jr(G(gid)).includes(n)) save(); } } });
 document.addEventListener("keydown", e => {
   const t = e.target;
   if (e.key === "Enter" && t.id === "n-title") { e.preventDefault(); $("#n-body").focus(); return; }
@@ -713,9 +738,39 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.ma
 $("#file").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   try { const d = JSON.parse(await f.text()); if (d.app !== "arc" || !Array.isArray(d.goals)) throw 0;
+    if (d.kind === "plan" || fileMode === "plan") { if (d.kind !== "plan" || !/^[a-z0-9]+$/.test(d.plan || "")) { toast("That isn't an Arc plan file"); return; }
+      const r = mergePlan(d); close(); render(); toast(`Plan imported: ${r.goals} goals, ${r.added} added, ${r.kept} kept, ${r.removed} moved out`); return; }
     if (!confirm(`Restore ${d.goals.length} goals from ${fmt(d.at || Date.now())}? This replaces what's on this phone.`)) return;
     S.goals = d.goals; S.focus = d.focus || null; save(); close(); render(); toast("Restored"); } catch { toast("That isn't an Arc backup"); }
 });
+
+/* ---------- plan import ----------
+   A plan file is {app:"arc", kind:"plan", plan:"<id>", goals:[…]} where every goal, outcome, action and note id starts with "<plan>-".
+   Importing merges by id, so it can be run again with a regenerated plan: goals and outcomes are updated (progress kept);
+   the plan's unfinished actions are replaced by the new file's; finished actions, your own actions, notes you edited and reviews stay. */
+let fileMode = "restore";
+function mergePlan(d) {
+  const pre = d.plan + "-", own = x => String(x.id || "").startsWith(pre), r = { goals: 0, added: 0, kept: 0, removed: 0 };
+  const doneIds = new Set(); S.goals.forEach(g => acts(g).forEach(x => { if (own(x) && x.done) doneIds.add(x.id); }));
+  d.goals.filter(own).forEach(ng => {
+    r.goals++;
+    const nActs = (ng.actions || []).filter(x => own(x) && !doneIds.has(x.id)).map(x => ({ ...x, done: false, doneAt: null }));
+    const nNotes = (ng.journal || []).filter(own), nKrs = (ng.krs || []).filter(own).map(k => ({ unit: "", ...k, cur: k.cur != null ? k.cur : k.start }));
+    let g = G(ng.id);
+    if (!g) { S.goals.push({ status: "active", created: Date.now(), ticked: false, ...ng, krs: nKrs, actions: nActs.map(x => ({ ...x, created: Date.now() })), journal: nNotes.map(n => ({ ...n })), aars: [], status: "active" }); r.added += nActs.length; return; }
+    if (g.status !== "active") return;
+    ["title", "size", "due", "start", "parent", "woop", "quick"].forEach(k => { if (ng[k] !== undefined) g[k] = ng[k]; });
+    g.krs = [...nKrs.map(nk => { const ok = g.krs.find(k => k.id === nk.id); return ok ? { ...nk, cur: Math.min(ok.cur, nk.target) } : nk; }), ...g.krs.filter(k => !own(k))];
+    const old = acts(g), byId = id => old.find(x => x.id === id);
+    const merged = nActs.map(n => { const o = byId(n.id); if (o) { r.kept++; return { ...n, created: o.created }; } r.added++; return { ...n, created: Date.now() }; });
+    r.removed += old.filter(x => own(x) && !x.done && !nActs.some(n => n.id === x.id)).length;
+    const doneOwn = old.filter(x => own(x) && x.done); r.kept += doneOwn.length;
+    g.actions = [...merged, ...doneOwn, ...old.filter(x => !own(x))];
+    const j = jr(g); nNotes.forEach(n => { const i = j.findIndex(x => x.id === n.id); if (i < 0) j.push({ ...n }); else if (!j[i].edited) j[i] = { ...n }; });
+  });
+  if (!S.focus || !G(S.focus) || G(S.focus).status !== "active") { const f = d.focus && G(d.focus); if (f) S.focus = f.id; }
+  save(); return r;
+}
 
 /* ---------- install prompt ---------- */
 let deferred = null; const UA = navigator.userAgent, isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
