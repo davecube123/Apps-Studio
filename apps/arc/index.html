@@ -87,6 +87,13 @@
   .ck.on { background: var(--grn); border-color: var(--grn); color: #0f1114; font-weight: 800; }
   .mbar { height: 3px; background: var(--line); border-radius: 2px; margin-top: 7px; overflow: hidden; }
   .mbar i { display: block; height: 100%; background: var(--amb); border-radius: 2px; }
+  .nrow { display: block; padding: 13px 0; border-bottom: 1px solid #22252b; }
+  .nrow:last-child { border-bottom: 0; }
+  .nrow .nt { font-size: 16px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nrow .np { font-size: 14px; color: var(--mut); margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .nti { width: 100%; background: none; border: 0; outline: none; font-size: 26px; font-weight: 700; letter-spacing: -.02em; padding: 6px 0; }
+  .nbody { width: 100%; background: none; border: 0; outline: none; resize: none; font-size: 17px; line-height: 1.6; min-height: 50vh; padding: 0; color: #e6e3db; }
+  .nti::placeholder, .nbody::placeholder { color: #5f6168; }
   /* goals */
   .seg { display: flex; gap: 22px; border-bottom: 1px solid var(--line); margin-top: 16px; }
   .seg button { padding: 10px 0; font-weight: 700; font-size: 15px; color: var(--mut); border-bottom: 2px solid transparent; margin-bottom: -1px; }
@@ -151,7 +158,7 @@
 <input type="file" id="file" accept="application/json,.json" hidden>
 <script>
 "use strict";
-const VER = 10, KEY = "arc", DAY = 864e5;
+const VER = 11, KEY = "arc", DAY = 864e5;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -204,6 +211,12 @@ const RANK = { day: 0, week: 1, month: 2, quarter: 3, year: 4 };
 const sizeCount = (size, except) => active().filter(g => !g.quick && g.size === size && g.id !== except).length;
 const quickActive = except => active().find(g => g.quick && g.id !== except);
 const TASKY = /^(send|write|call|email|draft|make|do|finish|work|read|go|buy|clean|fix|post|run|start|try|practice|practise|study|meet|visit|book|plan|prepare|review|update|create|build|learn)\b/i;
+const jr = g => { if (!Array.isArray(g.journal)) g.journal = []; if (typeof g.notes === "string") { if (g.notes.trim()) g.journal.push({ id: uid(), at: g.created || Date.now(), title: "Notes", body: g.notes, kr: "" }); delete g.notes; } return g.journal; };
+const whenTxt = t => { const d = new Date(t), now = new Date(), tm = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); return d.toDateString() === now.toDateString() ? `Today ${tm}` : d.toDateString() === new Date(Date.now() - DAY).toDateString() ? `Yesterday ${tm}` : `${d.toLocaleDateString(undefined, { month: "short", day: "numeric", ...(d.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}) })} · ${tm}`; };
+const plainLines = t => String(t || "").split("\n").map(l => l.replace(/^\s*(•|-|\*|\d+\.)\s+/, "").trim()).filter(Boolean);
+const noteRow = (g, n) => { const ls = plainLines(n.body), t = n.title.trim() || ls[0] || "Untitled", pv = (n.title.trim() ? ls : ls.slice(1)).join(" · "), k = n.kr && g.krs.find(x => x.id === n.kr);
+  return `<a class="nrow" href="#/n/${g.id}/${n.id}"><div class="row sp" style="align-items:baseline;gap:12px"><span class="nt">${esc(t)}</span><span class="meta" style="font-size:12px;white-space:nowrap">${whenTxt(n.at)}</span></div>${pv ? `<div class="np">${esc(pv)}</div>` : ""}${k ? `<div class="meta" style="font-size:12px;margin-top:3px">About ${esc(k.t)}</div>` : ""}</a>`; };
+const revRow = (g, a, i) => `<a class="nrow" href="#/rv/${g.id}/${i}"><div class="row sp" style="align-items:baseline;gap:12px"><span class="nt"><span class="amb" style="font-size:12px;margin-right:6px">●</span>${a.final ? "Final review" : "Review"}</span><span class="meta" style="font-size:12px;white-space:nowrap">${whenTxt(a.at)}</span></div><div class="np">${esc([a.worked && "Worked: " + a.worked, a.didnt && "Didn't: " + a.didnt, a.change && "Next: " + a.change].filter(Boolean).join(" · ") || a.happened || "")}</div></a>`;
 const kids = g => active().filter(x => x.parent === g.id);
 const szl = g => g.quick ? "Tonight" : SIZES[g.size][0];
 const lessons = (except) => done().filter(g => g.lesson && g.id !== except);
@@ -296,13 +309,12 @@ function viewGoal(id) {
       <div style="margin-top:2px">${plansOf(g).map(x => `<div class="plan"><span class="ob">${x.ob ? `Obstacle · ${esc(x.ob)}` : "Obstacle · not named yet"}</span><span class="it">${x.if || x.then ? `<i>If</i> ${esc(x.if)}, <i>then</i> ${esc(x.then)}` : `<span class="muted">If … then …</span>`}</span></div>`).join("")}</div>
     </section>
 
-    <section class="sec"><h2 class="k">Notes</h2><label class="sr" for="g-notes">Notes for this goal</label><textarea class="in" id="g-notes" data-note="${g.id}" placeholder="Links, ideas, context, anything that helps. Saved as you type." style="margin-top:10px;min-height:96px;background:none">${esc(g.notes || "")}</textarea></section>
-
-    <section class="sec"><div class="row sp"><h2 class="k">Reviews</h2><span class="meta">${g.quick ? "after the night" : CADENCE[g.size] ? `every ${CADENCE[g.size] === 7 ? "week" : "month"}` : "at the end"}${kept(g) ? ` · changes kept <b style="color:var(--ink)">${kept(g).txt}</b>` : ""}</span></div>
-      <div class="stack" style="margin-top:12px">${(() => { const card = a => `<div class="card aar"><div class="meta" style="font-size:13px">${a.final ? "Final review" : "Review"} · ${fmt(a.at)}</div>
-        ${a.happened ? `<div><b>Happened</b> ${esc(a.happened)}</div>` : ""}${a.follow ? `<div><b>Last change</b> ${{ yes: "kept", partly: "partly kept", no: "not kept" }[a.follow]}</div>` : ""}${a.worked ? `<div><b>Worked</b> ${esc(a.worked)}</div>` : ""}${a.didnt ? `<div><b>Didn't</b> ${esc(a.didnt)}</div>` : ""}${a.why && !a.worked && !a.didnt ? `<div><b>Why</b> ${esc(a.why)}</div>` : ""}${a.change ? `<div><b>Next</b> ${esc(a.change)}</div>` : ""}</div>`, rv = g.aars.slice().reverse();
-        return rv.length ? card(rv[0]) + (rv.length > 1 ? `<details><summary class="meta" style="min-height:44px;display:flex;align-items:center;cursor:pointer">${rv.length - 1} earlier review${rv.length > 2 ? "s" : ""}</summary><div class="stack">${rv.slice(1).map(card).join("")}</div></details>` : "") : `<p class="meta" style="margin:0">${g.quick ? "One short review after the night." : "Two minutes, " + (CADENCE[g.size] ? `every ${CADENCE[g.size] === 7 ? "week" : "month"}` : "at the end") + ". What happened, what worked, what didn't, what's next."}</p>`; })()}
-      ${live && !g.quick ? `<a class="btn ${reviewDue(g) && daysLeft(g) >= 0 ? "pri" : "ghost"} block" href="#/r/${g.id}">Review now</a>` : ""}</div>
+    <section class="sec"><div class="row sp"><h2 class="k">Notes</h2><a class="link" href="#/n/${g.id}/new">+ Note</a></div>
+      <div class="meta" style="margin-top:2px;font-size:13px">${g.quick ? "Review after the night" : "Reviews " + (CADENCE[g.size] ? `every ${CADENCE[g.size] === 7 ? "week" : "month"}` : "at the end")}${kept(g) ? ` · changes kept ${kept(g).txt}` : ""}</div>
+      ${(() => { const nf = S.noteF || "all", items = [...jr(g).map(n => ({ k: "n", at: n.at, n })), ...g.aars.map((a, i) => ({ k: "r", at: a.at, a, i }))].sort((x, y) => y.at - x.at), both = jr(g).length && g.aars.length, show = items.filter(x => nf === "all" || (nf === "notes" ? x.k === "n" : x.k === "r"));
+        return `${both ? `<div class="chips" style="margin-top:12px">${[["all", "All"], ["notes", "Notes"], ["reviews", "Reviews"]].map(([k, t]) => `<button class="chip ${nf === k ? "on" : ""}" aria-pressed="${nf === k}" data-act="notef" data-v="${k}" style="min-height:34px">${t}</button>`).join("")}</div>` : ""}
+        <div style="margin-top:6px">${show.length ? show.slice(0, 60).map(x => x.k === "n" ? noteRow(g, x.n) : revRow(g, x.a, x.i)).join("") : `<p class="meta" style="margin:8px 0 0">Ideas, links, what you learn along the way. Each note is dated; your reviews land here too.</p>`}</div>`; })()}
+      ${live && !g.quick ? `<a class="btn ${reviewDue(g) && daysLeft(g) >= 0 ? "pri" : "ghost"} block" href="#/r/${g.id}" style="margin-top:14px">Review now</a>` : ""}
     </section>
 
     ${ls.length && live ? `<section class="sec"><h2 class="k">A lesson for this</h2><a class="lesson" href="#/g/${ls[0].id}" style="margin-top:12px">${esc(ls[0].lesson)}<div class="meta" style="margin-top:4px;font-size:13px">from ${esc(ls[0].title)}</div></a></section>` : ""}
@@ -420,11 +432,31 @@ function viewReview(id, final) {
     ${q[0] === "follow" ? `<button class="btn block" data-act="rnext" style="margin-top:22px;background:none;color:var(--mut)">Skip</button>` : `<button class="btn pri block" data-act="rnext" style="margin-top:22px">${last ? (g.quick ? "Save the lesson" : final ? "Close the goal" : "Save review") : "Next"}</button>`}`;
 }
 
+let N = null;
+function curNote(gid, nid) { const g = G(gid); if (!g) return null; const f = jr(g).find(n => n.id === nid); if (f) return f; if (N && N.id === nid && N.gid === gid) return N; return null; }
+function viewNote(gid, nid) {
+  const g = G(gid); if (!g) return `<div class="empty">This goal is gone. <a class="link" href="#/">Back</a></div>`;
+  const n = curNote(gid, nid); if (!n) return viewGoal(gid);
+  return `<div class="row sp"><a class="link" href="#/g/${g.id}" style="color:var(--mut);min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${I.back} ${esc(g.title)}</a>${jr(g).includes(n) ? `<button class="iconb" data-act="ndel" data-id="${g.id}" aria-label="Delete note" style="color:var(--mut)">${I.trash}</button>` : `<span style="width:44px"></span>`}</div>
+    <div class="meta" style="font-size:13px;margin-top:8px">${whenTxt(n.at)}${n.edited ? ` · edited ${whenTxt(n.edited)}` : ""}</div>
+    <label class="sr" for="n-title">Title</label><input class="nti" id="n-title" data-n="title" value="${esc(n.title)}" placeholder="Title" autocomplete="off">
+    ${g.krs.length ? `<div class="chips" style="margin:6px 0 4px">${[{ id: "", t: "General" }, ...g.krs].map(k => `<button class="chip ${(n.kr || "") === k.id ? "on" : ""}" aria-pressed="${(n.kr || "") === k.id}" data-act="nkr" data-v="${k.id}" style="min-height:32px;font-size:13px;font-weight:500">${esc(k.t)}</button>`).join("")}</div>` : ""}
+    <div class="row" style="gap:8px;margin:10px 0 12px;border-bottom:1px solid #22252b;padding-bottom:12px"><button class="chip" data-act="nfmt" data-v="b" aria-label="Bulleted list">• List</button><button class="chip" data-act="nfmt" data-v="n" aria-label="Numbered list">1. List</button></div>
+    <label class="sr" for="n-body">Note</label><textarea class="nbody" id="n-body" data-n="body" placeholder="Write… Start a line with • or 1. for a list.">${esc(n.body)}</textarea>`;
+}
+function viewRv(gid, i) {
+  const g = G(gid), a = g && g.aars[+i]; if (!a) return viewGoal(gid);
+  const row = (t, v) => v ? `<div style="padding:14px 0;border-bottom:1px solid #22252b"><div class="meta" style="font-size:13px">${t}</div><div style="margin-top:4px;font-size:16px;line-height:1.5;white-space:pre-wrap">${esc(v)}</div></div>` : "";
+  return `<a class="link" href="#/g/${g.id}" style="color:var(--mut)">${I.back} ${esc(g.title)}</a>
+    <div class="meta" style="font-size:13px;margin-top:8px"><span class="amb">●</span> ${a.final ? "Final review" : "After-action review"} · ${whenTxt(a.at)}</div>
+    <h1 style="margin-top:6px">${a.final ? "Final review" : "Review"}</h1>
+    <div style="margin-top:10px">${row("Last time's change", a.follow ? { yes: "Kept", partly: "Partly kept", no: "Not kept" }[a.follow] + (a.followOf ? `: ${a.followOf}` : "") : "")}${row("What I set out to do", a.planned)}${row("What happened", a.happened)}${row("What worked, and why", a.worked)}${row("What didn't, and why", a.didnt)}${row("Why", !a.worked && !a.didnt ? a.why : "")}${row("Next", a.change)}${a.final ? row("Score", g.score != null ? g.score.toFixed(1) : "") + row("Lesson", g.lesson) : ""}</div>`;
+}
 function viewGuide() {
   const sec = (id, t, body) => `<section class="sec" id="${id}"><h2 style="font-size:21px;margin-bottom:8px">${t}</h2>${body}</section>`;
   const li = a => `<ul style="padding-left:20px;margin:8px 0;display:flex;flex-direction:column;gap:8px">${a.map(x => `<li>${x}</li>`).join("")}</ul>`;
   const ex = t => `<div class="card small" style="margin-top:10px;color:#cfccc4">${t}</div>`;
-  const toc = [["loop", "The loop"], ["wish", "Wish"], ["outcomes", "Outcomes"], ["obstacle", "Obstacle and plan"], ["okr", "OKR tips"], ["actions", "High-leverage actions"], ["rhythm", "Your rhythm"], ["review", "Reviews"], ["sizes", "Small and big"], ["traps", "Traps"]];
+  const toc = [["loop", "The loop"], ["wish", "Wish"], ["outcomes", "Outcomes"], ["obstacle", "Obstacle and plan"], ["okr", "OKR tips"], ["actions", "High-leverage actions"], ["rhythm", "Your rhythm"], ["review", "Reviews"], ["notes", "Notes"], ["sizes", "Small and big"], ["traps", "Traps"]];
   return `<a class="link" href="#/" data-act="back" style="color:var(--mut)">${I.back} Back</a>
     <div class="k amb" style="margin-top:6px">Guide</div><h1 style="margin-top:6px">How to use Arc well</h1>
     <p class="muted" style="margin:8px 0 0">Ten minutes to read once. After that, the app walks you through it.</p>
@@ -441,6 +473,7 @@ function viewGuide() {
     ${sec("actions", "High-leverage actions", li(["Your outcomes are <b>lag measures</b>: they tell you whether you got there, but only after the fact. Actions are <b>lead measures</b>: in your control, done now, and they move the outcomes. (The idea comes from <i>The 4 Disciplines of Execution</i>.)", "To find one, ask: <i>what single action, done now, would move this most, or make the rest easier?</i>", "Tap <b>+ Action</b> on any goal and choose when: <b>Now</b>, <b>Today</b>, <b>Tomorrow</b>, <b>This week</b>, <b>On a day</b> you pick, or a <b>Period</b>. Scheduled ones wait under <b>Coming up</b> and move to <b>Actions now</b> on their day. Already did it? Log it as done.", "Arc caps it at <b>three open actions this week</b> per goal; later ones can be scheduled freely. More than that at once and they turn into a to-do list.", "Check them off as you go. A missed action isn't a failure; it's data for your next review.", "Repeat what works: past actions appear as one-tap suggestions."]))}
     ${sec("rhythm", "Your rhythm", li(["<b>Morning, one minute:</b> open Arc and tap <b>Rehearse</b> on your focus goal: wish, outcomes, obstacle, plan, pictured one by one. Add today's high-leverage action if there isn't one.", "<b>During the day:</b> tick actions and log progress on outcomes as it happens. A tap is enough.", "<b>Evening:</b> for a night that matters, make a <b>quick plan</b>: wish, outcomes, obstacle and if–then on one screen. Review it the next morning.", "<b>Once a week, two minutes:</b> review each goal Arc flags, update its if–then, and log this week's actions.", "<b>One focus at a time.</b> Keep a few goals moving, but give one the front page each day. Use <b>Switch</b> when that changes."]))}
     ${sec("review", "Reviews", `<p>The after-action review was developed by the US Army to learn from every exercise, and it suits a single evening as well as a quarter. A 2013 meta-analysis (Tannenbaum and Cerasoli) found structured debriefs improve performance by about 20–25% on average, for individuals as well as teams, when they are reflective, specific and about learning rather than blame.</p>` + li(["<b>Did you make last time's change?</b> Each review starts by checking the change you committed to last time. Following through is the whole point; your goal page shows how many changes you've kept.", "<b>What did you plan?</b> and <b>What happened?</b> Arc fills both in from your outcomes and actions; adjust and move on.", "<b>What worked, and why?</b> Reviewing successes, not only failures, makes you learn more (Ellis and Davidi, 2005).", "<b>What didn't work, and why?</b> Look for causes you control: a choice, a habit, a plan. Facts, not blame.", "<b>What will you keep, and what will you change?</b> One change, written as your next if–then. Add it as a new if–then plan, or let it replace the plan it fixes.", "At the end, give an <b>honest score</b> from 0 to 1 and write <b>one lesson</b> you'd tell yourself before the next goal. Make it an instruction: “Block the hour before lunch”, not “I was distracted”.", "Finished goals keep their score and lesson. <b>Try it again, better</b> restarts a goal with what you learned."]))}
+    ${sec("notes", "Notes", li(["Each goal has its own notebook: tap <b>+ Note</b> on the goal page. A note has a title and a body; start a line with <b>•</b> or <b>1.</b> (or tap the list buttons) and the list carries on when you press Enter. Press Enter twice to end it.", "Every note is time-stamped. Tie one to an outcome when it is about that result; leave it on General otherwise.", "Your reviews live in the same list as a special kind of note, so the story of a goal reads top to bottom: newest first."]))}
     ${sec("sizes", "Small and big", li(["<b>Tonight or one moment:</b> quick plan. Review the next morning.", "<b>A day or a week:</b> one or two outcomes, a review at the end.", "<b>A month or a quarter:</b> two or three outcomes, a review every week.", "<b>A year:</b> a review every month. Break it into quarter goals for the next three months, so the big one keeps moving."]))}
     ${sec("traps", "Traps to avoid", li(["<b>Too many goals.</b> Three per horizon is the cap, and one focus a day.", "<b>Tasks posing as outcomes.</b> If you can do it today with certainty, it's an action.", "<b>A vague plan.</b> “Try harder” isn't an if–then. Name the moment and the action.", "<b>Skipping reviews.</b> They take two minutes and are where the learning happens.", "<b>Only tracking outcomes.</b> If the numbers aren't moving, look at your actions: are they really the high-leverage ones?"]))}
     </div>
@@ -465,6 +498,8 @@ function render() {
   } else if (p[0] === "r") { html = viewReview(p[1], p[2] === "final"); flow = !!(G(p[1]) && G(p[1]).status === "active"); }
   else if (p[0] === "g") html = viewGoal(p[1]);
   else if (p[0] === "guide") html = viewGuide();
+  else if (p[0] === "n") { if (p[2] === "new" || !p[2]) { N = { gid: p[1], id: uid(), at: Date.now(), title: "", body: "", kr: "" }; location.replace(`#/n/${p[1]}/${N.id}`); return; } html = viewNote(p[1], p[2]); flow = true; }
+  else if (p[0] === "rv") html = viewRv(p[1], p[2]);
   else if (p[0] === "goals") { html = viewGoals(); tab = "goals"; }
   else { html = viewToday(); tab = "today"; }
   app.className = flow ? "flow" : "";
@@ -472,7 +507,7 @@ function render() {
   if (h !== lastRoute) { app.classList.add("enter"); scrollTo(0, 0); lastRoute = h; }
   $("#tabs").hidden = flow;
   document.querySelectorAll("[data-tab]").forEach(a => a.classList.toggle("on", a.dataset.tab === tab));
-  const nt = $("#g-notes"); if (nt) nt.style.height = Math.max(96, nt.scrollHeight + 2) + "px";
+  const nb = $("#n-body"); if (nb) { nb.style.height = "auto"; nb.style.height = Math.max(innerHeight * .5, nb.scrollHeight + 4) + "px"; if (!$("#n-title").value && !nb.value) setTimeout(() => $("#n-title").focus(), 50); }
   if (flow) { const i = app.querySelector("input.in:not([type=date]), textarea"); if (i && !i.value && matchMedia("(hover: hover)").matches) i.focus(); }
 }
 let editStep = 0;
@@ -564,6 +599,12 @@ document.addEventListener("click", async e => {
   else if (a === "settings") settingsSheet();
   else if (a === "back") { e.preventDefault(); if (history.length > 1 && lastFrom) history.back(); else location.hash = "#/"; }
   else if (a === "seg") { }
+  else if (a === "notef") { S.noteF = el.dataset.v; save(); render(); }
+  else if (a === "nkr") { const [, , gid, nid] = location.hash.split("/"), n = curNote(gid, nid); if (n) { n.kr = el.dataset.v; if (jr(G(gid)).includes(n)) save(); render(); } }
+  else if (a === "nfmt") { const t = $("#n-body"), v = t.value, p = t.selectionStart, ls = v.lastIndexOf("\n", p - 1) + 1, le = v.indexOf("\n", p) < 0 ? v.length : v.indexOf("\n", p), line = v.slice(ls, le), bare = line.replace(/^\s*(•|-|\d+\.)\s+/, "");
+    let mk = ""; if (el.dataset.v === "b") mk = /^\s*(•|-)\s/.test(line) ? "" : "• "; else { if (/^\s*\d+\.\s/.test(line)) mk = ""; else { const pl = v.slice(0, Math.max(0, ls - 1)).split("\n").pop(), pm = pl.match(/^\s*(\d+)\.\s/); mk = `${pm ? +pm[1] + 1 : 1}. `; } }
+    t.setRangeText(mk + bare, ls, le, "end"); t.focus(); t.dispatchEvent(new Event("input", { bubbles: true })); }
+  else if (a === "ndel") { const [, , gid, nid] = location.hash.split("/"), gg = G(gid); if (confirm("Delete this note?")) { gg.journal = jr(gg).filter(x => x.id !== nid); save(); location.replace(`#/g/${gid}`); toast("Note deleted"); } }
   else if (a === "homef") { S.homeF = el.dataset.v; save(); render(); }
   else if (a === "size") { S.sizeF = el.dataset.v; save(); render(); }
   else if (a === "log") { if (g.krs.length) logSheet(g); else { g.ticked = !g.ticked; save(); render(); if (g.ticked) toast("Done. Close it with a quick review"); } }
@@ -650,13 +691,23 @@ document.addEventListener("click", e => { const l = e.target.closest("a[data-ste
 let lastFrom = false; addEventListener("hashchange", () => { lastFrom = true; });
 document.addEventListener("input", e => {
   const t = e.target, D = S.draft;
-  if (t.dataset.note) { const g = G(t.dataset.note); if (g) { g.notes = t.value; save(); } t.style.height = "auto"; t.style.height = Math.max(96, t.scrollHeight + 2) + "px"; return; }
+  if (t.dataset.n) { const [, , gid, nid] = location.hash.split("/"), g = G(gid), n = curNote(gid, nid); if (!g || !n) return; n[t.dataset.n] = t.value;
+    const has = n.title.trim() || n.body.trim(), inJ = jr(g).includes(n);
+    if (has && !inJ) { delete n.gid; jr(g).push(n); N = null; const d = $("[data-act=ndel]"); } else if (!has && inJ) { g.journal = jr(g).filter(x => x !== n); N = { ...n, gid }; }
+    else if (inJ && Date.now() - n.at > 120000) n.edited = Date.now();
+    save(); if (t.id === "n-body") { t.style.height = "auto"; t.style.height = Math.max(innerHeight * .5, t.scrollHeight + 4) + "px"; } return; }
   if (t.dataset.d && D) { D[t.dataset.d] = t.value; save(); }
   else if (t.dataset.kr !== undefined && D) { D.krs[+t.dataset.kr][t.dataset.f] = t.value; save(); if (t.dataset.f === "t") { const n = t.closest(".krf") && t.closest(".krf").querySelector(".nudge"); if (n) n.hidden = !TASKY.test(t.value.trim()); } }
   else if (t.dataset.a && A && $("#asheet")) A[t.dataset.a] = t.value;
   else if (t.dataset.wm !== undefined && D) { more(D.woop)[+t.dataset.wm][t.dataset.f] = t.value; save(); }
   else if (t.dataset.w && D) { D.woop[t.dataset.w] = t.value; save(); }
   else if (t.dataset.r && R) R.a[t.dataset.r] = t.value;
+});
+document.addEventListener("keydown", e => {
+  const t = e.target;
+  if (e.key === "Enter" && t.id === "n-title") { e.preventDefault(); $("#n-body").focus(); return; }
+  if (e.key === "Enter" && t.id === "n-body" && !e.shiftKey && !e.isComposing) { const v = t.value, p = t.selectionStart, ls = v.lastIndexOf("\n", p - 1) + 1, line = v.slice(ls, p), m = line.match(/^(\s*)(•|-|\d+\.)\s/);
+    if (m && t.selectionEnd === p) { e.preventDefault(); if (line.trim() === m[2]) { t.setRangeText("", ls, p, "end"); } else { const nx = /\d/.test(m[2]) ? `${parseInt(m[2]) + 1}. ` : `${m[2]} `; t.setRangeText("\n" + m[1] + nx, p, p, "end"); } t.dispatchEvent(new Event("input", { bubbles: true })); return; } }
 });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("input.in")) { e.preventDefault(); const b = $("#asheet [data-act=asave]") || $("[data-act=fnext]") || $("[data-act=qsave]"); if (b) b.click(); } });
 $("#file").addEventListener("change", async e => {
