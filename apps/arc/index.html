@@ -128,7 +128,7 @@
 <input type="file" id="file" accept="application/json,.json" hidden>
 <script>
 "use strict";
-const VER = 4, KEY = "arc", DAY = 864e5;
+const VER = 5, KEY = "arc", DAY = 864e5;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -175,6 +175,12 @@ const plansOf = g => [{ ob: g.woop.ob, if: g.woop.if, then: g.woop.then }, ...mo
 const planTxt = x => x.if && x.then ? `If ${esc(x.if)}, then ${esc(x.then)}` : x.then ? esc(x.then) : "";
 const szl = g => g.quick ? "Tonight" : SIZES[g.size][0];
 const lessons = (except) => done().filter(g => g.lesson && g.id !== except);
+const STOP = new Set("that this with from your have will what when then into more less than them they their there about after before just make made over each only also very much some week month year today tonight".split(" "));
+const words = t => new Set(String(t || "").toLowerCase().match(/[a-z\u00c0-\u024f0-9]{4,}/g)?.filter(w => !STOP.has(w)).map(w => w.replace(/(ing|ed|es|s)$/, "")) || []);
+const relLessons = (text, size, except) => { const q = words(text); return lessons(except).map(g => { const w = words(g.title + " " + g.lesson + " " + g.krs.map(k => k.t).join(" ")); let n = 0; q.forEach(x => { if (w.has(x)) n++; }); return { g, n: n * 2 + (g.size === size ? 1 : 0) }; }).sort((a, b) => b.n - a.n || b.g.closedAt - a.g.closedAt).map(x => x.g); };
+const goalText = g => g.title + " " + g.krs.map(k => k.t).join(" ");
+const lastChange = g => { if (g.quick) { const q = done().find(x => x.quick && x.id !== g.id && x.lesson && Date.now() - x.closedAt < 14 * DAY); return q ? { t: q.lesson, from: q.title } : null; } const a = g.aars.slice().reverse().find(x => x.change); return a ? { t: a.change } : null; };
+const kept = g => { const f = g.aars.filter(a => a.follow); if (!f.length) return null; const n = f.filter(a => a.follow === "yes").length, pt = f.filter(a => a.follow === "partly").length; return { n, of: f.length, txt: `${n} of ${f.length}${pt ? ` (${pt} partly)` : ""}` }; };
 
 /* ---------- icons ---------- */
 const I = {
@@ -189,7 +195,7 @@ const arcSVG = p => `<svg class="arc" viewBox="0 0 240 136" role="img" aria-labe
 
 /* ---------- views ---------- */
 function viewToday() {
-  const f = focusGoal(), others = active().filter(g => g !== f).sort((a, b) => endOf(a.due) - endOf(b.due)), ls = lessons();
+  const f = focusGoal(), others = active().filter(g => g !== f).sort((a, b) => endOf(a.due) - endOf(b.due)), ls = f ? relLessons(goalText(f), f.size) : lessons();
   const head = `<div class="row sp"><div class="k">${new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</div><span class="row" style="gap:0"><a class="iconb" href="#/guide" aria-label="Guide">${I.book}</a><button class="iconb" data-act="settings" aria-label="Settings">${I.gear}</button></span></div>`;
   if (!f) return head + `<div class="empty" style="padding-top:60px">${arcSVG(0)}<h1 style="color:var(--ink);margin-top:10px">Start with one goal</h1>
     <p class="small" style="max-width:320px;margin:10px auto 22px">Small or big: a task for today or a year's ambition. Arc helps you aim it (OKR), plan around what stops you (WOOP) and learn from it (AAR).</p>
@@ -237,7 +243,7 @@ function viewGoals() {
 
 function viewGoal(id) {
   const g = G(id); if (!g) return `<div class="empty">This goal is gone. <a class="link" href="#/">Back to today</a></div>`;
-  const live = g.status === "active", isF = live && (focusGoal() || {}).id === g.id, ls = lessons(g.id).slice(0, 2);
+  const live = g.status === "active", isF = live && (focusGoal() || {}).id === g.id, ls = relLessons(goalText(g), g.size, g.id).slice(0, 2);
   return `<a class="link" href="#/goals" data-act="back" style="color:var(--mut)">${I.back} Goals</a>
     <div class="k" style="margin-top:6px"><span class="amb">${szl(g)}</span> · ${live ? leftTxt(g) : `closed ${fmt(g.closedAt)}`}${isF ? " · Focus" : ""}</div>
     <h1 style="margin-top:6px"><span class="sr">Wish: </span>${esc(g.title)}</h1>
@@ -258,9 +264,9 @@ function viewGoal(id) {
       <div class="stack" style="margin-top:8px">${plansOf(g).map((x, n, all) => `<div class="woop"${all.length > 1 ? ` style="${n ? "border-top:1px solid var(--line);padding-top:12px" : ""}"` : ""}>${all.length > 1 ? `<span></span><span class="k" style="font-size:11px">${n ? `Plan ${n + 1}` : "Main plan"}</span>` : ""}<b>O</b><span>${esc(x.ob) || `<span class="muted">The obstacle inside you</span>`}</span><b>P</b><span>${x.if || x.then ? `<i>If</i> ${esc(x.if)}, <i>then</i> ${esc(x.then)}` : `<span class="muted">If … then …</span>`}</span></div>`).join("")}</div>
     </section>
 
-    <section class="sec"><div class="row sp"><h2 class="k">After-action reviews</h2><span class="small muted">${g.quick ? "after the night" : CADENCE[g.size] ? `every ${CADENCE[g.size] === 7 ? "week" : "month"}` : "at the end"}</span></div>
+    <section class="sec"><div class="row sp"><h2 class="k">After-action reviews</h2><span class="small muted">${g.quick ? "after the night" : CADENCE[g.size] ? `every ${CADENCE[g.size] === 7 ? "week" : "month"}` : "at the end"}${kept(g) ? ` · changes kept <b style="color:var(--ink)">${kept(g).txt}</b>` : ""}</span></div>
       <div class="stack" style="margin-top:8px">${g.aars.slice().reverse().map(a => `<div class="card aar"><div class="k" style="font-size:11px">${a.final ? "Final review" : "Review"} · ${fmt(a.at)}</div>
-        ${a.planned ? `<div><b>Planned</b> ${esc(a.planned)}</div>` : ""}${a.happened ? `<div><b>Happened</b> ${esc(a.happened)}</div>` : ""}${a.why ? `<div><b>Why</b> ${esc(a.why)}</div>` : ""}${a.change ? `<div><b>Keep / change</b> ${esc(a.change)}</div>` : ""}</div>`).join("") || `<p class="small muted" style="margin:0">No reviews yet.</p>`}
+        ${a.planned ? `<div><b>Planned</b> ${esc(a.planned)}</div>` : ""}${a.happened ? `<div><b>Happened</b> ${esc(a.happened)}</div>` : ""}${a.follow ? `<div><b>Last change</b> ${{ yes: "kept", partly: "partly kept", no: "not kept" }[a.follow]}</div>` : ""}${a.worked ? `<div><b>Worked</b> ${esc(a.worked)}</div>` : ""}${a.didnt ? `<div><b>Didn't</b> ${esc(a.didnt)}</div>` : ""}${a.why && !a.worked && !a.didnt ? `<div><b>Why</b> ${esc(a.why)}</div>` : ""}${a.change ? `<div><b>Keep / change</b> ${esc(a.change)}</div>` : ""}</div>`).join("") || `<p class="small muted" style="margin:0">No reviews yet.</p>`}
       ${live && !g.quick ? `<a class="btn ${reviewDue(g) && daysLeft(g) >= 0 ? "pri" : "ghost"} block" href="#/r/${g.id}">${I.review} Review now</a>` : ""}</div>
     </section>
 
@@ -290,7 +296,7 @@ const FLOW = [
 const krForm = (k, i) => `<div class="krf"><label class="sr" for="kt${i}">Outcome ${i + 1}</label><input class="in" id="kt${i}" data-kr="${i}" data-f="t" value="${esc(k.t)}" placeholder="${["e.g. Case studies published", "e.g. Site is live", "Another outcome"][i] || "Another outcome"}" autocomplete="off">
   <div class="nums" style="grid-template-columns:1.2fr 1fr 1fr 44px"><label class="small muted" style="display:flex;flex-direction:column;gap:4px">Target<input class="in" inputmode="decimal" data-kr="${i}" data-f="target" value="${k.target}" placeholder="yes"></label><label class="small muted" style="display:flex;flex-direction:column;gap:4px">Starts at<input class="in" inputmode="decimal" data-kr="${i}" data-f="start" value="${k.start}" placeholder="0"></label><label class="small muted" style="display:flex;flex-direction:column;gap:4px">Unit<input class="in" data-kr="${i}" data-f="unit" value="${esc(k.unit)}" placeholder="km, €…"></label><button class="iconb" data-act="krdel" data-v="${i}" aria-label="Remove" style="align-self:end">${I.x}</button></div></div>`;
 function viewFlow() {
-  const D = S.draft, s = D.step, f = FLOW[s], ls = lessons(D.edit).slice(0, 3);
+  const D = S.draft, s = D.step, f = FLOW[s], ls = relLessons(D.title + " " + D.krs.map(k => k.t).join(" "), D.size, D.edit).slice(0, 3);
   let body = "";
   if (s === 0) body = `<label class="f" for="d-title">Wish</label><input class="in" id="d-title" data-d="title" value="${esc(D.title)}" placeholder="e.g. Launch my portfolio site" autocomplete="off" enterkeyhint="next">
     <label class="f">Size</label><div class="chips">${Object.entries(SIZES).map(([k, v]) => `<button class="chip ${D.size === k ? "on" : ""}" aria-pressed="${D.size === k}" data-act="dsize" data-v="${k}">${v[0]}</button>`).join("")}</div>
@@ -300,7 +306,7 @@ function viewFlow() {
   if (s === 2) body = `<label class="f" for="w3">${more(D.woop).length ? "Main obstacle" : "Obstacle"}</label><input class="in" id="w3" data-w="ob" value="${esc(D.woop.ob)}" placeholder="e.g. I polish instead of shipping">
     ${more(D.woop).map((x, i) => `<div class="row" style="margin-top:4px"><label class="f" for="wm${i}" style="flex:1">Obstacle ${i + 2}</label><button class="iconb" data-act="wmdel" data-v="${i}" aria-label="Remove obstacle ${i + 2}" style="margin-top:8px">${I.x}</button></div><input class="in" id="wm${i}" data-wm="${i}" data-f="ob" value="${esc(x.ob)}" placeholder="Another obstacle">`).join("")}
     ${more(D.woop).length < 2 ? `<button class="btn ghost block sm" data-act="wmadd" style="border-style:dashed;min-height:44px;margin-top:14px">+ Add another obstacle</button>` : ""}
-    ${ls.length ? `<div class="card" style="margin-top:18px"><div class="k" style="font-size:11px">Your lessons from past goals</div>${ls.map(x => `<div class="small" style="margin-top:6px">“${esc(x.lesson)}”</div>`).join("")}</div>` : ""}`;
+    ${ls.length ? `<div class="card" style="margin-top:18px"><div class="k" style="font-size:11px">Lessons from similar goals</div>${ls.map(x => `<div class="small" style="margin-top:6px">“${esc(x.lesson)}”</div>`).join("")}</div>` : ""}`;
   if (s === 3) { const ph = o => esc(o ? o.charAt(0).toLowerCase() + o.slice(1).replace(/^i /, "I ") : "the obstacle shows up"); const pairs = [{ ob: D.woop.ob, if: D.woop.if, then: D.woop.then }, ...more(D.woop)];
     body = pairs.map((x, i) => `${pairs.length > 1 || x.ob ? `<div class="k" style="font-size:11px;margin-top:${i ? 20 : 12}px">${pairs.length > 1 ? (i ? `Obstacle ${i + 1}` : "Main obstacle") + ": " : "Obstacle: "}<span style="text-transform:none;letter-spacing:0;color:var(--ink)">${esc(x.ob) || "—"}</span></div>` : ""}
     <div class="row" style="margin-top:8px"><span class="muted" style="width:40px">If</span><input class="in" ${i ? `data-wm="${i - 1}" data-f="if"` : `id="w4" data-w="if"`} aria-label="If" value="${esc(x.if)}" placeholder="${ph(x.ob)}"></div>
@@ -318,7 +324,7 @@ function viewFlow() {
 }
 
 function viewQuick() {
-  const D = S.draft, ls = lessons(D.edit).slice(0, 2);
+  const D = S.draft, ls = relLessons(D.title, "day", D.edit).slice(0, 2);
   return `<div class="row sp"><button class="iconb" data-act="fclose" aria-label="Close" style="margin-left:-10px">${I.x}</button><span class="small muted" style="font-weight:600">${D.edit ? "Edit · " : ""}Quick plan</span><span style="width:44px"></span></div>
     <div class="k amb" style="margin-top:14px">Tonight · WOOP</div><h1 class="q" style="margin-top:6px">What do you want from tonight?</h1>
     <label class="f" for="q-w">Wish</label><input class="in" id="q-w" data-d="title" value="${esc(D.title)}" placeholder="e.g. Finish the proposal draft" autocomplete="off">
@@ -335,38 +341,45 @@ function viewQuick() {
 
 /* ---------- review flow ---------- */
 let R = null;
-const QS = [
-  ["planned", "What did you set out to do?", "Your plan for this stretch."],
-  ["happened", "What actually happened?", "Facts, not judgments."],
-  ["why", "Why the difference?", "Find the cause you control. What worked counts too."],
-  ["change", "What will you keep, and what will you change?", "One change, best written as your next if–then."]
-];
+const QS = {
+  planned: ["planned", "What did you set out to do?", "Filled in from your outcomes and actions. Adjust if needed."],
+  happened: ["happened", "What actually happened?", "Facts, not judgments. Your numbers are filled in."],
+  worked: ["worked", "What worked, and why?", "Name it so you can repeat it. Successes teach as much as mistakes."],
+  didnt: ["didnt", "What didn't work, and why?", "Look for the cause you control: a choice, a habit, a plan. Facts, not blame."],
+  change: ["change", "What will you keep, and what will you change?", "One change, best written as your next if–then."]
+};
 function reviewSteps(g, final) {
-  if (g.quick) return [QS[1], QS[2], ["change", "What will you do differently next time?", "One line. It becomes your lesson."]];
-  return final ? [...QS, ["score", "How did it go, from 0 to 1?", "In OKR, 0.7 is a strong result; 1.0 every time means you aimed low."], ["lesson", "One lesson for next time", "It comes back when you plan your next goals."]] : QS;
+  const lc = lastChange(g), f = lc ? [["follow", g.quick ? "Did you do what you said last time?" : "Did you make last time's change?", ""]] : [];
+  if (g.quick) return [...f, QS.happened, QS.worked, QS.didnt, ["change", "What will you do differently next time?", "One line. It becomes your lesson, and Arc asks about it next time."]];
+  const base = [...f, QS.planned, QS.happened, QS.worked, QS.didnt, QS.change];
+  return final ? [...base, ["score", "How did it go, from 0 to 1?", "In OKR, 0.7 is a strong result; 1.0 every time means you aimed low."], ["lesson", "One lesson for next time", "An instruction to your future self. It comes back when you plan similar goals."]] : base;
 }
 function viewReview(id, final) {
   const g = G(id); if (!g || g.status !== "active") return viewGoal(id);
-  if (!R || R.id !== id || R.final !== final) R = { id, final, step: 0, a: { planned: "", happened: "", why: "", change: "", lesson: "", score: Math.round(prog(g) * 10) / 10, planMode: "" } };
+  if (!R || R.id !== id || R.final !== final) R = { id, final, step: 0, a: { follow: "", planned: "", happened: "", worked: "", didnt: "", change: "", lesson: "", score: Math.round(prog(g) * 10) / 10, planMode: "" }, init: true };
   const steps = reviewSteps(g, final);
   const s = R.step, q = steps[s], last = s === steps.length - 1;
   const ph0 = g.krs.map(k => isTick(k) ? `${k.t}: ${k.cur >= 1 ? "yes" : "no"}` : `${k.t}: ${k.cur} of ${k.target}`).join("; ");
   const since = g.aars.length ? g.aars[g.aars.length - 1].at : g.created, la = acts(g).filter(x => x.created >= since);
-  const ph = { planned: [...g.krs.map(k => isTick(k) ? k.t : `${k.t}: ${k.target}`), ...la.map(x => x.t)].join("; ") || g.title, happened: [ph0, la.length ? `actions ${la.filter(x => x.done).length} of ${la.length} done` : ""].filter(Boolean).join("; "), why: "", change: "If …, then I will …", lesson: "e.g. Plan the week on Sunday or the week plans you." };
+  const ph = { planned: [...g.krs.map(k => isTick(k) ? k.t : `${k.t}: ${k.target}`), ...la.map(x => x.t)].join("; ") || g.title, happened: [ph0, la.length ? `actions ${la.filter(x => x.done).length} of ${la.length} done` : ""].filter(Boolean).join("; "), worked: "e.g. Running at lunch fit my day better", didnt: "e.g. I stayed up late on Tuesday and skipped Wednesday", change: "If …, then I will …", lesson: "e.g. Plan the week on Sunday or the week plans you." };
+  if (R.init) { R.init = false; R.a.planned = ph.planned === g.title ? "" : ph.planned; R.a.happened = ph.happened; }
+  if (q[0] === "lesson" && !R.a.lesson && R.a.change) R.a.lesson = R.a.change;
   let body;
-  if (q[0] === "score") body = `<div class="chips" style="margin-top:10px">${[0, .3, .5, .7, .8, 1].map(v => `<button class="chip ${R.a.score === v ? "on" : ""}" aria-pressed="${R.a.score === v}" data-act="score" data-v="${v}" style="min-width:56px;min-height:48px;font-size:16px">${v.toFixed(1)}</button>`).join("")}</div><p class="small muted">Your key results say ${pc(g)}%.</p>`;
-  else if (g.quick && q[0] === "happened" && !R.a.happened && ph0) { R.a.happened = ph0; body = null; }
+  if (q[0] === "follow") { const lc = lastChange(g); body = `<div class="card" style="margin-top:12px"><div class="k" style="font-size:11px">${lc.from ? `Your lesson from “${esc(lc.from)}”` : "Last time you said"}</div><div style="margin-top:6px;font-size:17px">“${esc(lc.t)}”</div></div>
+    <div class="row" style="margin-top:14px;gap:8px">${[["yes", "Yes"], ["partly", "Partly"], ["no", "No"]].map(([v, t]) => `<button class="btn ${R.a.follow === v ? "pri" : ""}" style="flex:1" data-act="follow" data-v="${v}">${t}</button>`).join("")}</div>
+    <p class="small muted" style="margin-top:10px">${kept(g) ? `So far you've kept ${kept(g).txt} changes on this goal.` : "Following through on the last change is how reviews turn into results."}</p>`; }
+  else if (q[0] === "score") body = `<div class="chips" style="margin-top:10px">${[0, .3, .5, .7, .8, 1].map(v => `<button class="chip ${R.a.score === v ? "on" : ""}" aria-pressed="${R.a.score === v}" data-act="score" data-v="${v}" style="min-width:56px;min-height:48px;font-size:16px">${v.toFixed(1)}</button>`).join("")}</div><p class="small muted">Your key results say ${pc(g)}%.</p>`;
   if (body === null || body === undefined) body = `<label class="sr" for="ra">${q[1]}</label><textarea class="in" id="ra" data-r="${q[0]}" placeholder="${esc(ph[q[0]])}" style="margin-top:10px">${esc(R.a[q[0]])}</textarea>
     ${q[0] === "change" && !final && !g.quick ? (() => { const ps = plansOf(g); return `<div class="small muted" style="margin:16px 0 8px">Use it as an if–then plan?</div><div class="stack" style="gap:8px">
       ${ps.length < 3 ? `<button class="chip ${R.a.planMode === "add" ? "on" : ""}" aria-pressed="${R.a.planMode === "add"}" data-act="pmode" data-v="add" style="text-align:left;min-height:44px">+ Add as a new plan</button>` : ""}
       ${ps.map((x, i) => `<button class="chip ${R.a.planMode === String(i) ? "on" : ""}" aria-pressed="${R.a.planMode === String(i)}" data-act="pmode" data-v="${i}" style="text-align:left;min-height:44px;font-weight:500;padding:8px 14px;border-radius:14px">Replace ${i ? `plan ${i + 1}` : "the main plan"}${planTxt(x) ? `: <span style="opacity:.75">${planTxt(x)}</span>` : ""}</button>`).join("")}</div>`; })() : ""}`;
-  const prev = steps.slice(0, s).filter(x => R.a[x[0]] !== "" && x[0] !== "score").map(x => `<div><b>${x[1]}</b> ${esc(R.a[x[0]])}</div>`).join("");
+  const prev = steps.slice(0, s).filter(x => R.a[x[0]] !== "" && x[0] !== "score" && x[0] !== "follow").map(x => `<div><b>${x[1]}</b> ${esc(R.a[x[0]])}</div>`).join("");
   return `<div class="row sp"><button class="iconb" data-act="${s ? "rback" : "rclose"}" aria-label="${s ? "Back" : "Close"}" style="margin-left:-10px">${s ? I.back : I.x}</button><span class="small muted" style="font-weight:600">${g.quick ? "Tonight's review" : final ? "Final review" : "Review"} · ${s + 1}/${steps.length}</span>${s ? `<button class="iconb" data-act="rclose" aria-label="Close" style="margin-right:-10px">${I.x}</button>` : `<span style="width:44px"></span>`}</div>
     <div class="bars" style="grid-template-columns:repeat(${steps.length},1fr)">${steps.map((_, i) => `<i class="${i <= s ? "on" : ""}"></i>`).join("")}</div>
     <div class="k amb">After-action review · <span class="muted">${esc(g.title)}</span></div>
     <h1 class="q" style="margin-top:8px">${q[1]}</h1><p class="small muted" style="margin:0">${q[2]}</p>${body}
     ${prev ? `<div class="prev">${prev}</div>` : ""}<div class="grow1"></div>
-    <button class="btn pri block" data-act="rnext" style="margin-top:22px">${last ? (g.quick ? "Save the lesson" : final ? "Close the goal" : "Save review") : "Next"}</button>`;
+    ${q[0] === "follow" ? `<button class="btn block" data-act="rnext" style="margin-top:22px;background:none;color:var(--mut)">Skip</button>` : `<button class="btn pri block" data-act="rnext" style="margin-top:22px">${last ? (g.quick ? "Save the lesson" : final ? "Close the goal" : "Save review") : "Next"}</button>`}`;
 }
 
 function viewGuide() {
@@ -380,14 +393,14 @@ function viewGuide() {
     <div class="chips" style="margin-top:14px">${toc.map(([id, t]) => `<button class="chip" data-act="goto" data-v="${id}" style="font-weight:500">${t}</button>`).join("")}</div>
     <div style="font-size:16px;line-height:1.55;color:#dedbd3">
     ${sec("loop", "The loop", `<p>Every goal, from tonight to this year, runs the same loop:</p>
-      <ol style="padding-left:20px;display:flex;flex-direction:column;gap:6px;margin:8px 0"><li><b>Wish</b>: what you want.</li><li><b>Outcomes</b>: what will be true when you get it, each one measurable. These are your key results (OKR).</li><li><b>Obstacle</b>: what in you could stop you.</li><li><b>Plan</b>: if the obstacle shows up, then what you'll do.</li><li><b>Act</b>: the few high-leverage actions that move the outcomes, checked off now, today or this week.</li><li><b>Review</b>: what was planned, what happened, why, and what you'll keep or change.</li><li><b>Carry the lesson</b> into the next goal. Arc shows it to you while you plan.</li></ol>
+      <ol style="padding-left:20px;display:flex;flex-direction:column;gap:6px;margin:8px 0"><li><b>Wish</b>: what you want.</li><li><b>Outcomes</b>: what will be true when you get it, each one measurable. These are your key results (OKR).</li><li><b>Obstacle</b>: what in you could stop you.</li><li><b>Plan</b>: if the obstacle shows up, then what you'll do.</li><li><b>Act</b>: the few high-leverage actions that move the outcomes, checked off now, today or this week.</li><li><b>Review</b>: did you make last time's change, what happened, what worked, what didn't, and what you'll change next.</li><li><b>Carry the lesson</b> into the next goal. Arc shows it to you while you plan.</li></ol>
       <p>The first four are WOOP, a method built by psychologist Gabriele Oettingen. Picturing the outcome and then the obstacle, together, works better than positive thinking alone: it gives you energy and a plan for the moment things get hard.</p>`)}
     ${sec("wish", "1 · Wish", li(["Make it <b>challenging but possible</b>. WOOP works best on wishes you believe you can reach; if you don't, it will rightly tell you to let go.", "One line, in your own words. Name the result, not the effort: “Launch my portfolio site”, not “Work on the site”.", "Pick the <b>size</b> honestly. It sets the deadline and how often you review."]))}
     ${sec("outcomes", "2 · Outcomes", li(["Ask: <i>when I get this, what will be true?</i> Write two or three answers. Each is an outcome and a key result at once.", "Make each one <b>measurable</b>: a number from where you are to where you'll be (“Case studies published: 0 → 4”), or a <b>yes/no</b> (“Site is live”).", "Outcomes, not tasks. “Send 20 pitches” is an action (log it below); “3 new clients” is an outcome.", "Aim a little beyond comfortable. In OKR, hitting 70% of a stretch goal is a strong result; hitting 100% every time means you aimed low."]) + ex("<b>Wish</b> Launch my portfolio site<br><b>Outcomes</b> Site is live (yes) · Case studies published 0 → 4 · Enquiries from the site 0 → 3"))}
     ${sec("obstacle", "3 · Obstacle and 4 · Plan", li(["The obstacle is <b>inside you</b>: a habit, feeling, belief or excuse, not the weather or your boss. Ask: <i>what in me is most likely to stop me?</i> Choose the main one.", "Then plan for it, in one sentence: <b>If</b> [the moment it shows up], <b>then</b> I will [one specific action].", "If–then plans (implementation intentions) are among the best-tested tools in psychology: a 2006 review of 94 studies by Gollwitzer and Sheeran found a medium-to-large effect on reaching goals. They work because the decision is made in advance; the moment itself becomes the cue.", "Make the “if” something you'll notice (a time, a place, a feeling) and the “then” something small you can do right away.", "Start with <b>one main obstacle</b>. Add a second or third (up to three) only once you've seen it actually show up: one well-rehearsed plan beats several vague ones. Each obstacle gets its own if–then; Today shows the main one, and you can tap through the rest."]) + ex("<b>Obstacle</b> I polish instead of shipping<br><b>Plan</b> <i>If</i> I catch myself tweaking a finished page, <i>then</i> I publish it and note the tweak for later."))}
     ${sec("actions", "High-leverage actions", li(["Your outcomes are <b>lag measures</b>: they tell you whether you got there, but only after the fact. Actions are <b>lead measures</b>: in your control, done now, and they move the outcomes. (The idea comes from <i>The 4 Disciplines of Execution</i>.)", "To find one, ask: <i>what single action, done now, would move this most, or make the rest easier?</i>", "Open the goal, tap <b>Log an action</b>, and choose when: <b>Now</b> (this moment), <b>Today</b>, <b>This week</b>, or a <b>Period</b> you set. Already did it? Log it as done.", "Keep it to <b>one to three open actions</b> per goal. More than that and they turn into a to-do list.", "Check them off as you go. A missed action isn't a failure; it's data for your next review.", "Repeat what works: past actions appear as one-tap suggestions."]))}
     ${sec("rhythm", "Your rhythm", li(["<b>Morning, one minute:</b> open Today. Look at your focus and its if–then. Add today's high-leverage action if there isn't one.", "<b>During the day:</b> tick actions and log progress on outcomes as it happens. A tap is enough.", "<b>Evening:</b> for a night that matters, make a <b>quick plan</b>: wish, outcomes, obstacle and if–then on one screen. Review it the next morning.", "<b>Once a week, two minutes:</b> review each goal Arc flags, update its if–then, and log this week's actions.", "<b>One focus at a time.</b> Keep a few goals moving, but give one the front page each day. Use <b>Switch</b> when that changes."]))}
-    ${sec("review", "Reviews", `<p>The after-action review was developed by the US Army to learn from every exercise, and it suits a single evening as well as a quarter.</p>` + li(["<b>What did you plan?</b> Arc fills this in from your outcomes and actions.", "<b>What actually happened?</b> Facts, not judgments.", "<b>Why the difference?</b> Look for causes you control. What went well counts too: find out why so you can repeat it.", "<b>What will you keep, and what will you change?</b> One change, written as your next if–then. Add it as a new if–then plan, or let it replace the plan it fixes.", "At the end, give an <b>honest score</b> from 0 to 1 and write <b>one lesson</b> you'd tell yourself before the next goal. Make it an instruction: “Block the hour before lunch”, not “I was distracted”.", "Finished goals keep their score and lesson. <b>Try it again, better</b> restarts a goal with what you learned."]))}
+    ${sec("review", "Reviews", `<p>The after-action review was developed by the US Army to learn from every exercise, and it suits a single evening as well as a quarter. A 2013 meta-analysis (Tannenbaum and Cerasoli) found structured debriefs improve performance by about 20–25% on average, for individuals as well as teams, when they are reflective, specific and about learning rather than blame.</p>` + li(["<b>Did you make last time's change?</b> Each review starts by checking the change you committed to last time. Following through is the whole point; your goal page shows how many changes you've kept.", "<b>What did you plan?</b> and <b>What happened?</b> Arc fills both in from your outcomes and actions; adjust and move on.", "<b>What worked, and why?</b> Reviewing successes, not only failures, makes you learn more (Ellis and Davidi, 2005).", "<b>What didn't work, and why?</b> Look for causes you control: a choice, a habit, a plan. Facts, not blame.", "<b>What will you keep, and what will you change?</b> One change, written as your next if–then. Add it as a new if–then plan, or let it replace the plan it fixes.", "At the end, give an <b>honest score</b> from 0 to 1 and write <b>one lesson</b> you'd tell yourself before the next goal. Make it an instruction: “Block the hour before lunch”, not “I was distracted”.", "Finished goals keep their score and lesson. <b>Try it again, better</b> restarts a goal with what you learned."]))}
     ${sec("sizes", "Small and big", li(["<b>Tonight or one moment:</b> quick plan. Review the next morning.", "<b>A day or a week:</b> one or two outcomes, a review at the end.", "<b>A month or a quarter:</b> two or three outcomes, a review every week.", "<b>A year:</b> a review every month. Break it into quarter goals for the next three months, so the big one keeps moving."]))}
     ${sec("traps", "Traps to avoid", li(["<b>Too many goals.</b> Three to five ongoing is plenty, with one focus.", "<b>Tasks posing as outcomes.</b> If you can do it today with certainty, it's an action.", "<b>A vague plan.</b> “Try harder” isn't an if–then. Name the moment and the action.", "<b>Skipping reviews.</b> They take two minutes and are where the learning happens.", "<b>Only tracking outcomes.</b> If the numbers aren't moving, look at your actions: are they really the high-leverage ones?"]))}
     </div>
@@ -449,15 +462,15 @@ function settingsSheet() {
     <p class="small muted" style="text-align:center;margin:16px 0 0">Arc v${VER} · <a href="../../" class="amb">Apps Studio</a></p>`);
 }
 let A = null;
-function actSheet(g) {
+function actSheet(g, scope, after) {
   const prev = [...new Set(S.goals.flatMap(x => acts(x).filter(y => x === g || y.done).map(y => y.t)).reverse())].slice(0, 6);
-  A = { gid: g.id, t: "", scope: "day", from: iso(Date.now()), to: iso(Date.now() + 3 * DAY), done: false, prev };
+  A = { after: !!after, gid: g.id, t: "", scope: scope || "day", from: iso(Date.now()), to: iso(Date.now() + 3 * DAY), done: false, prev };
   sheet(`<div id="asheet"></div>`); drawAct(); const i = $("#a-t"); if (i && matchMedia("(hover: hover)").matches) i.focus();
 }
 function drawAct() {
   const g = G(A.gid);
-  $("#asheet").innerHTML = `<div class="row sp"><h2>High-leverage action</h2><button class="iconb" data-act="close" aria-label="Close">${I.x}</button></div>
-    <p class="small muted" style="margin:0">For “${esc(g.title)}”. What one action would move it most?</p>
+  $("#asheet").innerHTML = `${A.after ? `<div class="small" style="color:var(--grn);font-weight:700">✓ Review saved</div>` : ""}<div class="row sp"><h2>${A.after ? "Next high-leverage action" : "High-leverage action"}</h2><button class="iconb" data-act="close" aria-label="Close">${I.x}</button></div>
+    <p class="small muted" style="margin:0">For “${esc(g.title)}”. ${A.after ? "With what you just learned, what one action would move it most?" : "What one action would move it most?"}</p>
     <label class="sr" for="a-t">Action</label><input class="in" id="a-t" data-a="t" value="${esc(A.t)}" placeholder="e.g. Send 5 pitches" autocomplete="off" style="margin-top:12px">
     ${A.prev.length ? `<div class="chips" style="margin-top:10px">${A.prev.map(t => `<button class="chip" data-act="asug" data-v="${esc(t)}" style="font-weight:500">${esc(t)}</button>`).join("")}</div>` : ""}
     <label class="f">When</label><div class="chips">${Object.entries(SCOPES).map(([k, v]) => `<button class="chip ${A.scope === k ? "on" : ""}" aria-pressed="${A.scope === k}" data-act="ascope" data-v="${k}">${v}</button>`).join("")}</div>
@@ -545,18 +558,21 @@ document.addEventListener("click", async e => {
   }
   /* review */
   else if (a === "score") { R.a.score = +el.dataset.v; render(); }
+  else if (a === "follow") { R.a.follow = el.dataset.v; R.step++; render(); }
   else if (a === "rback") { R.step--; render(); }
   else if (a === "rclose") { const rid = R.id; R = null; location.replace(`#/g/${rid}`); }
   else if (a === "rnext") {
     const gg = G(R.id), n = reviewSteps(gg, R.final).length;
     if (R.step < n - 1) { R.step++; render(); return; }
-    const entry = { at: Date.now(), final: R.final, planned: R.a.planned.trim(), happened: R.a.happened.trim(), why: R.a.why.trim(), change: R.a.change.trim() };
+    const lc = lastChange(gg), entry = { at: Date.now(), final: R.final, planned: R.a.planned.trim(), happened: R.a.happened.trim(), worked: R.a.worked.trim(), didnt: R.a.didnt.trim(), change: R.a.change.trim() };
+    if (R.a.follow && lc) { entry.follow = R.a.follow; entry.followOf = lc.t; }
     gg.aars.push(entry);
     if (!R.final && R.a.planMode && entry.change) { const m = entry.change.match(/^\s*if\s+(.+?),\s*then\s+(.+)$/i), np = m ? { if: m[1], then: m[2].replace(/^i will\s+/i, "") } : { if: "", then: entry.change };
-      if (R.a.planMode === "add") more(gg.woop).push({ ob: entry.why.slice(0, 120), ...np }); else if (R.a.planMode === "0") Object.assign(gg.woop, np); else Object.assign(more(gg.woop)[+R.a.planMode - 1], np); }
-    if (gg.quick) { entry.planned = gg.krs.map(k => isTick(k) ? k.t : `${k.t}: ${k.target}`).join("; ") || gg.title; R.a.score = Math.round(prog(gg) * 10) / 10; R.a.lesson = entry.change; }
+      if (R.a.planMode === "add") more(gg.woop).push({ ob: (entry.didnt || entry.worked).slice(0, 120), ...np }); else if (R.a.planMode === "0") Object.assign(gg.woop, np); else Object.assign(more(gg.woop)[+R.a.planMode - 1], np); }
+    if (gg.quick) { entry.planned = entry.planned || gg.krs.map(k => isTick(k) ? k.t : `${k.t}: ${k.target}`).join("; ") || gg.title; R.a.score = Math.round(prog(gg) * 10) / 10; R.a.lesson = entry.change; }
     if (R.final) { gg.status = "done"; gg.closedAt = Date.now(); gg.score = R.a.score; gg.lesson = R.a.lesson.trim() || entry.change; if (S.focus === gg.id) S.focus = null; }
-    const fin = R.final; R = null; save(); location.replace(`#/g/${gg.id}`); toast(fin ? "Goal closed. Its lesson is saved" : "Review saved");
+    const fin = R.final; R = null; save(); location.replace(`#/g/${gg.id}`);
+    if (fin || gg.quick) toast(fin ? "Goal closed. Its lesson is saved" : "Lesson saved"); else setTimeout(() => actSheet(gg, "week", true), 350);
   }
   /* settings */
   else if (a === "export") { const b = new Blob([JSON.stringify({ app: "arc", v: VER, at: Date.now(), goals: S.goals, focus: S.focus })], { type: "application/json" }), u = URL.createObjectURL(b), l = document.createElement("a"); l.href = u; l.download = `arc-backup-${iso(Date.now())}.json`; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
