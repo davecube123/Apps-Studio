@@ -108,7 +108,9 @@
   .ht { flex: 1; min-width: 0; font-size: 15px; color: #dedbd3; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .ht.dn { color: var(--mut); text-decoration: line-through; }
   .addh { font-size: 13px; color: var(--mut); min-height: 34px; padding: 0 0 0 30px; }
-  .gs { margin-top: 30px; }
+  .gs { margin-top: 34px; }
+  .gh { margin-bottom: 4px; padding-top: 14px; border-top: 1px solid #34373e; }
+  .gh h2 { margin: 0; font-size: 19px; font-weight: 750; color: var(--ink); letter-spacing: -.01em; }
   .tlk { color: var(--mut); font-size: 14px; font-weight: 500; min-height: 44px; padding: 0 10px; display: inline-flex; align-items: center; }
   .tlk.amb { color: var(--amb); }
   .row.sp > .tlk:last-child, .row.sp > span > .tlk:last-child { margin-right: -10px; }
@@ -183,7 +185,7 @@
 <input type="file" id="file" accept="application/json,.json" hidden>
 <script>
 "use strict";
-const VER = 12, KEY = "arc", DAY = 864e5;
+const VER = 13, KEY = "arc", DAY = 864e5;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -306,7 +308,7 @@ function viewGoals() {
 function viewGoal(id) {
   const g = G(id); if (!g) return `<div class="empty">This goal is gone. <a class="link" href="#/">Back to goals</a></div>`;
   const live = g.status === "active", isF = live && (focusGoal() || {}).id === g.id, ed = g.quick ? `#/quick/${g.id}` : `#/edit/${g.id}`;
-  const head = (t, right) => `<div class="row sp" style="margin-bottom:2px"><h2 class="ph">${t}</h2>${right || ""}</div>`;
+  const head = (t, right) => `<div class="row sp gh"><h2>${t}</h2>${right || ""}</div>`;
   const tl = (href, t, step) => `<a class="tlk" href="${href}"${step != null ? ` data-step="${step}"` : ""}>${t}</a>`;
   const soon = iso(Date.now() + 7 * DAY), all = acts(g), up = all.filter(x => actOpen(x) && x.from > soon).sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : 0), cur = all.filter(x => !up.includes(x) && (actOpen(x) || (x.done && actNow(x)))).sort((a, b) => a.done - b.done || (a.from < b.from ? -1 : a.from > b.from ? 1 : 0) || ORD[a.scope] - ORD[b.scope]), past = all.filter(x => !cur.includes(x) && !up.includes(x)).sort((a, b) => endOf(b.to) - endOf(a.to));
   const nf = S.noteF || "all", items = [...jr(g).map(n => ({ k: "n", at: n.at, n })), ...g.aars.map((a, i) => ({ k: "r", at: a.at, a, i }))].sort((x, y) => y.at - x.at), both = jr(g).length && g.aars.length, show = items.filter(x => nf === "all" || (nf === "notes" ? x.k === "n" : x.k === "r"));
