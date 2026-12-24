@@ -72,16 +72,17 @@
   .plan .ob { font-size: 13px; color: var(--mut); }
   .plan .it { font-size: 16px; line-height: 1.45; }
   .plan .it i { color: var(--amb); font-style: normal; font-weight: 600; }
-  .gc { background: var(--card); border-radius: 20px; padding: 16px 16px 6px; }
-  .gc + .gc { margin-top: 10px; }
-  .gc.f { box-shadow: inset 0 0 0 1.5px rgba(245,181,63,.55); }
+  .gc { padding: 4px 0 2px; }
+  .gc + .gc { margin-top: 22px; }
   .gc .hd { display: block; }
-  .gc .tt { font-size: 18px; font-weight: 650; line-height: 1.3; letter-spacing: -.01em; }
-  .kl { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #262930; width: 100%; text-align: left; }
-  .kl:first-child { border-top: 0; }
-  .kl .n { flex: 1; min-width: 0; font-size: 15px; color: #dedbd3; }
+  .gc .tt { font-size: 19px; font-weight: 650; line-height: 1.3; letter-spacing: -.01em; }
+  .gc .pc { font-size: 15px; color: var(--mut); font-weight: 500; margin-top: 3px; }
+  .kl { display: flex; align-items: baseline; gap: 12px; padding: 10px 0; border-top: 1px solid #22252b; width: 100%; text-align: left; min-height: 44px; align-items: center; }
+  .kl .n { flex: 1; min-width: 0; font-size: 15px; color: #cfccc4; }
+  .kl .yn { font-size: 14px; color: var(--mut); }
+  .kl .yn.on { color: var(--grn); font-weight: 600; }
   .kl .v { font-size: 15px; font-weight: 700; white-space: nowrap; }
-  .kl .v span { color: var(--mut); font-weight: 500; }
+  .kl .v span { color: var(--mut); font-weight: 400; }
   .ck { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid #4a4d55; display: grid; place-items: center; font-size: 15px; flex: 0 0 auto; }
   .ck.on { background: var(--grn); border-color: var(--grn); color: #0f1114; font-weight: 800; }
   .mbar { height: 3px; background: var(--line); border-radius: 2px; margin-top: 7px; overflow: hidden; }
@@ -150,7 +151,7 @@
 <input type="file" id="file" accept="application/json,.json" hidden>
 <script>
 "use strict";
-const VER = 9, KEY = "arc", DAY = 864e5;
+const VER = 10, KEY = "arc", DAY = 864e5;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -235,15 +236,15 @@ function viewToday() {
   const due = active().filter(reviewDue);
   const rows = active().filter(inF).flatMap(g => acts(g).filter(x => actNow(x) && (actOpen(x) || x.done)).map(x => [g, x])).sort((a, b) => (a[0] !== f) - (b[0] !== f) || a[1].done - b[1].done || ORD[a[1].scope] - ORD[b[1].scope]);
   const card = g => { const isF = g.id === f.id, fp = isF ? plansOf(g).filter(x => planTxt(x)) : [], pi = (S.planIx || 0) % Math.max(1, fp.length);
-    return `<div class="gc${isF ? " f" : ""}"><a class="hd" href="#/g/${g.id}"><div class="row sp" style="align-items:flex-start;gap:12px"><span class="tt">${esc(g.title)}</span><b style="font-size:15px;margin-top:2px">${pc(g)}%</b></div>
-      <div class="meta" style="margin-top:3px;font-size:13px">${isF ? `<span class="amb">Focus</span> · ` : ""}${reviewDue(g) ? `<span class="dot"></span> review due · ` : ""}${g.quick ? (daysLeft(g) < 0 ? "last night" : "tonight") : leftTxt(g)}</div></a>
+    return `<div class="gc${isF ? " f" : ""}"><a class="hd" href="#/g/${g.id}"><div class="row sp" style="align-items:flex-start;gap:12px"><span class="tt">${esc(g.title)}</span><span class="pc">${pc(g)}%</span></div>
+      <div class="meta" style="margin-top:3px;font-size:13px">${isF ? `<span class="amb">Focus</span> · ` : ""}${reviewDue(g) ? `<span class="dot"></span> review due · ` : ""}${g.quick ? (daysLeft(g) < 0 ? "last night" : "tonight") : leftTxt(g)}${kids(g).length ? ` · moved by ${kids(g).length} goal${kids(g).length > 1 ? "s" : ""}` : ""}</div></a>
       <div style="margin-top:8px">${g.krs.length ? g.krs.map(k => isTick(k)
-        ? `<button class="kl" data-act="tick" data-id="${g.id}" data-k="${k.id}" aria-pressed="${k.cur >= 1}"><span class="n">${esc(k.t)}</span><span class="ck ${k.cur >= 1 ? "on" : ""}">${k.cur >= 1 ? "✓" : ""}</span></button>`
-        : `<button class="kl" data-act="log" data-id="${g.id}" aria-label="${esc(k.t)}: ${k.cur} of ${k.target}. Log progress"><span class="n">${esc(k.t)}<div class="mbar"><i style="width:${Math.round(krP(k) * 100)}%"></i></div></span><span class="v">${k.cur}<span>/${k.target}${esc(k.unit ? " " + k.unit : "")}</span></span></button>`).join("")
-        : `<button class="kl" data-act="log" data-id="${g.id}" aria-pressed="${!!g.ticked}"><span class="n">${g.ticked ? "Done" : "Mark done"}</span><span class="ck ${g.ticked ? "on" : ""}">${g.ticked ? "✓" : ""}</span></button>`}</div>
-      ${isF && fp.length ? `<div style="border-top:1px solid #262930;padding:10px 0 4px;font-size:14px;color:#cfccc4;line-height:1.45">${planTxt(fp[pi])}</div>` : ""}
-      ${(() => { const nx = acts(g).filter(x => actOpen(x) && !actNow(x)).sort((a, b) => a.from < b.from ? -1 : 1)[0]; return nx ? `<div class="meta" style="border-top:1px solid #262930;padding:10px 0 2px;font-size:13px">Next action · <span style="color:var(--ink)">${esc(nx.t)}</span> · ${scopeTxt(nx)}</div>` : ""; })()}
-      <div class="row" style="gap:0;margin:0 -12px;flex-wrap:wrap"><button class="link" data-act="actadd" data-id="${g.id}" style="padding:0 12px">+ Action</button><a class="link" href="${g.quick ? `#/quick/${g.id}` : `#/edit/${g.id}`}" data-step="0" style="padding:0 12px;color:var(--mut)">Edit</a>${isF ? `<button class="link" data-act="rehearse" data-id="${g.id}" style="padding:0 12px;color:var(--mut)">Rehearse</button>${fp.length > 1 ? `<button class="link" data-act="cycleplan" style="color:var(--mut);padding:0 12px;margin-left:auto">Plan ${pi + 1}/${fp.length} ›</button>` : ""}` : ""}</div></div>`; };
+        ? `<button class="kl" data-act="tick" data-id="${g.id}" data-k="${k.id}" aria-pressed="${k.cur >= 1}" aria-label="${esc(k.t)}: ${k.cur >= 1 ? "done" : "not yet"}. Tap to change"><span class="n">${esc(k.t)}</span><span class="yn ${k.cur >= 1 ? "on" : ""}">${k.cur >= 1 ? "✓ done" : "not yet"}</span></button>`
+        : `<button class="kl" data-act="log" data-id="${g.id}" aria-label="${esc(k.t)}: ${k.cur} of ${k.target}. Log progress"><span class="n">${esc(k.t)}</span><span class="v">${k.cur}<span> / ${k.target}${esc(k.unit ? " " + k.unit : "")}</span></span></button>`).join("")
+        : `<button class="kl" data-act="log" data-id="${g.id}" aria-pressed="${!!g.ticked}"><span class="n">Done when it's done</span><span class="yn ${g.ticked ? "on" : ""}">${g.ticked ? "✓ done" : "not yet"}</span></button>`}</div>
+      ${isF && fp.length ? `<div style="border-top:1px solid #22252b;padding:10px 0 4px;font-size:14px;color:var(--mut);line-height:1.45">${planTxt(fp[pi])}</div>` : ""}
+      ${(() => { const nx = acts(g).filter(x => actOpen(x) && !actNow(x)).sort((a, b) => a.from < b.from ? -1 : 1)[0]; return nx ? `<div class="meta" style="border-top:1px solid #22252b;padding:10px 0 2px;font-size:13px">Next action · <span style="color:var(--ink)">${esc(nx.t)}</span> · ${scopeTxt(nx)}</div>` : ""; })()}
+      <div class="row" style="gap:0;margin:-2px -12px 0;flex-wrap:wrap"><button class="link" data-act="actadd" data-id="${g.id}" style="padding:0 12px;font-weight:500">+ Action</button><a class="link" href="${g.quick ? `#/quick/${g.id}` : `#/edit/${g.id}`}" data-step="0" style="padding:0 12px;color:var(--mut);font-weight:500">Edit</a>${isF ? `<button class="link" data-act="rehearse" data-id="${g.id}" style="padding:0 12px;color:var(--mut);font-weight:500">Rehearse</button>${fp.length > 1 ? `<button class="link" data-act="cycleplan" style="color:var(--mut);padding:0 12px;margin-left:auto">Plan ${pi + 1}/${fp.length} ›</button>` : ""}` : ""}</div></div>`; };
   const groups = [["quick", "Tonight"], ["day", "Today"], ["week", "This week"], ["month", "This month"], ["quarter", "This quarter"], ["year", "This year"]].map(([k, label]) => [k, label, active().filter(g => k === "quick" ? g.quick : !g.quick && g.size === k).sort((a, b) => (b.id === f.id) - (a.id === f.id) || endOf(a.due) - endOf(b.due))]).filter(x => (x[2].length || ["week", "month", "quarter", "year"].includes(x[0])) && (hf === "all" || x[0] === hf));
   const fk = [["all", "All"], ...[["quick", "Tonight"], ["day", "Today"], ["week", "Week"], ["month", "Month"], ["quarter", "Quarter"], ["year", "Year"]].filter(([k]) => ["week", "month", "quarter", "year"].includes(k) || active().some(g => k === "quick" ? g.quick : !g.quick && g.size === k))];
   const filt = `<div class="scroller" style="margin-top:18px;gap:8px">${fk.map(([k, t]) => { const n = k === "all" ? active().length : active().filter(g => k === "quick" ? g.quick : !g.quick && g.size === k).length; return `<button class="chip ${hf === k ? "on" : ""}" aria-pressed="${hf === k}" data-act="homef" data-v="${k}" style="flex:0 0 auto">${t}${n ? ` <span style="opacity:.55;font-weight:500">${n}</span>` : ""}</button>`; }).join("")}</div>`;
@@ -252,7 +253,7 @@ function viewToday() {
     <section style="margin-top:26px"><div class="row sp"><h2 class="k">Actions now</h2><button class="link" data-act="actadd" data-id="${f.id}">+ Add</button></div>
       ${rows.length ? `<div>${rows.slice(0, 8).map(([g, x]) => actRow(g, x, true, true)).join("")}</div>` : `<p class="meta" style="margin:2px 0 0">What one action would move “${esc(f.title)}” most, now, today or this week?</p>`}
       ${(() => { const up = active().flatMap(g => acts(g).filter(x => actOpen(x) && !actNow(x)).map(x => [g, x])).sort((a, b) => a[1].from < b[1].from ? -1 : 1); return up.length ? `<details style="margin-top:6px"><summary class="meta" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Coming up · ${up.length} scheduled</summary>${up.slice(0, 20).map(([g, x]) => actRow(g, x, true)).join("")}</details>` : ""; })()}</section>
-    ${groups.map(([k, label, l]) => `<section style="margin-top:30px"><div class="row sp" style="margin-bottom:${l.length ? 10 : 0}px"><h2 class="k" style="${l.length ? "" : "color:var(--mut)"}">${label}</h2><span class="row" style="gap:4px">${k !== "quick" && l.length ? `<span class="meta" style="font-size:12px">${l.length}/${CAP.perSize}</span>` : ""}${k === "quick" ? "" : l.length < CAP.perSize ? `<a class="iconb" href="#/new" data-size="${k}" aria-label="Add a ${SIZES[k][0].toLowerCase()} goal" style="color:var(--amb);width:40px;height:40px;font-size:24px;font-weight:500">+</a>` : ""}</span></div>${l.map(card).join("")}</section>`).join("")}
+    ${groups.map(([k, label, l]) => `<section style="margin-top:40px"><div class="row sp" style="margin-bottom:${l.length ? 10 : 0}px"><h2 class="k" style="${l.length ? "" : "color:var(--mut)"}">${label}</h2><span class="row" style="gap:4px">${k !== "quick" && l.length ? `<span class="meta" style="font-size:12px">${l.length}/${CAP.perSize}</span>` : ""}${k === "quick" ? "" : l.length < CAP.perSize ? `<a class="iconb" href="#/new" data-size="${k}" aria-label="Add a ${SIZES[k][0].toLowerCase()} goal" style="color:var(--amb);width:40px;height:40px;font-size:24px;font-weight:500">+</a>` : ""}</span></div>${l.map(card).join("")}</section>`).join("")}
     ${ls.length ? `<div class="sec">${lessonBlock(ls)}</div>` : ""}
     ${done().length ? `<div style="text-align:center;margin-top:26px"><a class="link" href="#/goals" style="color:var(--mut)">Completed · ${done().length} ›</a></div>` : ""}`;
 }
@@ -294,6 +295,8 @@ function viewGoal(id) {
     <section class="sec"><div class="row sp"><h2 class="k">If–then plans</h2>${live ? `<a class="link" style="color:var(--mut)" href="${g.quick ? `#/quick/${g.id}` : `#/edit/${g.id}`}" data-step="2">Edit</a>` : ""}</div>
       <div style="margin-top:2px">${plansOf(g).map(x => `<div class="plan"><span class="ob">${x.ob ? `Obstacle · ${esc(x.ob)}` : "Obstacle · not named yet"}</span><span class="it">${x.if || x.then ? `<i>If</i> ${esc(x.if)}, <i>then</i> ${esc(x.then)}` : `<span class="muted">If … then …</span>`}</span></div>`).join("")}</div>
     </section>
+
+    <section class="sec"><h2 class="k">Notes</h2><label class="sr" for="g-notes">Notes for this goal</label><textarea class="in" id="g-notes" data-note="${g.id}" placeholder="Links, ideas, context, anything that helps. Saved as you type." style="margin-top:10px;min-height:96px;background:none">${esc(g.notes || "")}</textarea></section>
 
     <section class="sec"><div class="row sp"><h2 class="k">Reviews</h2><span class="meta">${g.quick ? "after the night" : CADENCE[g.size] ? `every ${CADENCE[g.size] === 7 ? "week" : "month"}` : "at the end"}${kept(g) ? ` · changes kept <b style="color:var(--ink)">${kept(g).txt}</b>` : ""}</span></div>
       <div class="stack" style="margin-top:12px">${(() => { const card = a => `<div class="card aar"><div class="meta" style="font-size:13px">${a.final ? "Final review" : "Review"} · ${fmt(a.at)}</div>
@@ -469,6 +472,7 @@ function render() {
   if (h !== lastRoute) { app.classList.add("enter"); scrollTo(0, 0); lastRoute = h; }
   $("#tabs").hidden = flow;
   document.querySelectorAll("[data-tab]").forEach(a => a.classList.toggle("on", a.dataset.tab === tab));
+  const nt = $("#g-notes"); if (nt) nt.style.height = Math.max(96, nt.scrollHeight + 2) + "px";
   if (flow) { const i = app.querySelector("input.in:not([type=date]), textarea"); if (i && !i.value && matchMedia("(hover: hover)").matches) i.focus(); }
 }
 let editStep = 0;
@@ -646,6 +650,7 @@ document.addEventListener("click", e => { const l = e.target.closest("a[data-ste
 let lastFrom = false; addEventListener("hashchange", () => { lastFrom = true; });
 document.addEventListener("input", e => {
   const t = e.target, D = S.draft;
+  if (t.dataset.note) { const g = G(t.dataset.note); if (g) { g.notes = t.value; save(); } t.style.height = "auto"; t.style.height = Math.max(96, t.scrollHeight + 2) + "px"; return; }
   if (t.dataset.d && D) { D[t.dataset.d] = t.value; save(); }
   else if (t.dataset.kr !== undefined && D) { D.krs[+t.dataset.kr][t.dataset.f] = t.value; save(); if (t.dataset.f === "t") { const n = t.closest(".krf") && t.closest(".krf").querySelector(".nudge"); if (n) n.hidden = !TASKY.test(t.value.trim()); } }
   else if (t.dataset.a && A && $("#asheet")) A[t.dataset.a] = t.value;
